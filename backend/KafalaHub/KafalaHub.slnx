@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="KafalaHub.API/KafalaHub.API.csproj" />
+  <Project Path="KafalaHub.Core/KafalaHub.Core.csproj" />
+  <Project Path="KafalaHub.infra/KafalaHub.infra.csproj" />
+</Solution>
