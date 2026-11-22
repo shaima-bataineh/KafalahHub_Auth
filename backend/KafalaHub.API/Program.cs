@@ -1,3 +1,6 @@
+using KafalaHub.infra.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -14,6 +17,10 @@ builder.Services.AddSwaggerGen(options =>
         Description = "REST API for KafalaHub, an orphan sponsorship and donations system"
     });
 });
+// Registering AppDbContext
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 
 var app = builder.Build(); // ---------------------------------------------------------------
 
