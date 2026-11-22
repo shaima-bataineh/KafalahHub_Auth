@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using KafalaHub.Core.Enums;
 
-namespace KafalaHub.Core.Enums
+namespace KafalaHub.Core.Entities
 {
     public class Sponsorship
     {

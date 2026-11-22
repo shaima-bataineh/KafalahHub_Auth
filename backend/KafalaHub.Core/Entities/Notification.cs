@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace KafalaHub.Core.Enums
+namespace KafalaHub.Core.Entities
 {
     public class Notification
     {

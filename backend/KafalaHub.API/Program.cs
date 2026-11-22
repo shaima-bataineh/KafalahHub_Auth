@@ -20,6 +20,8 @@ builder.Services.AddSwaggerGen(options =>
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
 var app = builder.Build(); // ---------------------------------------------------------------
 
 // Configure the HTTP request pipeline.

@@ -1,8 +1,9 @@
-﻿using System;
+﻿using KafalaHub.Core.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace KafalaHub.Core.Enums
+namespace KafalaHub.Core.Entities
 {
     public class Beneficiary
     {
@@ -21,7 +22,7 @@ namespace KafalaHub.Core.Enums
         public BeneficiaryStatus Status { get; set; } = BeneficiaryStatus.Waiting;
         public int CreatedById { get; set; }
         public User CreatedBy { get; set; } = null!;
-        public List<NeedCategory> NeedCategories { get; set; } = new();
+        public List<BeneficiaryNeed> BeneficiaryNeeds { get; set; } = new();
         public List<Sponsorship> Sponsorships { get; set; } = new();
         public List<Disbursement> Disbursements { get; set; } = new();
     }
