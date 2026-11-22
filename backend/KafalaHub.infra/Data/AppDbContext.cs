@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.Enums;
+﻿using KafalaHub.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,6 +16,8 @@ namespace KafalaHub.infra.Data
         public DbSet<Donation> Donations => Set<Donation>();
         public DbSet<Disbursement> Disbursements => Set<Disbursement>();
         public DbSet<Notification> Notifications => Set<Notification>();
+        public DbSet<BeneficiaryNeed> BeneficiaryNeeds => Set<BeneficiaryNeed>();
+
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) 
