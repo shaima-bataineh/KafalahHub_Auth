@@ -26,12 +26,10 @@ builder.Services.AddSwaggerGen(options =>
 
     {
 
-        Title = "Dalil Academy LMS API",
-
+        Title = "KafalaHub",
         Version = "v1",
 
-        Description = "Learning Management System API built with ASP.NET Core 10"
-
+        Description = "REST API for KafalaHub, an orphan sponsorship and donations system"
     });
 
 
