@@ -16,7 +16,7 @@ namespace KafalaHub.Core.Entities
         public NeedCategory? NeedCategory { get; set; }
         public decimal Amount { get; set; }
         public DonationStatus Status { get; set; } = DonationStatus.Pending;
-        public string GatewayReference { get; set; } = "";
+        public string? GatewayReference { get; set; } 
         public DateTime? PaidAt { get; set; }
     }
 }

@@ -16,4 +16,8 @@
     <ProjectReference Include="..\KafalaHub.Core\KafalaHub.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="NewFolder\" />
+  </ItemGroup>
+
 </Project>
