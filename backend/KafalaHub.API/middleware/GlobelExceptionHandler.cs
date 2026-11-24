@@ -22,6 +22,7 @@ public class GlobalExceptionHandler(
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             PaymentFailedException => (StatusCodes.Status400BadRequest, "Resource not found"),
             HttpRequestException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
 
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
 
