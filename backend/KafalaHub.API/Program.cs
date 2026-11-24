@@ -1,6 +1,8 @@
 using DalilAcademy.API.Middleware;
+using FluentValidation;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
+using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Service;
@@ -76,7 +78,7 @@ builder.Services.AddScoped<ISponsorshipService, SponsorshipService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
-
+builder.Services.AddValidatorsFromAssemblyContaining<CreateSponsorshipRequestValidator>();
 var app = builder.Build(); // ---------------------------------------------------------------
 
 // Configure the HTTP request pipeline.
@@ -88,7 +90,7 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "KafalaHub");
     });
 }
-
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthorization();

@@ -1,49 +1,33 @@
-﻿using KafalaHub.Core.DTOs;
-using KafalaHub.Core.Entities;
+﻿using DalilAcademy.Core.Exceptions;
+using FluentValidation;
+using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Enums;
+using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using DalilAcademy.Core.Exceptions;
-using FluentValidation;
 
-namespace KafalaHub.infra.Service
+namespace KafalaHub.infra.Service;
+
+public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IValidator<CreateSponsorshipRequestDto> createValidator): ISponsorshipService
 {
-    public class SponsorshipService : ISponsorshipService
+    public async Task CreateSponsorshipRequestAsync(
+        int sponsorId,
+        CreateSponsorshipRequestDto request)
     {
-        private readonly ISponsorshipRepository _repository;
+        await createValidator.ValidateAndThrowAsync(request);
 
-        public SponsorshipService(ISponsorshipRepository repository)
-        {
-            _repository = repository;
-        }
+        var beneficiary = await sponsorshipRepository.GetBeneficiaryByIdAsync(request.BeneficiaryId)
+            ?? throw new NotFoundException("Beneficiary not found.");
 
-        public async Task CreateSponsorshipRequestAsync(int sponsorId,CreateSponsorshipRequestDto request)
-        {
-            var beneficiary = await _repository.GetBeneficiaryByIdAsync(request.BeneficiaryId);
+        if (beneficiary.Status != BeneficiaryStatus.Waiting)
+            throw new ConflictException("Beneficiary is not available for sponsorship.");
 
-            if (beneficiary == null)
-                throw new NotFoundException("Beneficiary not found.");
+        if (request.MonthlyAmount < beneficiary.MonthlyNeed)
+            throw new ValidationException("Monthly amount must be equal to or greater than the beneficiary's monthly need.");
 
-            if (beneficiary.Status != BeneficiaryStatus.Waiting)
-                throw new ConflictException("Beneficiary is not available for sponsorship.");
+        var sponsorship = request.ToEntity(sponsorId);
 
-            if (request.MonthlyAmount < beneficiary.MonthlyNeed)
-                throw new ValidationException("Monthly amount must be equal to or greater than the beneficiary's monthly need.");
-
-            var sponsorship = new Sponsorship
-            {
-                BeneficiaryId = request.BeneficiaryId,
-                SponsorId = sponsorId,
-                MonthlyAmount = request.MonthlyAmount,
-                Status = SponsorshipStatus.Requested,
-                RequestedAt = DateTime.UtcNow
-            };
-
-            await _repository.AddAsync(sponsorship);
-            await _repository.SaveChangesAsync();
-        }
+        await sponsorshipRepository.AddAsync(sponsorship);
+        await sponsorshipRepository.SaveChangesAsync();
     }
 }

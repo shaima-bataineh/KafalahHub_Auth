@@ -4,9 +4,5 @@ using System.Text;
 
 namespace KafalaHub.Core.DTOs
 {
-    public class CreateSponsorshipRequestDto
-    {
-        public int BeneficiaryId { get; set; }
-        public decimal MonthlyAmount { get; set; }
-    }
+    public record CreateSponsorshipRequestDto( int BeneficiaryId,decimal MonthlyAmount);
 }

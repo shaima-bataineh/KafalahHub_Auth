@@ -1,34 +1,24 @@
 ﻿using KafalaHub.Core.Entities;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
-namespace KafalaHub.infra.Repository
+
+namespace KafalaHub.infra.Repository;
+
+public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
 {
-    public class SponsorshipRepository : ISponsorshipRepository
+    public async Task<Beneficiary?> GetBeneficiaryByIdAsync(int beneficiaryId)
     {
-        private readonly AppDbContext _context;
+        return await context.Beneficiaries.FirstOrDefaultAsync(b => b.Id == beneficiaryId);
+    }
 
-        public SponsorshipRepository(AppDbContext context)
-        {
-            _context = context;
-        }
+    public async Task AddAsync(Sponsorship sponsorship)
+    {
+        await context.Sponsorships.AddAsync(sponsorship);
+    }
 
-        public async Task<Beneficiary?> GetBeneficiaryByIdAsync(int beneficiaryId)
-        {
-            return await _context.Beneficiaries.FirstOrDefaultAsync(b => b.Id == beneficiaryId);
-        }
-
-        public async Task AddAsync(Sponsorship sponsorship)
-        {
-            await _context.Sponsorships.AddAsync(sponsorship);
-        }
-
-        public async Task SaveChangesAsync()
-        {
-            await _context.SaveChangesAsync();
-        }
+    public async Task SaveChangesAsync()
+    {
+        await context.SaveChangesAsync();
     }
 }
