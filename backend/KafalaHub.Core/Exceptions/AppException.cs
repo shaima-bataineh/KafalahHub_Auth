@@ -1,4 +1,4 @@
-﻿namespace DalilAcademy.Core.Exceptions
+﻿namespace KafalaHub.Core.Exceptions
 {
 
 
@@ -13,4 +13,7 @@
     { };
 
     public class PaymentFailedException(string message) : Exception(message) { };
+    public class ForbiddenException(string message) : Exception(message);
+
+
 }

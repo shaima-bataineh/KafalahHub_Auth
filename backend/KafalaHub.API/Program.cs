@@ -1,5 +1,7 @@
-using DalilAcademy.API.Middleware;
+using KafalaHub.API.middleware;
+using KafalaHub.Core.Payments;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Payments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
@@ -59,7 +61,11 @@ builder.Services.AddSwaggerGen(options =>
     });
 
 });
+builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
+{
 
+  client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
+});
 
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
