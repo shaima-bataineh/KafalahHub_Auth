@@ -1,8 +1,13 @@
 using DalilAcademy.API.Middleware;
+using KafalaHub.Core.Repository;
+using KafalaHub.Core.Service;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Repository;
+using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +69,9 @@ builder.Services.AddSwaggerGen(options =>
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<ISponsorshipRepository, SponsorshipRepository>();
+builder.Services.AddScoped<ISponsorshipService, SponsorshipService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
