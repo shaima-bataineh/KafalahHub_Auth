@@ -4,10 +4,8 @@ using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
 using KafalaHub.Core.Validators;
+using KafalaHub.API.Middleware;
 using KafalaHub.infra.Data;
-using KafalaHub.infra.Repository;
-using KafalaHub.infra.Security;
-using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
@@ -70,6 +68,9 @@ builder.Services.AddSwaggerGen(options =>
 
 });
 
+// register needcategory repo + service
+builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
+builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
 
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
