@@ -1,5 +1,11 @@
 using DalilAcademy.API.Middleware;
+using FluentValidation;
+using KafalaHub.Core.Security;
+using KafalaHub.Core.Service;
+using KafalaHub.Core.Validators;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Security;
+using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
@@ -65,6 +71,11 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Services were registerd for FR-01
+builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator>();
+//----------------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
@@ -80,6 +91,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "KafalaHub");
     });
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

@@ -1,10 +1,21 @@
-﻿using System;
+﻿using FluentValidation;
+using KafalaHub.Core.DTOs.Auth;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace KafalaHub.Core.Validatores
+namespace KafalaHub.Core.Validators
 {
-    internal class Class1
+    public class RegisterRequestDtoValidator : AbstractValidator<RegisterRequestDto>
     {
+        public RegisterRequestDtoValidator() 
+        {
+            RuleFor(x => x.FullName).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Email).NotEmpty().EmailAddress();
+            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20);
+            RuleFor(x => x.Password).NotEmpty().MinimumLength(8);
+
+
+        }
     }
 }

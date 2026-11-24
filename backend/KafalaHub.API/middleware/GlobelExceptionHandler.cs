@@ -1,4 +1,4 @@
-﻿using DalilAcademy.Core.Exceptions;
+﻿using KafalaHub.Core.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
