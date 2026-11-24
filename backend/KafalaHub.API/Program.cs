@@ -1,21 +1,21 @@
-
 using KafalaHub.Core.Validators.Sponsorships;
+
 using FluentValidation;
 using KafalaHub.API.middleware;
 using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
-using KafalaHub.Core.Validators;
-using KafalaHub.API.Middleware;
-using KafalaHub.infra.Data;
-using KafalaHub.infra.Payments;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
+using KafalaHub.infra.Service;
+using KafalaHub.infra.Service;
+using KafalaHub.infra.Service;
 using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using KafalaHub.API.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -74,16 +74,8 @@ builder.Services.AddSwaggerGen(options =>
 
 });
 builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
-{
-
-<<<<<<< HEAD
-  client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
 });
-=======
-// register needcategory repo + service
-builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
-builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
->>>>>>> f6040d9139da089b606dc202a9c654214f26584e
+});
 
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
