@@ -1,9 +1,12 @@
 using DalilAcademy.API.Middleware;
+using DalilAcademy.Core.Repository;
 using FluentValidation;
+using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
 using KafalaHub.Core.Validators;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
@@ -75,6 +78,8 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 //----------------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
