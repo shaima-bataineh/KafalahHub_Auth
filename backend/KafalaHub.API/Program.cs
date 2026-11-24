@@ -1,5 +1,5 @@
 using FluentValidation;
-using KafalaHub.API.middleware;
+using KafalaHub.API.Middleware;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
