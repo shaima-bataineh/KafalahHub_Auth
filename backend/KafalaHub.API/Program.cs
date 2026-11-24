@@ -1,8 +1,16 @@
+using KafalaHub.Core.Validators.Sponsorships;
+using FluentValidation;
+using KafalaHub.Core.Repository;
+using KafalaHub.Core.Security;
+using KafalaHub.Core.Service;
+using KafalaHub.Core.Validators;
 using KafalaHub.API.Middleware;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using KafalaHub.API.Middleware;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +76,10 @@ builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddScoped<ISponsorshipRepository, SponsorshipRepository>();
+builder.Services.AddScoped<ISponsorshipService, SponsorshipService>();
+
+
 // Services were registerd for FR-01
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -75,10 +87,11 @@ builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 //----------------
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
-
+builder.Services.AddValidatorsFromAssemblyContaining<CreateSponsorshipRequestValidator>();
 var app = builder.Build(); // ---------------------------------------------------------------
 
 // Configure the HTTP request pipeline.

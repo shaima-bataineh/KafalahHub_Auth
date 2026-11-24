@@ -1,0 +1,27 @@
+﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Repository;
+using KafalaHub.infra.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace KafalaHub.infra.Repository;
+
+public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
+{
+    public async Task<Beneficiary?> GetBeneficiaryByIdAsync(int beneficiaryId)
+    {
+        return await context.Beneficiaries.FirstOrDefaultAsync(b => b.Id == beneficiaryId);
+    }
+
+    public async Task AddAsync(Sponsorship sponsorship)
+    {
+        await context.Sponsorships.AddAsync(sponsorship);
+    }
+    public async Task<bool> SponsorExistsAsync(int sponsorId)
+    {
+        return await context.Users.AnyAsync(u => u.Id == sponsorId);
+    }
+    public async Task SaveChangesAsync()
+    {
+        await context.SaveChangesAsync();
+    }
+}
