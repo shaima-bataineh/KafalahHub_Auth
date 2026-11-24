@@ -3,7 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DalilAcademy.API.Middleware;
+namespace KafalaHub.API.Middleware;
 
 // Lecture 6: one place turns every exception into the right status code + ProblemDetails
 public class GlobalExceptionHandler(
