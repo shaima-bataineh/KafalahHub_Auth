@@ -1,7 +1,8 @@
-﻿using DalilAcademy.Core.Exceptions;
+﻿
 using FluentValidation;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Enums;
+using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
@@ -10,11 +11,13 @@ namespace KafalaHub.infra.Service;
 
 public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IValidator<CreateSponsorshipRequestDto> createValidator): ISponsorshipService
 {
-    public async Task CreateSponsorshipRequestAsync(
-        int sponsorId,
-        CreateSponsorshipRequestDto request)
+    public async Task CreateSponsorshipRequestAsync(int sponsorId,CreateSponsorshipRequestDto request)
     {
         await createValidator.ValidateAndThrowAsync(request);
+        var sponsorExists = await sponsorshipRepository.SponsorExistsAsync(sponsorId);
+
+        if (!sponsorExists)
+            throw new NotFoundException("Sponsor not found.");
 
         var beneficiary = await sponsorshipRepository.GetBeneficiaryByIdAsync(request.BeneficiaryId)
             ?? throw new NotFoundException("Beneficiary not found.");

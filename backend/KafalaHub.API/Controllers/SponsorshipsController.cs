@@ -9,13 +9,11 @@ namespace KafalaHub.API.Controllers;
 public class SponsorshipsController(
     ISponsorshipService sponsorshipService) : ControllerBase
 {
-    [HttpPost]
-    public async Task<IActionResult> CreateRequest(
-        CreateSponsorshipRequestDto request)
+    [HttpPost("{sponsorId}")]
+    public async Task<IActionResult> CreateRequest(int sponsorId,CreateSponsorshipRequestDto request)
     {
-        int sponsorId = 1; // ID for testing
-
-        await sponsorshipService.CreateSponsorshipRequestAsync(sponsorId, request);
+        await sponsorshipService.CreateSponsorshipRequestAsync(
+            sponsorId, request);
 
         return Ok(new
         {
