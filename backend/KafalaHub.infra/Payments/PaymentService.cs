@@ -51,7 +51,7 @@ namespace KafalaHub.infra.Payments
 
         }
 
-        public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
+      public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
         {
 
             if (string.IsNullOrWhiteSpace(orderId))
