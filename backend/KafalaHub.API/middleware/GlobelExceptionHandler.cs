@@ -20,8 +20,8 @@ public class GlobalExceptionHandler(
 
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
-            PaymentFailedException => (StatusCodes.Status400BadRequest, "Resource not found"),
-            HttpRequestException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            PaymentFailedException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            //HttpRequestException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
             ArgumentException => (StatusCodes.Status400BadRequest, exception.Message),
 
