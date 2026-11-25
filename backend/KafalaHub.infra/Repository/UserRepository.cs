@@ -1,5 +1,7 @@
 ﻿using KafalaHub.Core.Entities;
 using KafalaHub.Core.Repository;
+﻿using KafalaHub.Core.Repository;
+using KafalaHub.Core.Entities;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
 namespace KafalaHub.infra.Repository
