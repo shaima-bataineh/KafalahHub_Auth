@@ -1,6 +1,7 @@
 using FluentValidation;
 using KafalaHub.API.Middleware;
 using KafalaHub.Core.Payments;
+
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
@@ -8,6 +9,7 @@ using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Payments;
+using KafalaHub.infra.Data;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
@@ -72,7 +74,7 @@ builder.Services.AddSwaggerGen(options =>
 
 });
 
-// register needcategory repo + service
+// register needcategory repo + service for FR-07
 builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
 builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
 
@@ -127,6 +129,7 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 
 app.UseAuthorization();
 
