@@ -5,12 +5,59 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
+using Microsoft.Extensions.Configuration;
 
 namespace KafalaHub.infra.Payments
 {
-    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway) : IPaymentService
+    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration) : IPaymentService
     {
         private const decimal MinCategoryDonation = 10m;
+
+        public async Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(int needCategoryId, decimal amount, int sponsorId)
+        {
+
+            if (needCategoryId <= 0)
+                throw new ArgumentException("NeedCategoryId must be greater than zero.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
+            if (amount < MinCategoryDonation)
+                throw new ArgumentException($"Minimum donation amount is {MinCategoryDonation} USD.");
+
+            var categoryExists = await donationRepository.NeedCategoryExistsAsync(needCategoryId);
+            if (!categoryExists)
+                throw new NotFoundException($"Need category {needCategoryId} was not found.");
+            // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
+
+            //var amountInUsd = amount;   
+
+            var rateString = configuration["PayPal:JodToUsdRate"];
+            var rate = decimal.Parse(rateString);
+            var amountInUsd = Math.Round(amount * rate, 2);
+
+            var orderResult = await paymentGateway.CreateOrderAsync(amountInUsd);
+
+            var donation = new Donation
+            {
+                SponsorId = sponsorId,
+                SponsorshipId = null,
+                NeedCategoryId = needCategoryId,
+                Amount = amount,
+                Status = DonationStatus.Pending,
+                GatewayReference = orderResult.OrderId,
+            };
+            await donationRepository.AddAsync(donation);
+
+            return donation.ToDto(orderResult.ApprovalLink);
+            //return new CreatePaymentResponseDto(
+            //donation.Id,
+            //donation.GatewayReference,
+            //donation.Amount,
+            //"USD",
+            //orderResult.ApprovalLink);
+        }
+
+
         public async Task<CreatePaymentResponseDto> CreateSponsorshipPaymentAsync(int sponsorshipId, int sponsorId)
         {
 
@@ -27,7 +74,14 @@ namespace KafalaHub.infra.Payments
 
             if (sponsorship.Status != SponsorshipStatus.Active && sponsorship.Status != SponsorshipStatus.Paused)
                 throw new ArgumentException("Only Active or Paused sponsorships can be paid.");
-            var amountInUsd = sponsorship.MonthlyAmount;      // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
+            // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
+
+            //var amountInUsd = sponsorship.MonthlyAmount;
+
+
+            var rateString = configuration["PayPal:JodToUsdRate"];
+            var rate = decimal.Parse(rateString);
+            var amountInUsd = Math.Round(sponsorship.MonthlyAmount * rate, 2);
 
             var orderResult = await paymentGateway.CreateOrderAsync(amountInUsd);
             var donation = new Donation
@@ -35,7 +89,7 @@ namespace KafalaHub.infra.Payments
                 SponsorId = sponsorId,
                 SponsorshipId = sponsorship.Id,
                 NeedCategoryId = null,
-                Amount = amountInUsd,
+                Amount = sponsorship.MonthlyAmount,
                 Status = DonationStatus.Pending,
                 GatewayReference = orderResult.OrderId,
             };
@@ -51,7 +105,7 @@ namespace KafalaHub.infra.Payments
 
         }
 
-      public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
+        public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
         {
 
             if (string.IsNullOrWhiteSpace(orderId))

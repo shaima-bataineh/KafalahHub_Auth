@@ -11,7 +11,7 @@ namespace KafalaHub.Core.Mappings
             return new DonationResponseDto(
                 donation.Id,
                 donation.Amount,
-                "USD",
+                "JOD",
                 donation.Status.ToString(),
                 donation.GatewayReference,
                 donation.PaidAt,
@@ -29,7 +29,7 @@ namespace KafalaHub.Core.Mappings
                 donation.Id,
                 donation.GatewayReference,
                 donation.Amount,
-                "USD",
+                "JOD",
                 approvalUrl
             );
         }
