@@ -1,19 +1,21 @@
-using KafalaHub.Core.Validators.Sponsorships;
 using FluentValidation;
+using KafalaHub.API.Middleware;
+using KafalaHub.Core.Payments;
+
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
 using KafalaHub.Core.Validators;
-using KafalaHub.API.Middleware;
+using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Payments;
+using KafalaHub.infra.Data;
+using KafalaHub.infra.Repository;
+using KafalaHub.infra.Security;
+using KafalaHub.infra.Service;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
-using KafalaHub.API.Middleware;
-using KafalaHub.infra.Service;
-using KafalaHub.infra.Repository;
-using KafalaHub.infra.Security;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,9 +73,10 @@ builder.Services.AddSwaggerGen(options =>
 
 });
 
-// register needcategory repo + service
+// register needcategory repo + service for FR-07
 builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
 builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
+
 
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
@@ -90,6 +93,21 @@ builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 //----------------
+
+
+
+
+
+// Payment 
+
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IDonationRepository, DonationRepository>();
+builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
+{
+    client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
+});
+
+  //-----------------------------------------
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
@@ -110,6 +128,7 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 
 app.UseAuthorization();
 
