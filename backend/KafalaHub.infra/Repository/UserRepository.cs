@@ -1,10 +1,7 @@
-<<<<<<< Updated upstream
 ﻿using KafalaHub.Core.Entities;
 using KafalaHub.Core.Repository;
-=======
 ﻿using KafalaHub.Core.Repository;
 using KafalaHub.Core.Entities;
->>>>>>> Stashed changes
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
 namespace KafalaHub.infra.Repository

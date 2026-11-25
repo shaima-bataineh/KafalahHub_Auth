@@ -1,9 +1,7 @@
-<<<<<<< Updated upstream
 ﻿
 using KafalaHub.Core.DTOs.Auth;
-=======
+
 ﻿using KafalaHub.Core.DTOs.Auth;
->>>>>>> Stashed changes
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Repository;
