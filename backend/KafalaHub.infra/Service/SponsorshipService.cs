@@ -33,4 +33,35 @@ public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IV
         await sponsorshipRepository.AddAsync(sponsorship);
         await sponsorshipRepository.SaveChangesAsync();
     }
+    public async Task ApproveSponsorshipRequestAsync(int sponsorshipId)
+    {
+        var sponsorship = await sponsorshipRepository.GetSponsorshipRequestByIdAsync(sponsorshipId)
+        ?? throw new NotFoundException("Sponsorship request not found.");
+
+        if (sponsorship.Status != SponsorshipStatus.Requested)
+        throw new ConflictException("Only requested sponsorships can be approved.");
+
+        var decisionDate = DateTime.UtcNow;
+        sponsorship.Status = SponsorshipStatus.Active;
+        sponsorship.DecisionAt = decisionDate;
+        sponsorship.StartDate = decisionDate;
+        sponsorship.NextDueDate = decisionDate.AddMonths(1);
+        sponsorship.Beneficiary.Status = BeneficiaryStatus.Sponsored;
+
+        await sponsorshipRepository.SaveChangesAsync();
+    }
+    public async Task RejectSponsorshipRequestAsync(int sponsorshipId, string? reason)
+    {
+        var sponsorship = await sponsorshipRepository.GetSponsorshipRequestByIdAsync(sponsorshipId)
+            ?? throw new NotFoundException("Sponsorship request not found.");
+
+        if (sponsorship.Status != SponsorshipStatus.Requested)
+            throw new ConflictException("Only requested sponsorships can be rejected.");
+
+        sponsorship.Status = SponsorshipStatus.Rejected;
+        sponsorship.DecisionAt = DateTime.UtcNow;
+        sponsorship.DecisionReason = reason;
+
+        await sponsorshipRepository.SaveChangesAsync();
+    }
 }

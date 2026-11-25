@@ -1,4 +1,5 @@
 ﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,11 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Beneficiaries.FirstOrDefaultAsync(b => b.Id == beneficiaryId);
     }
-
+    public async Task<Sponsorship?> GetSponsorshipRequestByIdAsync(int sponsorshipId)
+    {
+        return await context.Sponsorships.Include(s => s.Beneficiary).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
+    }
+   
     public async Task AddAsync(Sponsorship sponsorship)
     {
         await context.Sponsorships.AddAsync(sponsorship);

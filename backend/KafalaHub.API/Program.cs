@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using KafalaHub.API.Middleware;
+using KafalaHub.infra.Service;
+using KafalaHub.infra.Repository;
+using KafalaHub.infra.Security;
 
 
 var builder = WebApplication.CreateBuilder(args);
