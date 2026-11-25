@@ -13,6 +13,13 @@ namespace KafalaHub.infra.Payments
         private const decimal MinCategoryDonation = 10m;
         public async Task<CreatePaymentResponseDto> CreateSponsorshipPaymentAsync(int sponsorshipId, int sponsorId)
         {
+
+
+            if (sponsorshipId <= 0)
+                throw new ArgumentException("SponsorshipId must be greater than zero.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
             var sponsorship = await donationRepository.GetSponsorshipByIdAsync(sponsorshipId)
 ?? throw new NotFoundException($"Sponsorship {sponsorshipId} was not found.");
             if (sponsorship.SponsorId != sponsorId)
@@ -44,41 +51,15 @@ namespace KafalaHub.infra.Payments
 
         }
 
-
-        public async Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(int needCategoryId, decimal amount, int sponsorId)
-        {
-            if (amount < MinCategoryDonation)
-                throw new ArgumentException($"Minimum donation amount is {MinCategoryDonation} USD.");
-
-            var categoryExists = await donationRepository.NeedCategoryExistsAsync(needCategoryId);
-            if (!categoryExists)
-                throw new NotFoundException($"Need category {needCategoryId} was not found.");
-
-            var amountInUsd = amount;      // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
-
-            var orderResult = await paymentGateway.CreateOrderAsync(amountInUsd);
-
-            var donation = new Donation
-            {
-                SponsorId = sponsorId,
-                SponsorshipId = null,
-                NeedCategoryId = needCategoryId,
-                Amount = amount,
-                Status = DonationStatus.Pending,
-                GatewayReference = orderResult.OrderId,
-            };
-            await donationRepository.AddAsync(donation);
-
-            return new CreatePaymentResponseDto(
-            donation.Id,
-            donation.GatewayReference,
-            donation.Amount,
-            "USD",
-            orderResult.ApprovalLink);
-        }
-
         public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
         {
+
+            if (string.IsNullOrWhiteSpace(orderId))
+                throw new ArgumentException("OrderId is required.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
+
             var donation = await donationRepository.GetByGatewayReferenceAsync(orderId)
  ?? throw new NotFoundException($"Payment order '{orderId}' was not found.");
 

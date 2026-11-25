@@ -21,18 +21,6 @@ namespace KafalaHub.API.Controllers
             return Ok(result);
         }
 
-        [HttpPost("donations/{sponsorshipId:int}")]
-        public async Task<ActionResult<CreatePaymentResponseDto>> CreateCategoryDonationAsync(
-            [FromBody] CreateCategoryDonationDto dto,
-         int sponsorId)
-        {
-            var validationResult = await donationValidator.ValidateAsync(dto);
-            if (!validationResult.IsValid)
-                return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
-
-            var result = await paymentService.CreateCategoryDonationAsync(dto.NeedCategoryId, dto.Amount, sponsorId);
-            return Ok(result);
-        }
 
         [HttpPost("{orderId}/capture")]
         public async Task<ActionResult<DonationResponseDto>> Capture(

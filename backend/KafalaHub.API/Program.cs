@@ -1,11 +1,13 @@
 using FluentValidation;
 using KafalaHub.API.Middleware;
+using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
 using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Payments;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
@@ -90,6 +92,21 @@ builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 //----------------
+
+
+
+
+
+// Payment 
+
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IDonationRepository, DonationRepository>();
+builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
+{
+    client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
+});
+
+  //-----------------------------------------
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
