@@ -45,7 +45,7 @@ public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IV
         sponsorship.Status = SponsorshipStatus.Active;
         sponsorship.DecisionAt = decisionDate;
         sponsorship.StartDate = decisionDate;
-        sponsorship.NextDueDate = decisionDate.AddMonths(1);
+        sponsorship.NextDueDate = decisionDate;
         sponsorship.Beneficiary.Status = BeneficiaryStatus.Sponsored;
 
         await sponsorshipRepository.SaveChangesAsync();
