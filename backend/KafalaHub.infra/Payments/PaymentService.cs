@@ -1,0 +1,107 @@
+﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.Entities;
+using KafalaHub.Core.Enums;
+using KafalaHub.Core.Exceptions;
+using KafalaHub.Core.Mappings;
+using KafalaHub.Core.Payments;
+using KafalaHub.Core.Repository;
+
+namespace KafalaHub.infra.Payments
+{
+    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway) : IPaymentService
+    {
+        private const decimal MinCategoryDonation = 10m;
+        public async Task<CreatePaymentResponseDto> CreateSponsorshipPaymentAsync(int sponsorshipId, int sponsorId)
+        {
+
+
+            if (sponsorshipId <= 0)
+                throw new ArgumentException("SponsorshipId must be greater than zero.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
+            var sponsorship = await donationRepository.GetSponsorshipByIdAsync(sponsorshipId)
+?? throw new NotFoundException($"Sponsorship {sponsorshipId} was not found.");
+            if (sponsorship.SponsorId != sponsorId)
+                throw new ForbiddenException("You can only pay for your own sponsorships.");
+
+            if (sponsorship.Status != SponsorshipStatus.Active && sponsorship.Status != SponsorshipStatus.Paused)
+                throw new ArgumentException("Only Active or Paused sponsorships can be paid.");
+            var amountInUsd = sponsorship.MonthlyAmount;      // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
+
+            var orderResult = await paymentGateway.CreateOrderAsync(amountInUsd);
+            var donation = new Donation
+            {
+                SponsorId = sponsorId,
+                SponsorshipId = sponsorship.Id,
+                NeedCategoryId = null,
+                Amount = amountInUsd,
+                Status = DonationStatus.Pending,
+                GatewayReference = orderResult.OrderId,
+            };
+            await donationRepository.AddAsync(donation);
+            return donation.ToDto(orderResult.ApprovalLink);
+
+            //CreatePaymentResponseDto(
+            //donation.Id,
+            //donation.GatewayReference,
+            //donation.Amount,
+            //"USD",
+            //orderResult.ApprovalLink);
+
+        }
+
+      public async Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId)
+        {
+
+            if (string.IsNullOrWhiteSpace(orderId))
+                throw new ArgumentException("OrderId is required.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
+
+            var donation = await donationRepository.GetByGatewayReferenceAsync(orderId)
+ ?? throw new NotFoundException($"Payment order '{orderId}' was not found.");
+
+            if (donation.SponsorId != sponsorId)
+                throw new ForbiddenException("You cannot capture another sponsor's payment.");
+
+            if (donation.Status == DonationStatus.Paid)
+                return donation.ToDto();
+
+            if (donation.Status == DonationStatus.Failed)
+                throw new ArgumentException("This payment has already failed. Please start a new payment.");
+            bool isCompleted = await paymentGateway.CaptureOrderAsync(orderId);
+            if (!isCompleted)
+            {
+                donation.Status = DonationStatus.Failed;
+                await donationRepository.UpdateAsync(donation);
+                throw new PaymentFailedException("PayPal capture failed or was not approved.");
+            }
+
+            donation.Status = DonationStatus.Paid;
+            donation.PaidAt = DateTime.UtcNow;
+
+            if (donation.Sponsorship is not null)
+            {
+                var sponsorship = donation.Sponsorship;
+                sponsorship.NextDueDate = (sponsorship.NextDueDate ?? DateTime.UtcNow).AddMonths(1);
+
+                if (sponsorship.Status == SponsorshipStatus.Paused)
+                {
+                    var daysOverdue = (DateTime.UtcNow - sponsorship.NextDueDate.Value).TotalDays;
+                    if (daysOverdue <= 15)
+                    {
+                        sponsorship.Status = SponsorshipStatus.Active;
+                    }
+                }
+            }
+
+            await donationRepository.UpdateAsync(donation);
+
+
+            return donation.ToDto();
+
+        }
+    }
+}

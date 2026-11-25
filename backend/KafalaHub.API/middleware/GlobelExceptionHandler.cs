@@ -1,5 +1,5 @@
-﻿using KafalaHub.Core.Exceptions;
-using FluentValidation;
+﻿using FluentValidation;
+using KafalaHub.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,8 +20,10 @@ public class GlobalExceptionHandler(
 
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
-            PaymentFailedException => (StatusCodes.Status400BadRequest, "Resource not found"),
-            HttpRequestException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            PaymentFailedException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            //HttpRequestException => (StatusCodes.Status503ServiceUnavailable, "Payment Gateway is currently unreachable. Please try again later"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
+            ArgumentException => (StatusCodes.Status400BadRequest, exception.Message),
 
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
 
