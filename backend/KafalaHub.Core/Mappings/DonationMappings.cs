@@ -44,6 +44,7 @@ namespace KafalaHub.Core.Mappings
                 Amount = dto.Amount,
                 Status = DonationStatus.Pending,
                 GatewayReference = gatewayReference,
+                CreatedAt = DateTime.UtcNow
             };
         }
     }

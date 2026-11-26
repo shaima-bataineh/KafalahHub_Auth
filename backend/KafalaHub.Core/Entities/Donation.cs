@@ -18,5 +18,6 @@ namespace KafalaHub.Core.Entities
         public DonationStatus Status { get; set; } = DonationStatus.Pending;
         public string? GatewayReference { get; set; } 
         public DateTime? PaidAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

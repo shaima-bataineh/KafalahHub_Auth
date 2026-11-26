@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using KafalaHub.Core.Enums;
+﻿using KafalaHub.Core.Enums;
 
 namespace KafalaHub.Core.Entities
 {
@@ -16,11 +13,14 @@ namespace KafalaHub.Core.Entities
         public string Description { get; set; } = "";
         public string InvoiceUrl { get; set; } = "";
         public DisbursementStatus Status { get; set; } = DisbursementStatus.Requested;
+        public DisbursementFundingSource? FundingSource { get; set; }
         public string? DecisionReason { get; set; }
         public int RequestedById { get; set; }
         public User RequestedBy { get; set; } = null!;
         public int? DecidedById { get; set; }
         public User? DecidedBy { get; set; }
         public DateTime? PaidAt { get; set; }
+        public DateTime? DecisionAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
