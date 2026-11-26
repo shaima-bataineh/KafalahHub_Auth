@@ -10,15 +10,12 @@ namespace KafalaHub.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController(IAuthService auth, IValidator<RegisterRequestDto> registerValidator, IValidator<LoginRequestDto> loginValidator) : ControllerBase
+    public class AuthController(IAuthService auth) : ControllerBase
     {
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequestDto request) 
         {
-            var result = await registerValidator.ValidateAsync(request);
-            if (!result.IsValid)
-                return BadRequest(new ValidationProblemDetails(result.ToDictionary()));
-
+            
             var user = await auth.RegisterAsync(request);
             return StatusCode(StatusCodes.Status201Created, user);
 
@@ -26,15 +23,9 @@ namespace KafalaHub.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequestDto request)
         {
-            var validation = await loginValidator.ValidateAsync(request);
-            if (!validation.IsValid)
-                return BadRequest(new ValidationProblemDetails(validation.ToDictionary()));
 
             return Ok(await auth.LoginAsync(request));
         }
-        [Authorize]
-        [HttpGet("me")]
-        public IActionResult Me() =>
-            Ok(new { id = User.FindFirstValue(ClaimTypes.NameIdentifier), role = User.FindFirstValue(ClaimTypes.Role) });
+        
     }
 }
