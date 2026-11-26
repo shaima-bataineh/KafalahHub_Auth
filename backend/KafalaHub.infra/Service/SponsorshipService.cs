@@ -1,5 +1,4 @@
-﻿
-using FluentValidation;
+﻿using FluentValidation;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
@@ -40,6 +39,11 @@ public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IV
 
         if (sponsorship.Status != SponsorshipStatus.Requested)
         throw new ConflictException("Only requested sponsorships can be approved.");
+
+        var hasActiveSponsorship =await sponsorshipRepository.HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
+
+        if (hasActiveSponsorship)
+        throw new ConflictException("Beneficiary already has an active sponsorship.");
 
         var decisionDate = DateTime.UtcNow;
         sponsorship.Status = SponsorshipStatus.Active;
