@@ -130,8 +130,14 @@ namespace KafalaHub.infra.Migrations
                     b.Property<int>("BeneficiaryId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int?>("DecidedById")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DecisionAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DecisionReason")
                         .HasMaxLength(500)
@@ -141,6 +147,10 @@ namespace KafalaHub.infra.Migrations
                         .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("FundingSource")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<string>("InvoiceUrl")
                         .IsRequired()
@@ -171,6 +181,8 @@ namespace KafalaHub.infra.Migrations
 
                     b.HasIndex("BeneficiaryId", "Status");
 
+                    b.HasIndex("Status", "FundingSource");
+
                     b.ToTable("Disbursements");
                 });
 
@@ -185,6 +197,9 @@ namespace KafalaHub.infra.Migrations
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("GatewayReference")
                         .HasMaxLength(200)
@@ -218,6 +233,8 @@ namespace KafalaHub.infra.Migrations
                     b.HasIndex("SponsorId");
 
                     b.HasIndex("SponsorshipId");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.HasIndex("Status", "PaidAt");
 

@@ -47,7 +47,11 @@ namespace KafalaHub.infra.Data.Configurations
                    .WithMany()
                    .HasForeignKey(d => d.DecidedById)
                    .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(d => d.FundingSource)
+.HasConversion<string>()
+.HasMaxLength(30);
 
+            builder.HasIndex(d => new { d.Status, d.FundingSource });
             builder.HasIndex(d => new { d.BeneficiaryId, d.Status });
         }
     }

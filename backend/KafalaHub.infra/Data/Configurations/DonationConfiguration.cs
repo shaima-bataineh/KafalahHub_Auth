@@ -1,9 +1,6 @@
 ﻿using KafalaHub.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace KafalaHub.infra.Data.Configurations
 {
@@ -28,7 +25,7 @@ namespace KafalaHub.infra.Data.Configurations
                    .IsUnique()
                    .HasFilter("\"GatewayReference\" IS NOT NULL");
 
-            builder.HasIndex(d => new { d.Status, d.PaidAt });
+            builder.HasIndex(d => new { d.Status, d.PaidAt }); builder.HasIndex(d => new { d.Status, d.CreatedAt });
 
             builder.HasOne(d => d.Sponsor)
                    .WithMany()
