@@ -16,7 +16,7 @@ namespace KafalaHub.infra.Security
         public LoginResponseDto CreateToken(User user) 
         {
             var jwt = options.Value;
-            var expiresAt = DateTime.UtcNow.AddMinutes(jwt.ExpiryMinutes);
+            var expiresAt = DateTime.UtcNow.AddSeconds(20);
             var descriptor = new SecurityTokenDescriptor
             {
                 Issuer = jwt.Issuer,

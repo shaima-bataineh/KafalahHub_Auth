@@ -1,7 +1,5 @@
 ﻿
 using KafalaHub.Core.DTOs.Auth;
-
-﻿using KafalaHub.Core.DTOs.Auth;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Repository;
@@ -15,7 +13,7 @@ using System.Text;
 
 namespace KafalaHub.infra.Service
 {
-    public class AuthService (IPasswordHasher hasher, IUserRepository users, IRoleRepository roles) : IAuthService
+    public class AuthService (IPasswordHasher hasher, IUserRepository users, IRoleRepository roles, ITokenService token) : IAuthService
     {
         public async Task<UserDto>RegisterAsync(RegisterRequestDto request)
         {
@@ -37,6 +35,19 @@ namespace KafalaHub.infra.Service
             };
             await users.AddAsync(user);
             return new UserDto(user.Id, user.FullName, user.Email, role.Name);
+        }
+        public async Task<LoginResponseDto> LoginAsync(LoginRequestDto request)
+        {
+            var email = request.Email.Trim().ToLowerInvariant();
+            var user = await users.GetByEmailAsync(email);
+
+            if (user is null || !hasher.Verify(request.Password, user.PasswordHash))
+                throw new UnauthorizedAccessException("Invalid email or password.");
+
+            if (!user.IsActive)
+                throw new ForbiddenException("This account is deactivated.");
+
+            return token.CreateToken(user);
         }
     }
 }
