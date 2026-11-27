@@ -9,9 +9,11 @@ using KafalaHub.Core.Storage;
 
 namespace KafalaHub.infra.Service
 {
-    public class DisbursementService(
-     IDisbursementRepository disbursementRepository,
-     IFileStorageService fileStorageService, IValidator<CreateDisbursementDto> createValidator) : IDisbursementService
+    public class DisbursementService(IDisbursementRepository disbursementRepository,
+    IFileStorageService fileStorageService,
+    IValidator<CreateDisbursementDto> createValidator,
+    IValidator<ApproveDisbursementDto> approveValidator,
+    IValidator<RejectDisbursementDto> rejectValidator) : IDisbursementService
     {
         public async Task<DisbursementResponseDto> RequestDisbursementAsync(CreateDisbursementDto dto, int requestedById, CancellationToken ct = default)
         {
@@ -37,7 +39,7 @@ namespace KafalaHub.infra.Service
             return fullEntity.ToDto();
         }
 
-       
+
         public async Task<DisbursementResponseDto> GetByIdAsync(int disbursementId)
         {
             var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
@@ -52,7 +54,7 @@ namespace KafalaHub.infra.Service
             return list.Select(d => d.ToDto()).ToList();
         }
 
-   
+
         private const int MaxPageSize = 50;
 
         public async Task<PagedResultDto<DisbursementResponseDto>> GetPagedAsync(
@@ -87,7 +89,117 @@ namespace KafalaHub.infra.Service
                 HasNextPage: pageNumber < totalPages
             );
         }
+        public async Task<DisbursementResponseDto> ApproveDisbursementAsync(
+     int disbursementId,
+     ApproveDisbursementDto dto,
+     int adminId,
+     CancellationToken ct = default)
+        {
+            await approveValidator.ValidateAndThrowAsync(dto, ct);
 
+            if (adminId <= 0)
+                throw new ArgumentException("AdminId must be greater than zero.");
+
+            if (!await disbursementRepository.UserExistsAsync(adminId))
+                throw new NotFoundException($"Admin user {adminId} was not found.");
+
+            var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
+                ?? throw new NotFoundException($"Disbursement {disbursementId} was not found.");
+
+            if (disbursement.Status != DisbursementStatus.Requested)
+                throw new ArgumentException($"Cannot approve a disbursement in '{disbursement.Status}' status. Only Requested disbursements can be approved.");
+
+            var summary = await disbursementRepository.GetFinancialSummaryAsync(
+                disbursement.BeneficiaryId,
+                disbursement.NeedCategoryId);
+
+            var availableBalance = dto.FundingSource == DisbursementFundingSource.Sponsorship
+                ? summary.AvailableSponsorshipBalance
+                : summary.AvailableCategoryBalance;
+
+            if (availableBalance < disbursement.Amount)
+                throw new ArgumentException(
+                    $"Insufficient balance in '{dto.FundingSource}'. Available: {availableBalance:F2}, Requested: {disbursement.Amount:F2}.");
+
+            disbursement.Status = DisbursementStatus.Approved;
+            disbursement.FundingSource = dto.FundingSource;
+            disbursement.DecidedById = adminId;
+            disbursement.DecisionAt = DateTime.UtcNow;
+
+            await disbursementRepository.UpdateAsync(disbursement);
+
+            // TODO (FR-23 / FR-24): Notify disbursement.RequestedById that the request was approved
+
+            var updated = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId) ?? disbursement;
+            return updated.ToDto();
+        }
+
+        public async Task<DisbursementResponseDto> RejectDisbursementAsync(
+            int disbursementId,
+            RejectDisbursementDto dto,
+            int adminId,
+            CancellationToken ct = default)
+        {
+            await rejectValidator.ValidateAndThrowAsync(dto, ct);
+
+            if (adminId <= 0)
+                throw new ArgumentException("AdminId must be greater than zero.");
+
+            if (!await disbursementRepository.UserExistsAsync(adminId))
+                throw new NotFoundException($"Admin user {adminId} was not found.");
+
+            var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
+                ?? throw new NotFoundException($"Disbursement {disbursementId} was not found.");
+
+            if (disbursement.Status != DisbursementStatus.Requested)
+                throw new ArgumentException($"Cannot reject a disbursement in '{disbursement.Status}' status. Only Requested disbursements can be rejected.");
+
+            disbursement.Status = DisbursementStatus.Rejected;
+            disbursement.DecisionReason = dto.Reason.Trim();
+            disbursement.DecidedById = adminId;
+            disbursement.DecisionAt = DateTime.UtcNow;
+
+            await disbursementRepository.UpdateAsync(disbursement);
+
+            var updated = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId) ?? disbursement;
+            return updated.ToDto();
+        }
+
+        public async Task<DisbursementResponseDto> MarkAsPaidAsync(int disbursementId)
+        {
+            var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
+                ?? throw new NotFoundException($"Disbursement {disbursementId} was not found.");
+
+            if (disbursement.Status != DisbursementStatus.Approved)
+                throw new ArgumentException($"Cannot mark a disbursement as Paid from '{disbursement.Status}' status. It must be Approved first.");
+
+            disbursement.Status = DisbursementStatus.Paid;
+            disbursement.PaidAt = DateTime.UtcNow;
+
+            await disbursementRepository.UpdateAsync(disbursement);
+            return disbursement.ToDto();
+        }
+        public async Task<BeneficiaryFinancialSummaryDto> GetFinancialSummaryAsync(int beneficiaryId, int needCategoryId)
+        {
+            if (beneficiaryId <= 0)
+                throw new ArgumentException("BeneficiaryId must be greater than zero.");
+
+            if (needCategoryId <= 0)
+                throw new ArgumentException("NeedCategoryId must be greater than zero.");
+
+            if (!await disbursementRepository.BeneficiaryExistsAsync(beneficiaryId))
+                throw new NotFoundException($"Beneficiary {beneficiaryId} was not found.");
+
+            if (!await disbursementRepository.NeedCategoryExistsAsync(needCategoryId))
+                throw new NotFoundException($"Need category {needCategoryId} was not found.");
+
+            return await disbursementRepository.GetFinancialSummaryAsync(beneficiaryId, needCategoryId);
+        }
+
+        public Task<ChildDisbursementsForSponsorDto> GetPaidForSponsorAsync(int beneficiaryId, int sponsorId)
+        {
+            throw new NotImplementedException();
+        }
     }
 
 
