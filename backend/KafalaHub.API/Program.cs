@@ -1,7 +1,6 @@
 using FluentValidation;
 using KafalaHub.API.Middleware;
 using KafalaHub.Core.Payments;
-
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
@@ -15,8 +14,11 @@ using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
 using KafalaHub.infra.Storage;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Text;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -95,8 +97,26 @@ builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestDtoValidator
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 //----------------
+// JWT
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>(); // using the setting here in the program
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt")); // di so if any class needs it it can use it 
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+options.TokenValidationParameters = new TokenValidationParameters
+{
+    ValidateIssuer = true,
+    ValidateAudience = true,
+    ValidateLifetime = true,
+    ValidateIssuerSigningKey = true,
 
+    ValidIssuer = jwt.Issuer,
+    ValidAudience = jwt.Audience,
+    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+    ClockSkew = TimeSpan.Zero
+});
+builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<ITokenService, JwtTokenService>();
+//----------------
 
 
 
