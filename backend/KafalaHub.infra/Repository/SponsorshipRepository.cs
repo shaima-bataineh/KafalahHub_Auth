@@ -25,6 +25,10 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Users.AnyAsync(u => u.Id == sponsorId);
     }
+    public async Task<bool> HasActiveSponsorshipAsync(int beneficiaryId)
+    {
+        return await context.Sponsorships.AnyAsync(s => s.BeneficiaryId == beneficiaryId &&s.Status == SponsorshipStatus.Active);
+    }
     public async Task SaveChangesAsync()
     {
         await context.SaveChangesAsync();
