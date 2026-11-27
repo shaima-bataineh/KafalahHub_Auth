@@ -5,14 +5,16 @@ using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
+using KafalaHub.Core.Service.Disbursements;
+using KafalaHub.Core.Storage;
 using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Payments;
-using KafalaHub.infra.Data;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
+using KafalaHub.infra.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
@@ -107,8 +109,18 @@ builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
     client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
 });
 
-  //-----------------------------------------
+//-----------------------------------------    
 
+
+
+
+//Dis
+//---------------------------------------
+builder.Services.AddScoped<IDisbursementRepository, DisbursementRepository>();
+builder.Services.AddScoped<IDisbursementService, DisbursementService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateCategoryDonationDtoValidator>();
+//-----------------------------------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
