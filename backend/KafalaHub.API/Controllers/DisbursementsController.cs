@@ -75,22 +75,60 @@ CancellationToken ct)
             var result = await disbursementService.GetByIdAsync(id);
             return Ok(result);
         }
+        [HttpPut("{id:int}/approve")]
+        // TODO: Uncomment when JWT Auth is ready
+        // [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<DisbursementResponseDto>> Approve(
+            int id,
+            [FromQuery] int adminId, // TODO: Remove and use GetCurrentUserId() when JWT Auth is ready
+            [FromBody] ApproveDisbursementDto dto)
+        {
+            var result = await disbursementService.ApproveDisbursementAsync(id, dto, adminId);
+            return Ok(result);
+        }
 
+        [HttpPut("{id:int}/reject")]
+        // TODO: Uncomment when JWT Auth is ready
+        // [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<DisbursementResponseDto>> Reject(
+            int id,
+            [FromQuery] int adminId, // TODO: Remove and use GetCurrentUserId() when JWT Auth is ready
+            [FromBody] RejectDisbursementDto dto)
+        {
+            var result = await disbursementService.RejectDisbursementAsync(id, dto, adminId);
+            return Ok(result);
+        }
 
+        [HttpPut("{id:int}/pay")]
+        // TODO: Uncomment when JWT Auth is ready
+        // [Authorize(Roles = "CaseOfficer,Admin")]
+        public async Task<ActionResult<DisbursementResponseDto>> MarkAsPaid(int id)
+        {
+            var result = await disbursementService.MarkAsPaidAsync(id);
+            return Ok(result);
+        }
+        [HttpGet("financial-summary")]
+        // TODO: Uncomment when JWT Auth is ready
+        // [Authorize(Roles = "CaseOfficer,Admin")]
+        public async Task<ActionResult<BeneficiaryFinancialSummaryDto>> GetFinancialSummary(int beneficiaryId, int needCategoryId)
+        {
+            var summary = await disbursementService.GetFinancialSummaryAsync(beneficiaryId, needCategoryId);
+            return Ok(summary);
+        }
 
     }
 
 
 
-public class CreateDisbursementFormRequest
-{
-    // TODO: Remove RequestedById when JWT Auth is ready
-    public int RequestedById { get; set; }
-    public int BeneficiaryId { get; set; }
-    public int NeedCategoryId { get; set; }
-    public decimal Amount { get; set; }
-    public string Description { get; set; } = string.Empty;
-    public IFormFile? Invoice { get; set; }
-}     
+    public class CreateDisbursementFormRequest
+    {
+        // TODO: Remove RequestedById when JWT Auth is ready
+        public int RequestedById { get; set; }
+        public int BeneficiaryId { get; set; }
+        public int NeedCategoryId { get; set; }
+        public decimal Amount { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public IFormFile? Invoice { get; set; }
+    }
 
 }
