@@ -31,7 +31,7 @@ namespace KafalaHub.infra.Security
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
             SecurityAlgorithms.HmacSha256)
             };
-            return new LoginResponseDto (new JsonWebTokenHandler().CreateToken(descriptor), expiresAt);
+            return new LoginResponseDto (new JsonWebTokenHandler().CreateToken(descriptor), expiresAt, user.Role.Name);
         }
     }
 }
