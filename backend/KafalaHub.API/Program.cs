@@ -14,7 +14,6 @@ using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
 using KafalaHub.infra.Storage;
-
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
