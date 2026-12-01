@@ -5,6 +5,7 @@ using KafalaHub.Core.Entities;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
+using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ namespace KafalaHub.infra.Service
     public class UserService(
     IUserRepository users,
     IRoleRepository roles,
-    IValidator<AssignRoleRequestDto> assignRoleValidator) : IUserService
+    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher) : IUserService
     {
         private const int DefaultPageSize = 10;
         private const int MaxPageSize = 50;
@@ -77,6 +78,49 @@ namespace KafalaHub.infra.Service
         public async Task<UserListItemDto> GetUserByIdAsync(int userId)
         {
             var user = await GetUserOrThrowAsync(userId);
+            return user.ToListItemDto();
+        }
+
+        public async Task<UserProfileDto> GetProfileAsync(int userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+            return user.ToProfileDto();
+        }
+
+        public async Task<UserProfileDto> UpdateProfileAsync(int userId, UpdateProfileRequestDto request)
+        {
+            await updateProfileValidator.ValidateAndThrowAsync(request);
+
+            var user = await GetUserOrThrowAsync(userId);
+            user.FullName = request.FullName.Trim();
+            user.PhoneNumber = request.PhoneNumber.Trim();
+            await users.UpdateAsync(user);
+
+            return user.ToProfileDto();
+        }
+
+        public async Task<UserListItemDto> CreateUserAsync(CreateUserRequestDto request)
+        {
+            await createUserValidator.ValidateAndThrowAsync(request);
+
+            var email = request.Email.Trim().ToLowerInvariant();
+            if (await users.EmailExistsAsync(email))
+                throw new ConflictException("Email is already registered.");
+
+            var role = await roles.GetByNameAsync(request.Role)
+                ?? throw new ArgumentException($"Role '{request.Role}' does not exist.");
+
+            var user = new User
+            {
+                FullName = request.FullName.Trim(),
+                Email = email,
+                PhoneNumber = request.PhoneNumber.Trim(),
+                PasswordHash = hasher.Hash(request.Password),
+                RoleId = role.Id,
+                Role = role
+            };
+
+            await users.AddAsync(user);
             return user.ToListItemDto();
         }
     }

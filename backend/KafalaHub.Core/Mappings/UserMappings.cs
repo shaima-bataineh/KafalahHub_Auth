@@ -9,7 +9,11 @@ namespace KafalaHub.Core.Mappings
     public static class UserMappings
     {
         public static UserListItemDto ToListItemDto(this User user) =>
-        new(user.Id, user.FullName, user.Email, user.PhoneNumber,
-            user.Role.Name, user.IsActive, user.CreatedAt);
+            new(user.Id, user.FullName, user.Email, user.PhoneNumber,
+                user.Role.Name, user.IsActive, user.CreatedAt);
+
+        public static UserProfileDto ToProfileDto(this User user) =>
+            new(user.Id, user.FullName, user.Email, user.PhoneNumber,
+                user.Role.Name, user.CreatedAt);
     }
 }
