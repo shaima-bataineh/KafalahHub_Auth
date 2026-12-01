@@ -42,5 +42,13 @@ namespace KafalaHub.API.Controllers
         [Authorize]
         public async Task<ActionResult<UserProfileDto>> UpdateMe(UpdateProfileRequestDto request) =>
             Ok(await userService.UpdateProfileAsync(CurrentUserId, request));
+
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<UserListItemDto>> CreateUser(CreateUserRequestDto request)
+        {
+            var created = await userService.CreateUserAsync(request);
+            return CreatedAtAction(nameof(GetUserById), new { id = created.Id }, created);
+        }
     }
 }
