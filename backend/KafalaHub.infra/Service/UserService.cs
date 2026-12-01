@@ -16,7 +16,7 @@ namespace KafalaHub.infra.Service
     public class UserService(
     IUserRepository users,
     IRoleRepository roles,
-    IValidator<AssignRoleRequestDto> assignRoleValidator) : IUserService
+    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator) : IUserService
     {
         private const int DefaultPageSize = 10;
         private const int MaxPageSize = 50;
@@ -78,6 +78,24 @@ namespace KafalaHub.infra.Service
         {
             var user = await GetUserOrThrowAsync(userId);
             return user.ToListItemDto();
+        }
+
+        public async Task<UserProfileDto> GetProfileAsync(int userId)
+        {
+            var user = await GetUserOrThrowAsync(userId);
+            return user.ToProfileDto();
+        }
+
+        public async Task<UserProfileDto> UpdateProfileAsync(int userId, UpdateProfileRequestDto request)
+        {
+            await updateProfileValidator.ValidateAndThrowAsync(request);
+
+            var user = await GetUserOrThrowAsync(userId);
+            user.FullName = request.FullName.Trim();
+            user.PhoneNumber = request.PhoneNumber.Trim();
+            await users.UpdateAsync(user);
+
+            return user.ToProfileDto();
         }
     }
 }
