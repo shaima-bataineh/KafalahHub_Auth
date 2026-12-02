@@ -1,5 +1,6 @@
 ﻿using KafalaHub.Core.DTOs.Disbursement;
 using KafalaHub.Core.Service.Disbursements;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KafalaHub.API.Controllers
@@ -16,7 +17,7 @@ namespace KafalaHub.API.Controllers
 [FromQuery] DisbursementQueryDto query,
 CancellationToken ct)
         {
-            var result = await disbursementService.GetPagedAsync(query, ct);
+            var result = await disbursementService.GetPagedAsync(query);
             return Ok(result);
         }
 
@@ -62,7 +63,7 @@ CancellationToken ct)
                 );
 
                 // TODO: Replace request.RequestedById with GetCurrentUserId() when JWT Auth is ready
-                var created = await disbursementService.RequestDisbursementAsync(dto, request.RequestedById, ct);
+                var created = await disbursementService.RequestDisbursementAsync(dto, request.RequestedById);
 
                 return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
             }
@@ -83,6 +84,7 @@ CancellationToken ct)
             [FromQuery] int adminId, // TODO: Remove and use GetCurrentUserId() when JWT Auth is ready
             [FromBody] ApproveDisbursementDto dto)
         {
+
             var result = await disbursementService.ApproveDisbursementAsync(id, dto, adminId);
             return Ok(result);
         }
@@ -115,6 +117,62 @@ CancellationToken ct)
             var summary = await disbursementService.GetFinancialSummaryAsync(beneficiaryId, needCategoryId);
             return Ok(summary);
         }
+
+        [HttpGet("beneficiary/{beneficiaryId:int}/sponsor/{sponsorId:int}/paid")]
+        //[Authorize(Roles = "Sponsor")]
+        public async Task<ActionResult<ChildDisbursementsForSponsorDto>> GetPaidForSponsor(int beneficiaryId, int sponsorId)
+        {
+            //var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            //if (!int.TryParse(userIdClaim, out var sponsorId) || sponsorId <= 0)
+            //    return Unauthorized("Invalid or missing user identifier in token.");
+
+
+            var result = await disbursementService.GetPaidForSponsorAsync(beneficiaryId, sponsorId);
+            return Ok(result);
+        }
+
+        [HttpPut("{id:int}")]
+        //[Authorize(Roles = "CaseOfficer,Admin")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<DisbursementResponseDto>> Update(int id,[FromForm] CreateDisbursementFormRequest request)
+        {
+            Stream? stream = null;
+            FileUploadDto? fileDto = null;
+
+            if (request.Invoice is not null)
+            {
+                stream = request.Invoice.OpenReadStream();
+                fileDto = new FileUploadDto(
+                    Content: stream,
+                    FileName: request.Invoice.FileName,
+                    ContentType: request.Invoice.ContentType,
+                    Length: request.Invoice.Length
+                );
+            }
+
+            await using (stream)
+            {
+                var dto = new UpdateDisbursementDto(
+                    BeneficiaryId: request.BeneficiaryId,
+                    NeedCategoryId: request.NeedCategoryId,
+                    Amount: request.Amount,
+                    Description: request.Description,
+                    Invoice: fileDto
+                );
+
+                var updated = await disbursementService.UpdateDisbursementAsync(id, dto);
+                return Ok(updated);
+            }
+        }
+
+        [HttpDelete("{id:int}")]
+        //[Authorize(Roles = "CaseOfficer,Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await disbursementService.DeleteDisbursementAsync(id);
+            return NoContent();
+        }
+
 
     }
 
