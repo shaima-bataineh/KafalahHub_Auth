@@ -8,7 +8,10 @@ namespace KafalaHub.Core.Repository
         Task<NeedCategory?> GetByIdAsync(int id);
         Task<NeedCategory> CreateAsync(NeedCategory category);
         Task UpdateAsync(NeedCategory category);
-        Task <NeedCategory?> DeleteAsync(int id);
+        Task<NeedCategory?> DeleteAsync(int id);
+
         Task<bool> IsUsedAsync(int id);
+
+
     }
 }

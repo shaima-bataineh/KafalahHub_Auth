@@ -8,9 +8,9 @@ using KafalaHub.Core.Service;
 
 namespace KafalaHub.infra.Service;
 
-public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IValidator<CreateSponsorshipRequestDto> createValidator): ISponsorshipService
+public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator) : ISponsorshipService
 {
-    public async Task CreateSponsorshipRequestAsync(int sponsorId,CreateSponsorshipRequestDto request)
+    public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
     {
         await createValidator.ValidateAndThrowAsync(request);
         var sponsorExists = await sponsorshipRepository.SponsorExistsAsync(sponsorId);
@@ -38,12 +38,12 @@ public class SponsorshipService( ISponsorshipRepository sponsorshipRepository,IV
         ?? throw new NotFoundException("Sponsorship request not found.");
 
         if (sponsorship.Status != SponsorshipStatus.Requested)
-        throw new ConflictException("Only requested sponsorships can be approved.");
+            throw new ConflictException("Only requested sponsorships can be approved.");
 
-        var hasActiveSponsorship =await sponsorshipRepository.HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
+        var hasActiveSponsorship = await sponsorshipRepository.HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
 
         if (hasActiveSponsorship)
-        throw new ConflictException("Beneficiary already has an active sponsorship.");
+            throw new ConflictException("Beneficiary already has an active sponsorship.");
 
         var decisionDate = DateTime.UtcNow;
         sponsorship.Status = SponsorshipStatus.Active;
