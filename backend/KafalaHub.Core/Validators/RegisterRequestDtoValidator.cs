@@ -12,7 +12,7 @@ namespace KafalaHub.Core.Validators
         {
             RuleFor(x => x.FullName).NotEmpty().MaximumLength(100);
             RuleFor(x => x.Email).NotEmpty().EmailAddress();
-            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20);
+            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20).MustBeValidPhone();
             RuleFor(x => x.Password).NotEmpty().MinimumLength(8);
 
 

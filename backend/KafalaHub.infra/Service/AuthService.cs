@@ -6,6 +6,7 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
+using KafalaHub.Core.Validators;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -37,7 +38,7 @@ namespace KafalaHub.infra.Service
             {
                 FullName = request.FullName.Trim(),
                 Email = email,
-                PhoneNumber = request.PhoneNumber.Trim(),
+                PhoneNumber = PhoneRules.Normalize(request.PhoneNumber),
                 PasswordHash = hasher.Hash(request.Password),
                 RoleId = role.Id
             };

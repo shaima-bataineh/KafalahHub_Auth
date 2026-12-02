@@ -11,7 +11,7 @@ namespace KafalaHub.Core.Validators
         public UpdateProfileRequestDtoValidator() 
         {
             RuleFor(x => x.FullName).NotEmpty().MaximumLength(100);
-            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20);
+            RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(20).MustBeValidPhone();
         }
     }
 }
