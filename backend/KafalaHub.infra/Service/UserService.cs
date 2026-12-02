@@ -93,8 +93,13 @@ namespace KafalaHub.infra.Service
             await updateProfileValidator.ValidateAndThrowAsync(request);
 
             var user = await GetUserOrThrowAsync(userId);
-            user.FullName = request.FullName.Trim();
-            user.PhoneNumber = PhoneRules.Normalize(request.PhoneNumber);
+
+            if (request.FullName is not null)
+                user.FullName = request.FullName.Trim();
+
+            if (request.PhoneNumber is not null)
+                user.PhoneNumber = PhoneRules.Normalize(request.PhoneNumber);
+
             await users.UpdateAsync(user);
 
             return user.ToProfileDto();
