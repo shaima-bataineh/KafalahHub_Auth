@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using KafalaHub.Core.Entities;
 
 namespace KafalaHub.Core.Repository
 {
-    internal interface IBeneficiaryRepository
+    public interface IBeneficiaryRepository
     {
+        //Task<List<Beneficiary>> GetAllAsync();
+        Task<Beneficiary> AddAsync(Beneficiary beneficiary);
+        Task<Beneficiary?> GetByIdAsync(int id);
     }
 }
