@@ -2,6 +2,13 @@
 
 namespace KafalaHub.Core.DTOs.Disbursement
 {
+    public record UpdateDisbursementDto(
+    int BeneficiaryId,
+    int NeedCategoryId,
+    decimal Amount,
+    string Description,
+    FileUploadDto? Invoice
+);
     public record FileUploadDto(Stream Content, string FileName, string ContentType, long Length);
     public record CreateDisbursementDto(int BeneficiaryId, int NeedCategoryId, decimal Amount, string Description, FileUploadDto Invoice);
 
@@ -76,5 +83,7 @@ namespace KafalaHub.Core.DTOs.Disbursement
         bool HasPreviousPage,
         bool HasNextPage
     );
+
+
 
 }
