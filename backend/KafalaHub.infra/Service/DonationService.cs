@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
@@ -8,7 +9,7 @@ using KafalaHub.Core.Service;
 
 namespace KafalaHub.infra.Service
 {
-    public class DonationService(IDonationRepository donationRepository, IValidator<DonationQueryDto> donationQueryValidator, IValidator<StaffDonationQueryDto> staffDonationQueryValidator) : IDonationService
+    public class DonationService(IDonationRepository donationRepository, IValidator<DonationQueryDto> donationQueryValidator, IValidator<StaffDonationQueryDto> staffDonationQueryValidator, IPdfService pdfService) : IDonationService
     {
         private const int MaxPageSize = 50;
         public async Task<PagedResultDto<SponsorDonationHistoryItemDto>> GetMyDonationsAsync(int sponsorId, DonationQueryDto query)
@@ -128,6 +129,37 @@ namespace KafalaHub.infra.Service
                 HasPreviousPage: pageNumber > 1,
                 HasNextPage: pageNumber < totalPages
             );
+        }
+
+        //public Task<Donation?> GetByIdWithDetailsAsync(int id)
+        //{
+        //    throw new NotImplementedException();
+        //}
+
+
+        public async Task<PdfFileDto> GetDonationReceiptAsync(int donationId, int sponsorId)
+        {
+
+            if (donationId <= 0)
+                throw new ArgumentException("DonationId must be greater than zero.");
+
+            if (sponsorId <= 0)
+                throw new ArgumentException("SponsorId must be greater than zero.");
+
+            var donation = await donationRepository.GetByIdWithDetailsAsync(donationId)
+                ?? throw new NotFoundException($"Donation {donationId} was not found.");
+
+            if (donation.SponsorId != sponsorId)
+                throw new ForbiddenException("You can only download receipts for your own donations.");
+
+            if (donation.Status != DonationStatus.Paid)
+                throw new ArgumentException("A receipt can only be downloaded for a paid donation.");
+
+            var receiptDto = donation.ToReceiptDto();
+            var pdfBytes = pdfService.GenerateDonationReceipt(receiptDto);
+            var fileName = $"KafalaHub-Receipt-{receiptDto.ReceiptNumber}.pdf";
+
+            return new PdfFileDto(pdfBytes, fileName);
         }
     }
 }
