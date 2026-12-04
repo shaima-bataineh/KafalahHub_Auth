@@ -26,6 +26,16 @@ namespace KafalaHub.API.Controllers
 
             return Ok(await auth.LoginAsync(request));
         }
-        
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh(RefreshRequestDto request) =>
+            Ok(await auth.RefreshAsync(request));
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout(RefreshRequestDto request)
+        {
+            await auth.LogoutAsync(request);
+            return NoContent();
+        }
+
     }
 }
