@@ -17,7 +17,7 @@ namespace KafalaHub.API.Controllers
 
         //get beneficiary by id
         [HttpGet("{id:int}")]
-        [Authorize(Roles = "Admin,Case Officer")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
         public async Task<ActionResult<CreateBeneficiaryResponse>> GetBeneficiaryById(int id)
         {
             return Ok(await beneficiaryService.GetBeneficiaryByIdAsync(id));
@@ -25,7 +25,7 @@ namespace KafalaHub.API.Controllers
 
 
         [HttpPost]
-        [Authorize(Roles = "Admin,Case Officer")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<CreateBeneficiaryResponse>> CreateBeneficiary([FromForm] CreateBeneficiaryFormRequest request)
         {

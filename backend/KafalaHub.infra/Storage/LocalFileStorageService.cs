@@ -17,7 +17,7 @@ namespace KafalaHub.infra.Storage
             const long maxFileSize = 5 * 1024 * 1024; // 5 MB
 
              if (file.Length > maxFileSize)
-                 throw new InvalidFileException("Photo size cannot exceed 5 MB");
+                 throw new InvalidFileException("Invoice file size cannot exceed 5 MB.");
 
             var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant();
             if (string.IsNullOrWhiteSpace(ext) || !AllowedExtensions.Contains(ext))
@@ -40,6 +40,11 @@ namespace KafalaHub.infra.Storage
         {
             if (file is null || file.Length <= 0)
                 throw new InvalidFileException("Beneficiary photo is required.");
+
+            const long maxFileSize = 5 * 1024 * 1024; // 5 MB
+
+            if (file.Length > maxFileSize)
+                throw new InvalidFileException("Photo size cannot exceed 5 MB.");
 
             var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant();
 
