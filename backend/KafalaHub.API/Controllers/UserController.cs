@@ -50,5 +50,12 @@ namespace KafalaHub.API.Controllers
             var created = await userService.CreateUserAsync(request);
             return CreatedAtAction(nameof(GetUserById), new { id = created.Id }, created);
         }
+        [HttpPut("me/password")]
+        [Authorize]
+        public async Task<IActionResult> ChangePassword(ChangePasswordRequestDto request)
+        {
+            await userService.ChangePasswordAsync(CurrentUserId, request);
+            return NoContent();
+        }
     }
 }

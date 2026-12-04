@@ -16,7 +16,7 @@ namespace KafalaHub.infra.Data
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<BeneficiaryNeed> BeneficiaryNeeds => Set<BeneficiaryNeed>();
 
-
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

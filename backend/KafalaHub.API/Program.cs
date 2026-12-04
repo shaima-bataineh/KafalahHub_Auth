@@ -100,6 +100,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 //----------------
 // JWT
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>(); // using the setting here in the program

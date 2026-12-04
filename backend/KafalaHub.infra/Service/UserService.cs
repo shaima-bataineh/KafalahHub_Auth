@@ -7,6 +7,7 @@ using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Security;
 using KafalaHub.Core.Service;
+using KafalaHub.Core.Validators;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,7 +18,7 @@ namespace KafalaHub.infra.Service
     public class UserService(
     IUserRepository users,
     IRoleRepository roles,
-    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher) : IUserService
+    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher, IRefreshTokenRepository refreshTokens, IValidator<ChangePasswordRequestDto> changePasswordValidator) : IUserService
     {
         private const int DefaultPageSize = 10;
         private const int MaxPageSize = 50;
@@ -92,8 +93,13 @@ namespace KafalaHub.infra.Service
             await updateProfileValidator.ValidateAndThrowAsync(request);
 
             var user = await GetUserOrThrowAsync(userId);
-            user.FullName = request.FullName.Trim();
-            user.PhoneNumber = request.PhoneNumber.Trim();
+
+            if (request.FullName is not null)
+                user.FullName = request.FullName.Trim();
+
+            if (request.PhoneNumber is not null)
+                user.PhoneNumber = PhoneRules.Normalize(request.PhoneNumber);
+
             await users.UpdateAsync(user);
 
             return user.ToProfileDto();
@@ -114,7 +120,7 @@ namespace KafalaHub.infra.Service
             {
                 FullName = request.FullName.Trim(),
                 Email = email,
-                PhoneNumber = request.PhoneNumber.Trim(),
+                PhoneNumber = PhoneRules.Normalize(request.PhoneNumber),
                 PasswordHash = hasher.Hash(request.Password),
                 RoleId = role.Id,
                 Role = role
@@ -122,6 +128,18 @@ namespace KafalaHub.infra.Service
 
             await users.AddAsync(user);
             return user.ToListItemDto();
+        }
+        public async Task ChangePasswordAsync(int userId, ChangePasswordRequestDto request) 
+        {
+            await changePasswordValidator.ValidateAndThrowAsync(request);
+
+            var user = await GetUserOrThrowAsync(userId);
+            if (!hasher.Verify(request.CurrentPassword, user.PasswordHash))
+                throw new ArgumentException("Current password is incorrect");
+            user.PasswordHash = hasher.Hash(request.NewPassword);
+            await users.UpdateAsync(user);
+
+            await refreshTokens.RevokeAllForUserAsync(user.Id);
         }
     }
 }
