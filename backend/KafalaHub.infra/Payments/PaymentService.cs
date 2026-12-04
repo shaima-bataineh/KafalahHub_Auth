@@ -1,4 +1,5 @@
-﻿using KafalaHub.Core.DTOs;
+﻿using FluentValidation;
+using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
@@ -6,43 +7,45 @@ using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
 using Microsoft.Extensions.Configuration;
+using System.Globalization;
 
 namespace KafalaHub.infra.Payments
 {
-    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration) : IPaymentService
+    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator) : IPaymentService
     {
         private const decimal MinCategoryDonation = 10m;
 
-        public async Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(int needCategoryId, decimal amount, int sponsorId)
+        public async Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(CreateCategoryDonationDto dto, int sponsorId)
         {
 
-            if (needCategoryId <= 0)
-                throw new ArgumentException("NeedCategoryId must be greater than zero.");
 
             if (sponsorId <= 0)
                 throw new ArgumentException("SponsorId must be greater than zero.");
-            if (amount < MinCategoryDonation)
-                throw new ArgumentException($"Minimum donation amount is {MinCategoryDonation} USD.");
+            await donationValidator.ValidateAndThrowAsync(dto);
 
-            var categoryExists = await donationRepository.NeedCategoryExistsAsync(needCategoryId);
+
+            var categoryExists = await donationRepository.NeedCategoryExistsAsync(dto.NeedCategoryId);
             if (!categoryExists)
-                throw new NotFoundException($"Need category {needCategoryId} was not found.");
+                throw new NotFoundException($"Need category {dto.NeedCategoryId} was not found.");
             // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
 
             //var amountInUsd = amount;   
 
             var rateString = configuration["PayPal:JodToUsdRate"];
-            var rate = decimal.Parse(rateString);
-            var amountInUsd = Math.Round(amount * rate, 2);
+            //var rate = decimal.Parse(rateString);
+            //var amountInUsd = Math.Round(dto.Amount * rate, 2);
 
+            if (!decimal.TryParse(rateString, NumberStyles.Number, CultureInfo.InvariantCulture, out var rate) || rate <= 0)
+                throw new InvalidOperationException("PayPal:JodToUsdRate configuration is missing or invalid.");
+            var amountInUsd = Math.Round(dto.Amount * rate, 2, MidpointRounding.AwayFromZero);
             var orderResult = await paymentGateway.CreateOrderAsync(amountInUsd);
 
             var donation = new Donation
             {
                 SponsorId = sponsorId,
                 SponsorshipId = null,
-                NeedCategoryId = needCategoryId,
-                Amount = amount,
+                NeedCategoryId = dto.NeedCategoryId,
+                Amount = dto.Amount,
                 Status = DonationStatus.Pending,
                 GatewayReference = orderResult.OrderId,
             };
