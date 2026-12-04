@@ -10,6 +10,7 @@ namespace KafalaHub.Core.DTOs.Users
     public record UpdateProfileRequestDto(string? FullName, string? PhoneNumber);
     public record UserProfileDto(int Id, string FullName, string Email, string PhoneNumber, string Role, DateTime CreatedAt);
     public record CreateUserRequestDto(string FullName, string Email, string PhoneNumber, string Password, string Role);
+    public record ChangePasswordRequestDto(string CurrentPassword, string NewPassword);
 
     public class UserQueryDto
     {

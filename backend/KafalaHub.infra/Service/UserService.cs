@@ -18,7 +18,7 @@ namespace KafalaHub.infra.Service
     public class UserService(
     IUserRepository users,
     IRoleRepository roles,
-    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher) : IUserService
+    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher, IRefreshTokenRepository refreshTokens, IValidator<ChangePasswordRequestDto> changePasswordValidator) : IUserService
     {
         private const int DefaultPageSize = 10;
         private const int MaxPageSize = 50;
@@ -128,6 +128,18 @@ namespace KafalaHub.infra.Service
 
             await users.AddAsync(user);
             return user.ToListItemDto();
+        }
+        public async Task ChangePasswordAsync(int userId, ChangePasswordRequestDto request) 
+        {
+            await changePasswordValidator.ValidateAndThrowAsync(request);
+
+            var user = await GetUserOrThrowAsync(userId);
+            if (!hasher.Verify(request.CurrentPassword, user.PasswordHash))
+                throw new ArgumentException("Current password is incorrect");
+            user.PasswordHash = hasher.Hash(request.NewPassword);
+            await users.UpdateAsync(user);
+
+            await refreshTokens.RevokeAllForUserAsync(user.Id);
         }
     }
 }
