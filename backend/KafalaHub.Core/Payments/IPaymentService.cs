@@ -6,8 +6,7 @@ namespace KafalaHub.Core.Payments
     {
 
         Task<CreatePaymentResponseDto> CreateSponsorshipPaymentAsync(int sponsorshipId, int sponsorId);
-        Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(int needCategoryId, decimal amount, int sponsorId);
-
+        Task<CreatePaymentResponseDto> CreateCategoryDonationAsync(CreateCategoryDonationDto dto, int sponsorId);
         Task<DonationResponseDto> CapturePaymentAsync(string orderId, int sponsorId);
     }
 }
