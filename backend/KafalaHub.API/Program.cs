@@ -127,6 +127,9 @@ builder.Services.AddScoped<ITokenService, JwtTokenService>();
 
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IDonationRepository, DonationRepository>();
+builder.Services.AddScoped<IDonationService, DonationService>();
+
+
 builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
 {
     client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");

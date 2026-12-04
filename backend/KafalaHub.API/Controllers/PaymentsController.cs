@@ -34,6 +34,9 @@ namespace KafalaHub.API.Controllers
             var result = await paymentService.CapturePaymentAsync(orderId, sponsorId);
             return Ok(result);
         }
+
+
+
     }
 
 }

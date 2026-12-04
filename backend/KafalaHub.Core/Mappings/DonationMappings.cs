@@ -47,5 +47,66 @@ namespace KafalaHub.Core.Mappings
                 CreatedAt = DateTime.UtcNow
             };
         }
+
+        public static SponsorDonationHistoryItemDto ToHistoryItemDto(this Donation donation)
+        {
+            var type = donation.SponsorshipId.HasValue ? "Sponsorship" : "NeedCategory";
+
+            return new SponsorDonationHistoryItemDto(
+                Id: donation.Id,
+                Type: type,
+                Amount: donation.Amount,
+                Currency: "JOD",
+                Status: donation.Status.ToString(),
+                GatewayReference: donation.GatewayReference,
+                CreatedAt: donation.CreatedAt,
+                PaidAt: donation.PaidAt,
+                SponsorshipId: donation.SponsorshipId,
+                BeneficiaryId: donation.Sponsorship?.BeneficiaryId,
+                BeneficiaryFirstName: donation.Sponsorship?.Beneficiary?.FirstName,
+                NeedCategoryId: donation.NeedCategoryId,
+                NeedCategoryName: donation.NeedCategory?.Name,
+                CanDownloadReceipt: donation.Status == DonationStatus.Paid
+            );
+        }
+
+        public static StaffDonationListItemDto ToStaffListItemDto(this Donation donation)
+        {
+            var type = donation.SponsorshipId.HasValue ? "Sponsorship" : "NeedCategory";
+
+            return new StaffDonationListItemDto(
+                Id: donation.Id,
+                Type: type,
+                SponsorId: donation.SponsorId,
+                SponsorName: donation.Sponsor?.FullName ?? string.Empty,
+                SponsorEmail: donation.Sponsor?.Email ?? string.Empty,
+                Amount: donation.Amount,
+                Currency: "JOD",
+                Status: donation.Status.ToString(),
+                GatewayReference: donation.GatewayReference,
+                CreatedAt: donation.CreatedAt,
+                PaidAt: donation.PaidAt,
+                SponsorshipId: donation.SponsorshipId,
+                BeneficiaryId: donation.Sponsorship?.BeneficiaryId,
+                BeneficiaryFullName: donation.Sponsorship?.Beneficiary?.FullName,
+                NeedCategoryId: donation.NeedCategoryId,
+                NeedCategoryName: donation.NeedCategory?.Name
+            );
+        }
+        public static SponsorshipDonationItemDto ToSponsorshipDonationItemDto(this Donation donation)
+        {
+            return new SponsorshipDonationItemDto(
+                Id: donation.Id,
+                SponsorshipId: donation.SponsorshipId!.Value,
+                Amount: donation.Amount,
+                Currency: "JOD",
+                Status: donation.Status.ToString(),
+                GatewayReference: donation.GatewayReference,
+                CreatedAt: donation.CreatedAt,
+                PaidAt: donation.PaidAt,
+                CanDownloadReceipt: donation.Status == DonationStatus.Paid
+            );
+        }
+
     }
 }
