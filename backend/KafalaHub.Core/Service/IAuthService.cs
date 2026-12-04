@@ -9,5 +9,7 @@ namespace KafalaHub.Core.Service
     {
         Task<UserDto>RegisterAsync(RegisterRequestDto request);
         Task<LoginResponseDto>LoginAsync(LoginRequestDto request);
+        Task<LoginResponseDto> RefreshAsync(RefreshRequestDto request);
+        Task LogoutAsync(RefreshRequestDto request);
     }
 }

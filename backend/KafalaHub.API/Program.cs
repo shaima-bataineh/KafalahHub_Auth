@@ -10,6 +10,7 @@ using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Payments;
+using KafalaHub.infra.Pdf;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
@@ -18,6 +19,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using QuestPDF.Infrastructure;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -101,6 +103,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 //----------------
 // JWT
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>(); // using the setting here in the program
@@ -129,6 +132,9 @@ builder.Services.AddScoped<ITokenService, JwtTokenService>();
 
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IDonationRepository, DonationRepository>();
+builder.Services.AddScoped<IDonationService, DonationService>();
+
+
 builder.Services.AddHttpClient<IPaymentGateway, PayPalPaymentGateway>(client =>
 {
     client.BaseAddress = new Uri($"{builder.Configuration["PayPal:BaseUrl"]}");
@@ -145,11 +151,23 @@ builder.Services.AddScoped<IDisbursementRepository, DisbursementRepository>();
 builder.Services.AddScoped<IDisbursementService, DisbursementService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateCategoryDonationDtoValidator>();
+
+QuestPDF.Settings.License = LicenseType.Community;
+builder.Services.AddScoped<IPdfService, PdfService>();
 //-----------------------------------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateSponsorshipRequestValidator>();
+
+
+
+
+
+
+
+
+
 var app = builder.Build(); // ---------------------------------------------------------------
 
 // Configure the HTTP request pipeline.
@@ -161,6 +179,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "KafalaHub");
     });
 }
+
+
 
 app.UseExceptionHandler();
 

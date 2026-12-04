@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace KafalaHub.infra.Security
@@ -33,5 +34,10 @@ namespace KafalaHub.infra.Security
             };
             return new LoginResponseDto (new JsonWebTokenHandler().CreateToken(descriptor), expiresAt, user.Role.Name);
         }
+        public string GenerateRefreshToken() =>
+            Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+        public string HashToken(string token) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     }
 }
