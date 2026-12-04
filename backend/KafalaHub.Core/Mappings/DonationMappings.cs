@@ -107,6 +107,31 @@ namespace KafalaHub.Core.Mappings
                 CanDownloadReceipt: donation.Status == DonationStatus.Paid
             );
         }
+        public static DonationReceiptDto ToReceiptDto(this Donation donation)
+        {
+            var paidAtUtc = donation.PaidAt ?? donation.CreatedAt;
+            var receiptNumber = $"KH-{paidAtUtc:yyyy}-{donation.Id:D6}";
 
+            var isSponsorship = donation.SponsorshipId.HasValue;
+            var donationType = isSponsorship ? "Monthly Sponsorship" : "One-Time Category Donation";
+            var targetLabel = isSponsorship ? "Sponsored Child" : "Need Category";
+            var targetValue = isSponsorship
+                ? donation.Sponsorship?.Beneficiary?.FirstName ?? $"Sponsorship #{donation.SponsorshipId}"
+                : donation.NeedCategory?.Name ?? "General Need";
+
+            return new DonationReceiptDto(
+                DonationId: donation.Id,
+                ReceiptNumber: receiptNumber,
+                SponsorName: donation.Sponsor?.FullName ?? string.Empty,
+                SponsorEmail: donation.Sponsor?.Email ?? string.Empty,
+                DonationType: donationType,
+                TargetLabel: targetLabel,
+                TargetValue: targetValue,
+                Amount: donation.Amount,
+                Currency: "JOD",
+                GatewayReference: donation.GatewayReference,
+                PaidAtUtc: paidAtUtc
+            );
+        }
     }
 }

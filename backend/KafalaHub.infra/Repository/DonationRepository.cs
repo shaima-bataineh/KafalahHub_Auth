@@ -1,4 +1,5 @@
-﻿using KafalaHub.Core.Entities;
+﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
@@ -127,5 +128,18 @@ namespace KafalaHub.infra.Repository
 
             return (items, totalCount);
         }
+
+        public async Task<Donation?> GetByIdWithDetailsAsync(int id)
+        {
+            return await db.Donations
+                .AsNoTracking()
+                .Include(d => d.Sponsor)
+                .Include(d => d.NeedCategory)
+                .Include(d => d.Sponsorship)
+                    .ThenInclude(s => s!.Beneficiary)
+                .FirstOrDefaultAsync(d => d.Id == id);
+        }
+
+     
     }
 }

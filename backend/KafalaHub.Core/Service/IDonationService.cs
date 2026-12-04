@@ -7,7 +7,8 @@ namespace KafalaHub.Core.Service
     {
         Task<PagedResultDto<SponsorDonationHistoryItemDto>> GetMyDonationsAsync(int sponsorId, DonationQueryDto query);
         Task<PagedResultDto<StaffDonationListItemDto>> GetAllDonationsForStaffAsync(StaffDonationQueryDto query);
-        Task<PagedResultDto<SponsorshipDonationItemDto>> GetBySponsorshipIdAsync(int sponsorshipId,int currentUserId,string currentUserRole,DonationQueryDto query);
+        Task<PagedResultDto<SponsorshipDonationItemDto>> GetBySponsorshipIdAsync(int sponsorshipId, int currentUserId, string currentUserRole, DonationQueryDto query);
+        Task<PdfFileDto> GetDonationReceiptAsync(int donationId, int sponsorId);
 
     }
 }
