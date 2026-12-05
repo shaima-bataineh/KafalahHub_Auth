@@ -83,6 +83,9 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
 builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
 
+// register beneficiary repo + service for FR-08
+builder.Services.AddScoped<IBeneficiaryRepository, BeneficiaryRepository>();
+builder.Services.AddScoped<IBeneficiaryService, BeneficiaryService>();
 
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
@@ -185,7 +188,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseAuthorization();
-
+app.UseStaticFiles();
 app.MapControllers();
 
 app.Run();

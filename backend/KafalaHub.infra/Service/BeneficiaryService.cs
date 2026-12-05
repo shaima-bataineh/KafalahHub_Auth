@@ -1,0 +1,58 @@
+﻿using FluentValidation;
+using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Exceptions;
+using KafalaHub.Core.Mappings;
+using KafalaHub.Core.Repository;
+using KafalaHub.Core.Service;
+using KafalaHub.Core.Storage;
+using KafalaHub.Core.Validators;
+
+namespace KafalaHub.infra.Service
+{
+    public class BeneficiaryService(IBeneficiaryRepository beneficiaryRepository,
+        INeedCategoryRepository needCategoryRepository,
+        IValidator<CreateBeneficiaryRequest> validator,
+        IFileStorageService fileStorageService
+        ) : IBeneficiaryService
+    {
+        public async Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id)
+        {
+            var beneficiary = await beneficiaryRepository.GetByIdAsync(id);
+            
+            if (beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+            return beneficiary.ToDto();
+        }
+        public async Task<CreateBeneficiaryResponse> CreateBeneficiaryAsync(int currentUserId, CreateBeneficiaryRequest request,
+            FileUploadDto? photo,
+            CancellationToken ct = default)
+        {
+            // Validate the data request
+            await validator.ValidateAndThrowAsync(request);
+
+            // Retrieve the selected need categories when creating a beneficiary
+            var categoryIds = request.NeedCategoryIds; 
+            var categories = await needCategoryRepository.GetByIdsAsync(categoryIds);
+
+            if (categories.Count != categoryIds.Count)
+            {
+                throw new NotFoundException("One or more selected need categories were not found.");
+            }
+            var beneficiary = request.ToEntity(currentUserId, categories);
+            beneficiary.GuardianPhone =
+                  PhoneRules.Normalize(request.GuardianPhone);
+            if (photo != null)
+            {
+                // Save the photo to storage and get the URL
+                var photoUrl = await fileStorageService.SaveBeneficiaryPhotoAsync(photo, ct);
+                beneficiary.PhotoUrl = photoUrl;
+            }
+            await beneficiaryRepository.AddAsync(beneficiary);// Save the new beneficiary and relationships to the database
+            return beneficiary.ToDto();
+
+        }
+    }
+}
