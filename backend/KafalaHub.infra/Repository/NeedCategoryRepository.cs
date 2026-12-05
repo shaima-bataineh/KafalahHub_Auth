@@ -16,6 +16,11 @@ namespace KafalaHub.infra.Repository
         {
             return await db.NeedCategories.FirstOrDefaultAsync(c => c.Id == id);
         }
+        // Retrieves the selected need categories when creating a beneficiary.
+        public async Task<List<NeedCategory>> GetByIdsAsync(List<int> ids)
+        {
+            return await db.NeedCategories.Where(c => ids.Contains(c.Id)).ToListAsync();
+        }
         public async Task<NeedCategory> CreateAsync(NeedCategory category)
         {
             db.NeedCategories.Add(category);

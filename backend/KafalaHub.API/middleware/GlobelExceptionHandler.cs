@@ -16,6 +16,7 @@ public class GlobalExceptionHandler(
         var (status, title) = exception switch
         {
             ValidationException => (StatusCodes.Status400BadRequest, "Validation failed"),
+            InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
             NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
 
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
@@ -40,7 +41,7 @@ public class GlobalExceptionHandler(
         {
             Status = status,
             Title = title,
-            Detail = exception is NotFoundException or ConflictException
+            Detail = exception is NotFoundException or ConflictException or InvalidFileException
                 ? exception.Message
                 : null
         };
