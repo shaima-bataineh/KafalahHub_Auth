@@ -81,7 +81,7 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
             ?? throw new NotFoundException("Sponsorship not found.");
 
         if (!isCaseOfficer && sponsorship.SponsorId != userId)
-            throw new NotFoundException("Sponsorship not found.");
+            throw new ForbiddenException("You are not allowed to end this sponsorship.");
 
         if (sponsorship.Status != SponsorshipStatus.Active &&sponsorship.Status != SponsorshipStatus.Paused)
             throw new ConflictException("Only active or paused sponsorships can be ended.");

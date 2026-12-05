@@ -17,7 +17,7 @@ namespace KafalaHub.Core.Mappings
         public static SponsorSponsorshipDto ToDto(this Sponsorship sponsorship)
         {
             return new SponsorSponsorshipDto(
-                sponsorship.Id, sponsorship.BeneficiaryId,sponsorship.Beneficiary.FullName, sponsorship.MonthlyAmount,sponsorship.NextDueDate, sponsorship.Status.ToString()
+                sponsorship.Id, sponsorship.BeneficiaryId,sponsorship.Beneficiary.FirstName, sponsorship.MonthlyAmount,sponsorship.NextDueDate, sponsorship.Status.ToString()
             );
         }
     }
