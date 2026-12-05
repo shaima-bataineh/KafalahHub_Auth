@@ -1,9 +1,8 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using KafalaHub.Core.Enums;
+
 namespace KafalaHub.Core.Mappings
 {
     public static class SponsorshipMappings
@@ -12,11 +11,14 @@ namespace KafalaHub.Core.Mappings
             this CreateSponsorshipRequestDto dto,
             int sponsorId) => new()
             {
-                BeneficiaryId = dto.BeneficiaryId,
-                MonthlyAmount = dto.MonthlyAmount,
-                SponsorId = sponsorId,
-                Status = SponsorshipStatus.Requested,
-                RequestedAt = DateTime.UtcNow
+                BeneficiaryId = dto.BeneficiaryId, MonthlyAmount = dto.MonthlyAmount,SponsorId = sponsorId, Status = SponsorshipStatus.Requested, RequestedAt = DateTime.UtcNow
             };
+
+        public static SponsorSponsorshipDto ToDto(this Sponsorship sponsorship)
+        {
+            return new SponsorSponsorshipDto(
+                sponsorship.Id, sponsorship.BeneficiaryId,sponsorship.Beneficiary.FullName, sponsorship.MonthlyAmount,sponsorship.NextDueDate, sponsorship.Status.ToString()
+            );
+        }
     }
 }

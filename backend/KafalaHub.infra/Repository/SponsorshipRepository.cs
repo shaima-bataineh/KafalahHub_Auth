@@ -16,7 +16,19 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Sponsorships.Include(s => s.Beneficiary).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
     }
-   
+    public async Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(
+     int sponsorId,
+     SponsorshipStatus? status)
+    {
+        var query = context.Sponsorships.Include(s => s.Beneficiary).Where(s => s.SponsorId == sponsorId);
+
+        if (status.HasValue)
+        {
+            query = query.Where(s => s.Status == status.Value);
+        }
+
+        return await query.ToListAsync();
+    }
     public async Task AddAsync(Sponsorship sponsorship)
     {
         await context.Sponsorships.AddAsync(sponsorship);

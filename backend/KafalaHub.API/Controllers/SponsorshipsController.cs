@@ -1,6 +1,9 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace KafalaHub.API.Controllers;
 
@@ -8,18 +11,36 @@ namespace KafalaHub.API.Controllers;
 [Route("api/[controller]")]
 public class SponsorshipsController(ISponsorshipService sponsorshipService) : ControllerBase
 {
-    [HttpPost("{sponsorId}")]
-    public async Task<IActionResult> CreateRequest(int sponsorId,CreateSponsorshipRequestDto request)
+    [HttpPost]
+    [Authorize(Roles = "Sponsor")]
+    public async Task<IActionResult> CreateRequest(CreateSponsorshipRequestDto request)
     {
+        var sponsorId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!
+        );
+
         await sponsorshipService.CreateSponsorshipRequestAsync(sponsorId, request);
 
-        return Ok(new
+        return StatusCode(StatusCodes.Status201Created, new
         {
             message = "Sponsorship request created successfully."
         });
     }
+    [HttpGet("my-sponsorships")]
+    [Authorize(Roles = "Sponsor")]
+    public async Task<IActionResult> GetMySponsorships(
+     [FromQuery] SponsorshipStatus? status)
+    {
+        var sponsorId = int.Parse(
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!
+        );
 
-[HttpPut("{sponsorshipId}/approve")]
+        var sponsorships = await sponsorshipService.GetSponsorshipsBySponsorIdAsync(
+            sponsorId, status);
+
+        return Ok(sponsorships);
+    }
+    [HttpPut("{sponsorshipId}/approve")]
+    [Authorize(Roles = "CaseOfficer,Admin")]
     public async Task<IActionResult> ApproveRequest(int sponsorshipId)
     {
         await sponsorshipService.ApproveSponsorshipRequestAsync(sponsorshipId);
@@ -31,6 +52,7 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
     }
 
     [HttpPut("{sponsorshipId}/reject")]
+    [Authorize(Roles = "CaseOfficer,Admin")]
     public async Task<IActionResult> RejectRequest(
         int sponsorshipId,
         [FromQuery] string? reason)
@@ -44,4 +66,21 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
         });
     }
 
+    [HttpPut("{sponsorshipId}/end")]
+    [Authorize(Roles = "Sponsor,CaseOfficer")]
+    public async Task<IActionResult> EndSponsorship(int sponsorshipId)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!
+        );
+
+        var isCaseOfficer = User.IsInRole("CaseOfficer");
+
+        await sponsorshipService.EndSponsorshipAsync( userId,sponsorshipId,isCaseOfficer
+        );
+
+        return Ok(new
+        {
+            message = "Sponsorship ended successfully."
+        });
+    }
 }

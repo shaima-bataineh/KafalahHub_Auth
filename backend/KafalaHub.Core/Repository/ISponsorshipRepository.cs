@@ -1,4 +1,5 @@
 ﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Enums;
 
 namespace KafalaHub.Core.Repository;
 
@@ -6,6 +7,7 @@ public interface ISponsorshipRepository
 {
     Task<Beneficiary?> GetBeneficiaryByIdAsync(int beneficiaryId);
     Task<Sponsorship?> GetSponsorshipRequestByIdAsync(int sponsorshipId);
+    Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(int sponsorId,SponsorshipStatus? status);
     Task<bool> SponsorExistsAsync(int sponsorId);
     Task AddAsync(Sponsorship sponsorship);
     Task<bool> HasActiveSponsorshipAsync(int beneficiaryId);

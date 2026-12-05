@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
@@ -68,4 +69,30 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
 
         await sponsorshipRepository.SaveChangesAsync();
     }
+    public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
+    {
+        var sponsorships = await sponsorshipRepository.GetSponsorshipsBySponsorIdAsync( sponsorId, status);
+
+        return sponsorships.Select(s => s.ToDto()).ToList();
+    }
+    public async Task EndSponsorshipAsync(int userId, int sponsorshipId, bool isCaseOfficer)
+    {
+        var sponsorship = await sponsorshipRepository.GetSponsorshipRequestByIdAsync(sponsorshipId)
+            ?? throw new NotFoundException("Sponsorship not found.");
+
+        if (!isCaseOfficer && sponsorship.SponsorId != userId)
+            throw new NotFoundException("Sponsorship not found.");
+
+        if (sponsorship.Status != SponsorshipStatus.Active &&sponsorship.Status != SponsorshipStatus.Paused)
+            throw new ConflictException("Only active or paused sponsorships can be ended.");
+
+        sponsorship.Status = SponsorshipStatus.Ended;
+        sponsorship.EndDate = DateTime.UtcNow;
+        sponsorship.Beneficiary.Status = BeneficiaryStatus.Waiting;
+
+        await sponsorshipRepository.SaveChangesAsync();
+    }
+
+
+
 }
