@@ -19,7 +19,9 @@ namespace KafalaHub.infra.Repository
         }
         public async Task<Beneficiary?> GetByIdAsync(int id)
         {
-            return await db.Beneficiaries.FirstOrDefaultAsync(b => b.Id == id);
+            return await db.Beneficiaries
+                .Include(b => b.BeneficiaryNeeds) // Include beneficiary needs to load related need category IDs for the response mapping.
+                .FirstOrDefaultAsync(b => b.Id == id);
         }
 
 

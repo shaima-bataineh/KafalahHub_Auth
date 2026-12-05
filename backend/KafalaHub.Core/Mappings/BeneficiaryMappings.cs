@@ -17,6 +17,12 @@ namespace KafalaHub.Core.Mappings
                 beneficiary.City,
                 beneficiary.GuardianName,
                 beneficiary.GuardianPhone,
+                beneficiary.SchoolGrade,
+                beneficiary.Story,
+                beneficiary.MonthlyNeed,
+                beneficiary.BeneficiaryNeeds
+                .Select(bn => bn.NeedCategoryId)
+                .ToList(),
                 beneficiary.Status,
                 beneficiary.PhotoUrl
 

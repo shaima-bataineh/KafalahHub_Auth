@@ -34,6 +34,15 @@ namespace KafalaHub.Core.Validators
              .WithMessage("All need category IDs must be greater than zero.")
              .Must(ids => ids.Distinct().Count() == ids.Count)
              .WithMessage("Duplicate need category IDs are not allowed.");
+
+            RuleFor(x => x.Story)
+                .NotEmpty()
+                .MaximumLength(2000)
+                .WithMessage("Story must not exceed 2000 characters.");
+            RuleFor(x => x.SchoolGrade)
+                .NotEmpty()
+                .MaximumLength(100)
+                .WithMessage("School grade must not exceed 100 characters.");
         }
     }
 }
