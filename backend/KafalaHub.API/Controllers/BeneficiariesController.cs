@@ -59,6 +59,16 @@ namespace KafalaHub.API.Controllers
                 );
             return CreatedAtAction(nameof(GetBeneficiaryById), new { id = created.Id }, created);
         }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<ActionResult<PagedResponse<PublicBeneficiaryResponse>>>GetWaitingBeneficiaries(
+            [FromQuery] GetWaitingBeneficiariesRequest request, // read data from query string then add in request
+            CancellationToken ct)
+        {
+            var result = await beneficiaryService.GetWaitingBeneficiariesAsync(request, ct);
+            return Ok(result);
+        }
     }
 
     public class CreateBeneficiaryFormRequest
