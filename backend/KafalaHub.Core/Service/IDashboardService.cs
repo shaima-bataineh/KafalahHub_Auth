@@ -9,5 +9,7 @@ namespace KafalaHub.Core.Service
     {
         Task<DashboardKpiDto> GetKpisAsync();
         Task<SponsorDashboardDto> GetSponsorDashboardAsync(int sponsorId);
+        Task<List<MonthlyDonationDto>> GetMonthlyDonationsAsync();
+        Task<List<CategoryDonationDto>> GetDonationsByCategoryAsync();
     }
 }

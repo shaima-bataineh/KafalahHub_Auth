@@ -39,6 +39,35 @@ namespace KafalaHub.infra.Service
 
             return new SponsorDashboardDto(totalGiven, active, paymentsThisYear);
         }
+        public async Task<List<MonthlyDonationDto>> GetMonthlyDonationsAsync()
+        {
+            var now = DateTime.UtcNow;
+            var thisMonth = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var from = thisMonth.AddMonths(-5);          // 6 months including the current one
+            var to = thisMonth.AddMonths(1);
+
+            var rows = await repository.GetPaidTotalsByMonthAsync(from, to);
+
+            // always return 6 points, with 0 for months that had no donations
+            return Enumerable.Range(0, 6)
+                .Select(i =>
+                {
+                    var month = from.AddMonths(i);
+                    var total = rows.FirstOrDefault(r => r.Year == month.Year && r.Month == month.Month).Total;
+                    return new MonthlyDonationDto(month.ToString("yyyy-MM"), total);
+                })
+                .ToList();
+        }
+
+        public async Task<List<CategoryDonationDto>> GetDonationsByCategoryAsync()
+        {
+            var now = DateTime.UtcNow;
+            var yearStart = new DateTime(now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            var rows = await repository.GetPaidTotalsByCategoryAsync(yearStart, yearStart.AddYears(1));
+
+            return rows.Select(r => new CategoryDonationDto(r.NeedCategoryId, r.CategoryName, r.Total)).ToList();
+        }
 
         private static (DateTime Start, DateTime End) CurrentMonthUtc()
         {
