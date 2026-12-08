@@ -33,6 +33,7 @@ namespace KafalaHub.Core.DTOs
 
     // This DTO is used to return public information about a beneficiary without exposing sensitive details
     public record PublicBeneficiaryResponse(
+        int Id,
         string FirstName,
         int Age,
         string City,

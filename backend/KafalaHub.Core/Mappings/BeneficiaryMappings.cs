@@ -69,6 +69,7 @@ namespace KafalaHub.Core.Mappings
                 age--;
             }
             return new PublicBeneficiaryResponse(
+                beneficiary.Id,
                 beneficiary.FirstName,
                 age,
                 beneficiary.City,
