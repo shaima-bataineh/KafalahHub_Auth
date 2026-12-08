@@ -50,13 +50,7 @@ namespace KafalaHub.Core.DTOs
        int? NeedCategoryId = null,
        BeneficiarySortBy SortBy = BeneficiarySortBy.Newest
        );
-    public record PagedResponse<T>(
-        List<T> Items,
-        int PageNumber,
-        int PageSize,
-        int TotalCount,
-        int TotalPages
-        );
+   
 
 }
 

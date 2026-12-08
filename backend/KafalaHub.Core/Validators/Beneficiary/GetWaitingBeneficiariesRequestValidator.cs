@@ -42,7 +42,7 @@ namespace KafalaHub.Core.Validators.Beneficiary
                 !x.MinAge.HasValue ||
                 !x.MaxAge.HasValue ||
                 x.MinAge.Value <= x.MaxAge.Value)
-                .WithMessage("MinAge cannot be grater than MaxAge");
+                .WithMessage("MinAge cannot be greater than MaxAge");
 
             // gender
 

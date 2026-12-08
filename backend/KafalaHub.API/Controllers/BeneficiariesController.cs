@@ -62,7 +62,7 @@ namespace KafalaHub.API.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        public async Task<ActionResult<PagedResponse<PublicBeneficiaryResponse>>>GetWaitingBeneficiaries(
+        public async Task<ActionResult<PagedResultDto<PublicBeneficiaryResponse>>>GetWaitingBeneficiaries(
             [FromQuery] GetWaitingBeneficiariesRequest request, // read data from query string then add in request
             CancellationToken ct)
         {

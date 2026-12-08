@@ -55,7 +55,7 @@ namespace KafalaHub.infra.Service
             return beneficiary.ToDto();
 
         }
-        public async Task<PagedResponse<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
+        public async Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
             GetWaitingBeneficiariesRequest request,
             CancellationToken ct = default)
         {
@@ -69,14 +69,20 @@ namespace KafalaHub.infra.Service
             var items = beneficiaries
                 .Select(b => b.ToPublicDto()).ToList();
             // calculate total pages
-            var totalPages =(int)Math.Ceiling(
-                totalCount / (double)request.PageSize);
-            return new PagedResponse<PublicBeneficiaryResponse>(
-                items,
-                request.PageNumber,
-                request.PageSize,
-                totalCount,
-                totalPages);
+            var totalPages = totalCount == 0
+               ? 0
+              : (int)Math.Ceiling(
+              totalCount / (double)request.PageSize);
+
+            return new PagedResultDto<PublicBeneficiaryResponse>(
+                Items: items,
+                PageNumber: request.PageNumber,
+                PageSize: request.PageSize,
+                TotalCount: totalCount,
+                TotalPages: totalPages,
+                HasPreviousPage: request.PageNumber > 1,
+                HasNextPage: request.PageNumber < totalPages
+            );
         }
     }
 }

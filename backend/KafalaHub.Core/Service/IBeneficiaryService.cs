@@ -10,7 +10,7 @@ namespace KafalaHub.Core.Service
             FileUploadDto? photo,
             CancellationToken ct = default);// create new deneficiary
         Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id);
-        Task<PagedResponse<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
+        Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
             GetWaitingBeneficiariesRequest request,
             CancellationToken ct = default);
 
