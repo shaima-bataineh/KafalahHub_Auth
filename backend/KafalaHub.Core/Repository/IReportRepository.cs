@@ -7,6 +7,6 @@ namespace KafalaHub.Core.Repository
 {
     public interface IReportRepository
     {
-        Task<List<Donation>> GetPaidDonationAsync(DateTime fromUtc, DateTime toExclusiveUtc);
+        Task<List<Donation>> GetPaidDonationsAsync(DateTime fromUtc, DateTime toExclusiveUtc);
     }
 }
