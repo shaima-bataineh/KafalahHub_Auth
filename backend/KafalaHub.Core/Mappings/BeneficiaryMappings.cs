@@ -56,6 +56,26 @@ namespace KafalaHub.Core.Mappings
                         NeedCategoryId = category.Id
                     }).ToList()
             };
-        } 
+
+
+        }
+        public static PublicBeneficiaryResponse ToPublicDto(this Beneficiary beneficiary)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var age = today.Year - beneficiary.DateOfBirth.Year;
+
+            if (beneficiary.DateOfBirth > today.AddYears(-age))
+            {
+                age--;
+            }
+            return new PublicBeneficiaryResponse(
+                beneficiary.Id,
+                beneficiary.FirstName,
+                age,
+                beneficiary.City,
+                beneficiary.Story,
+                beneficiary.PhotoUrl
+            );
+        }
     }
 }
