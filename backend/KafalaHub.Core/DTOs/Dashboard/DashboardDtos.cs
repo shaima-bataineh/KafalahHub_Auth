@@ -14,4 +14,6 @@ namespace KafalaHub.Core.DTOs.Dashboard
         decimal TotalGiven,
         int ActiveSponsorships,
         int PaymentsThisYear);
+    public record MonthlyDonationDto(string Month, decimal Total);   // Month = "2026-12"
+    public record CategoryDonationDto(int NeedCategoryId, string CategoryName, decimal Total);
 }

@@ -22,5 +22,15 @@ namespace KafalaHub.API.Controllers
         [Authorize(Roles = "Sponsor")]
         public async Task<ActionResult<SponsorDashboardDto>> GetMyDashboard() =>
             Ok(await dashboardService.GetSponsorDashboardAsync(CurrentUserId));
+
+        [HttpGet("charts/monthly")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<ActionResult<List<MonthlyDonationDto>>> GetMonthlyDonations() =>
+            Ok(await dashboardService.GetMonthlyDonationsAsync());
+
+        [HttpGet("charts/by-category")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<ActionResult<List<CategoryDonationDto>>> GetDonationsByCategory() =>
+            Ok(await dashboardService.GetDonationsByCategoryAsync());
     }
 }
