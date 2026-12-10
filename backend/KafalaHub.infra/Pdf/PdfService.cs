@@ -1,4 +1,5 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Reports;
 using KafalaHub.Core.Service;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -156,5 +157,119 @@ var formattedAmount = $"{receipt.Amount.ToString("N2", CultureInfo.InvariantCult
             table.Cell().Element(DataCellStyle).Text(label).SemiBold();
             table.Cell().Element(DataCellStyle).Text(value);
         }
+
+        /////////////////////////////////////////////////////////////////////
+        public byte[] GenerateDonationsReport(DonationsReportDto report)
+        {
+            var document = Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Size(PageSizes.A4);
+                    page.Margin(35);
+                    page.PageColor(Colors.White);
+                    page.DefaultTextStyle(x => x.FontSize(9.5f).FontColor(Colors.Grey.Darken3));
+
+                    page.Header().Column(col =>
+                    {
+                        col.Item().Row(row =>
+                        {
+                            row.RelativeItem().Column(left =>
+                            {
+                                left.Item().Text("KafalaHub").FontSize(20).Bold().FontColor(Colors.Teal.Darken2);
+                                left.Item().Text("Orphan Sponsorship & Donations Platform")
+                                    .FontSize(9).FontColor(Colors.Grey.Darken1);
+                            });
+                            row.RelativeItem().AlignRight().Column(right =>
+                            {
+                                right.Item().AlignRight().Text("DONATIONS REPORT").FontSize(13).Bold();
+                                right.Item().AlignRight()
+                                    .Text($"Period: {report.From:yyyy-MM-dd} to {report.To:yyyy-MM-dd}")
+                                    .FontSize(9).FontColor(Colors.Grey.Darken1);
+                            });
+                        });
+                        col.Item().PaddingTop(10).LineHorizontal(1.5f).LineColor(Colors.Teal.Darken2);
+                    });
+
+                    page.Content().PaddingVertical(15).Column(col =>
+                    {
+                        col.Spacing(12);
+
+                        col.Item().Background(Colors.Grey.Lighten4).Padding(10).Row(row =>
+                        {
+                            row.RelativeItem().Text($"Paid donations: {report.Rows.Count}").SemiBold();
+                            row.RelativeItem().AlignRight()
+                                .Text($"Total: {report.Total.ToString("N2", CultureInfo.InvariantCulture)} JOD")
+                                .Bold().FontColor(Colors.Teal.Darken3);
+                        });
+
+                        if (report.Rows.Count == 0)
+                        {
+                            col.Item().PaddingTop(10).Text("No paid donations in this period.").Italic();
+                            return;
+                        }
+
+                        col.Item().Table(table =>
+                        {
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2.2f);   // date
+                                columns.RelativeColumn(3);      // sponsor
+                                columns.RelativeColumn(3.8f);   // child / category
+                                columns.RelativeColumn(2);      // amount
+                                columns.RelativeColumn(3);      // gateway reference
+                            });
+
+                            table.Header(header =>
+                            {
+                                header.Cell().Element(ReportHeaderCell).Text("Date").Bold().FontColor(Colors.White);
+                                header.Cell().Element(ReportHeaderCell).Text("Sponsor").Bold().FontColor(Colors.White);
+                                header.Cell().Element(ReportHeaderCell).Text("Child / Category").Bold().FontColor(Colors.White);
+                                header.Cell().Element(ReportHeaderCell).AlignRight().Text("Amount (JOD)").Bold().FontColor(Colors.White);
+                                header.Cell().Element(ReportHeaderCell).Text("Gateway reference").Bold().FontColor(Colors.White);
+                            });
+
+                            foreach (var r in report.Rows)
+                            {
+                                table.Cell().Element(ReportDataCell).Text(r.PaidAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                                table.Cell().Element(ReportDataCell).Text(r.SponsorName);
+                                table.Cell().Element(ReportDataCell).Text(r.Target);
+                                table.Cell().Element(ReportDataCell).AlignRight().Text(r.Amount.ToString("N2", CultureInfo.InvariantCulture));
+                                table.Cell().Element(ReportDataCell).Text(r.GatewayReference);
+                            }
+                        });
+                    });
+
+                    page.Footer().Column(col =>
+                    {
+                        col.Item().LineHorizontal(1).LineColor(Colors.Grey.Lighten2);
+                        col.Item().PaddingTop(6).Row(row =>
+                        {
+                            row.RelativeItem().Text(
+                                $"Generated by KafalaHub on {report.GeneratedAtUtc:yyyy-MM-dd HH:mm} UTC (times shown in UTC)")
+                                .FontSize(8).FontColor(Colors.Grey.Medium);
+
+                            row.ConstantItem(90).AlignRight().Text(text =>
+                            {
+                                text.DefaultTextStyle(x => x.FontSize(8).FontColor(Colors.Grey.Medium));
+                                text.Span("Page ");
+                                text.CurrentPageNumber();
+                                text.Span(" of ");
+                                text.TotalPages();
+                            });
+                        });
+                    });
+                });
+            });
+
+            return document.GeneratePdf();
+        }
+
+        private static IContainer ReportHeaderCell(IContainer container) =>
+            container.Background(Colors.Teal.Darken2).PaddingVertical(6).PaddingHorizontal(6);
+
+        private static IContainer ReportDataCell(IContainer container) =>
+            container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5).PaddingHorizontal(6);
+
     }
 }

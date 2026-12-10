@@ -6,12 +6,13 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
+using KafalaHub.Core.Service;
 using Microsoft.Extensions.Configuration;
 using System.Globalization;
 
 namespace KafalaHub.infra.Payments
 {
-    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator) : IPaymentService
+    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator, INotificationService notificationService) : IPaymentService
     {
         private const decimal MinCategoryDonation = 10m;
 
@@ -155,8 +156,13 @@ namespace KafalaHub.infra.Payments
             }
 
             await donationRepository.UpdateAsync(donation);
-
-
+            await notificationService.CreateNotificationAsync(new Notification
+            {
+                UserId = donation.SponsorId,
+                Title = "Payment Received",
+                Message = "Your payment has been received successfully.",
+                IsRead = false
+            });
             return donation.ToDto();
 
         }

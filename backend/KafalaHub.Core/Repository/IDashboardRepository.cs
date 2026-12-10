@@ -17,5 +17,8 @@ namespace KafalaHub.Core.Repository
         Task<decimal> SumPaidBySponsorAsync(int sponsorId);
         Task<int> CountActiveSponsorshipsBySponsorAsync(int sponsorId);
         Task<int> CountPaidBySponsorAsync(int sponsorId, DateTime fromUtc, DateTime toUtc);
+        // charts
+        Task<List<(int Year, int Month, decimal Total)>> GetPaidTotalsByMonthAsync(DateTime fromUtc, DateTime toUtc);
+        Task<List<(int NeedCategoryId, string CategoryName, decimal Total)>> GetPaidTotalsByCategoryAsync(DateTime fromUtc, DateTime toUtc);
     }
 }

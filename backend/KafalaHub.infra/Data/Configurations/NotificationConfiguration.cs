@@ -32,6 +32,11 @@ namespace KafalaHub.infra.Data.Configurations
                    .HasForeignKey(n => n.UserId)
                    .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasOne<Sponsorship>()
+                    .WithMany()
+                    .HasForeignKey(n => n.SponsorshipId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
             builder.HasIndex(n => new { n.UserId, n.IsRead });
         }
     }

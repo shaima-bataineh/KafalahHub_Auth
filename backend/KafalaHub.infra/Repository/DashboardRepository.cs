@@ -43,5 +43,35 @@ namespace KafalaHub.infra.Repository
             db.Donations.CountAsync(d =>
                 d.SponsorId == sponsorId && d.Status == DonationStatus.Paid
                 && d.PaidAt >= fromUtc && d.PaidAt < toUtc);
+
+        public async Task<List<(int Year, int Month, decimal Total)>> GetPaidTotalsByMonthAsync(DateTime fromUtc, DateTime toUtc)
+        {
+            var rows = await db.Donations
+                .Where(d => d.Status == DonationStatus.Paid && d.PaidAt >= fromUtc && d.PaidAt < toUtc)
+                .GroupBy(d => new { d.PaidAt!.Value.Year, d.PaidAt!.Value.Month })
+                .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(d => d.Amount) })
+                .ToListAsync();
+
+            return rows.Select(r => (r.Year, r.Month, r.Total)).ToList();
+        }
+
+        public async Task<List<(int NeedCategoryId, string CategoryName, decimal Total)>> GetPaidTotalsByCategoryAsync(DateTime fromUtc, DateTime toUtc)
+        {
+            var rows = await db.NeedCategories
+                .OrderBy(c => c.Name)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Name,
+                    Total = db.Donations
+                        .Where(d => d.NeedCategoryId == c.Id
+                                 && d.Status == DonationStatus.Paid
+                                 && d.PaidAt >= fromUtc && d.PaidAt < toUtc)
+                        .Sum(d => d.Amount)
+                })
+                .ToListAsync();
+
+            return rows.Select(r => (r.Id, r.Name, r.Total)).ToList();
+        }
     }
 }

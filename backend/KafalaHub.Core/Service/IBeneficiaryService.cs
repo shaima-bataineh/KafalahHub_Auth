@@ -13,5 +13,9 @@ namespace KafalaHub.Core.Service
 
         Task<BeneficiaryDetailsResponse> GetDetailsByIdAsync(int id, bool canViewAllStatuses);
         Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id);
+        Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
+            GetWaitingBeneficiariesRequest request,
+            CancellationToken ct = default);
+
     }
 }

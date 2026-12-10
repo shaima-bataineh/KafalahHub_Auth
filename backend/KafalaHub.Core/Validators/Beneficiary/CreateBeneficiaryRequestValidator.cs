@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using KafalaHub.Core.DTOs.Beneficiary;
 
-namespace KafalaHub.Core.Validators
+namespace KafalaHub.Core.Validators.Beneficiary
 {
     public class CreateBeneficiaryRequestValidator : AbstractValidator<CreateBeneficiaryRequest>
     {

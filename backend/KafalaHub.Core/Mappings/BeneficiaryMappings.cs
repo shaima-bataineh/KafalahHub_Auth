@@ -7,7 +7,9 @@ namespace KafalaHub.Core.Mappings
 {
     public static class BeneficiaryMappings
     {
-        public static CreateBeneficiaryResponse ToDto(this Beneficiary beneficiary)
+        // FR-08 Convert Beneficiary Entity to Create Response DTO
+        public static CreateBeneficiaryResponse ToDto(
+            this Beneficiary beneficiary)
         {
             return new CreateBeneficiaryResponse(
                 beneficiary.Id,
@@ -22,28 +24,28 @@ namespace KafalaHub.Core.Mappings
                 beneficiary.Story,
                 beneficiary.MonthlyNeed,
                 beneficiary.BeneficiaryNeeds
-                .Select(bn => bn.NeedCategoryId)
-                .ToList(),
+                    .Select(bn => bn.NeedCategoryId)
+                    .ToList(),
                 beneficiary.Status,
                 beneficiary.PhotoUrl
-
             );
-
         }
-        public static Beneficiary ToEntity(this CreateBeneficiaryRequest request, int currentUserId, List<NeedCategory> categories)
+
+        // FR-08: Convert Create Request DTO to Beneficiary Entity
+        public static Beneficiary ToEntity(
+            this CreateBeneficiaryRequest request,
+            int currentUserId,
+            List<NeedCategory> categories)
         {
             return new Beneficiary
             {
                 FullName = request.FullName,
                 FirstName = request.FirstName,
-
                 DateOfBirth = request.DateOfBirth,
                 Gender = request.Gender,
                 City = request.City,
-
                 GuardianName = request.GuardianName,
                 GuardianPhone = request.GuardianPhone,
-
                 SchoolGrade = request.SchoolGrade,
                 Story = request.Story,
                 MonthlyNeed = request.MonthlyNeed,
@@ -57,8 +59,32 @@ namespace KafalaHub.Core.Mappings
                         NeedCategoryId = category.Id
                     }).ToList()
             };
+        }
 
-        } 
+        // FR9 Convert Beneficiary Entity to Public Response DTO
+        public static PublicBeneficiaryResponse ToPublicDto(
+            this Beneficiary beneficiary)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var age = today.Year - beneficiary.DateOfBirth.Year;
+
+            if (beneficiary.DateOfBirth > today.AddYears(-age))
+            {
+                age--;
+            }
+
+            return new PublicBeneficiaryResponse(
+                beneficiary.Id,
+                beneficiary.FirstName,
+                age,
+                beneficiary.City,
+                beneficiary.Story,
+                beneficiary.PhotoUrl
+            );
+        }
+
+        // FR-11: Convert Beneficiary Entity to Details Response DTO
         public static BeneficiaryDetailsResponse ToDetailsDto(
             this Beneficiary beneficiary)
         {
@@ -66,7 +92,7 @@ namespace KafalaHub.Core.Mappings
 
             var age = today.Year - beneficiary.DateOfBirth.Year;
 
-            if(beneficiary.DateOfBirth > today.AddYears(-age))
+            if (beneficiary.DateOfBirth > today.AddYears(-age))
             {
                 age--;
             }
@@ -80,44 +106,48 @@ namespace KafalaHub.Core.Mappings
                 beneficiary.PhotoUrl,
                 beneficiary.MonthlyNeed,
                 beneficiary.BeneficiaryNeeds
-                .Select(bn => new NeedCategoryResponse(
-                    bn.NeedCategory.Id,
-                    bn.NeedCategory.Name,
-                    bn.NeedCategory.Description
+                    .Select(bn => new NeedCategoryResponse(
+                        bn.NeedCategory.Id,
+                        bn.NeedCategory.Name,
+                        bn.NeedCategory.Description
                     ))
-                .ToList()
-                );
+                    .ToList()
+            );
         }
-        public static BeneficiaryHistoryResponse ToHistoryDto( this Beneficiary beneficiary
-            )
+
+        // FR-11: Convert Beneficiary Entity to Sponsorship and Payment History DTO
+        public static BeneficiaryHistoryResponse ToHistoryDto(
+            this Beneficiary beneficiary)
         {
             return new BeneficiaryHistoryResponse(
                 beneficiary.Id,
-                beneficiary.Sponsorships
-                .Select(s => new SponsorshipHistoryResponse(
-                    s.Id,
-                    s.SponsorId,
-                    s.MonthlyAmount,
-                    s.Status,
-                    s.RequestedAt,
-                    s.DecisionAt,
-                    s.DecisionReason,
-                    s.StartDate,
-                    s.NextDueDate,
-                    s.EndDate,
 
-                    s.Donations
-                    .Select(d => new DonationHistoryResponse(
-                        d.Id,
-                        d.Amount,
-                        d.Status,
-                        d.GatewayReference,
-                        d.PaidAt,
-                        d.CreatedAt
-                        ))
-                    .ToList()
+                beneficiary.Sponsorships
+                    .Select(s => new SponsorshipHistoryResponse(
+                        s.Id,
+                        s.SponsorId,
+                        s.MonthlyAmount,
+                        s.Status,
+                        s.RequestedAt,
+                        s.DecisionAt,
+                        s.DecisionReason,
+                        s.StartDate,
+                        s.NextDueDate,
+                        s.EndDate,
+
+                        s.Donations
+                            .Select(d => new DonationHistoryResponse(
+                                d.Id,
+                                d.Amount,
+                                d.Status,
+                                d.GatewayReference,
+                                d.PaidAt,
+                                d.CreatedAt
+                            ))
+                            .ToList()
                     ))
-                .ToList()
-             );}
-}
+                    .ToList()
+            );
+        }
+    }
 }

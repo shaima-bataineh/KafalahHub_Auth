@@ -1,37 +1,52 @@
-﻿using KafalaHub.Core.Enums;
+﻿
+using KafalaHub.Core.Enums;
 
 namespace KafalaHub.Core.DTOs.Beneficiary
 {
+    // FR-08: Request to create a beneficiary
     public record CreateBeneficiaryRequest(
-     string FullName,
-     string FirstName,
-    DateOnly DateOfBirth,
-    Gender Gender,
-    string City,
-    string GuardianName,
-    string GuardianPhone,
-    string SchoolGrade,
-    string Story,
-    decimal MonthlyNeed,
-    List<int> NeedCategoryIds
-);
+        string FullName,
+        string FirstName,
+        DateOnly DateOfBirth,
+        Gender Gender,
+        string City,
+        string GuardianName,
+        string GuardianPhone,
+        string SchoolGrade,
+        string Story,
+        decimal MonthlyNeed,
+        List<int> NeedCategoryIds
+    );
 
-    public record CreateBeneficiaryResponse(int Id, string FullName, string FirstName,
-      DateOnly DateOfBirth,
-      Gender Gender,
-      string City, 
-      string GuardianName,
-      string GuardianPhone,
-       string SchoolGrade,
+    // FR-08: Response after creating a beneficiary
+    public record CreateBeneficiaryResponse(
+        int Id,
+        string FullName,
+        string FirstName,
+        DateOnly DateOfBirth,
+        Gender Gender,
+        string City,
+        string GuardianName,
+        string GuardianPhone,
+        string SchoolGrade,
         string Story,
         decimal MonthlyNeed,
         List<int> NeedCategoryIds,
-      BeneficiaryStatus Status,
-      string? PhotoUrl
-
+        BeneficiaryStatus Status,
+        string? PhotoUrl
     );
 
-    //F-R 11 info beneficary page
+    // FR-09: Public information about waiting beneficiaries
+    public record PublicBeneficiaryResponse(
+        int Id,
+        string FirstName,
+        int Age,
+        string City,
+        string Story,
+        string? PhotoUrl
+    );
+
+    // FR-11: Beneficiary details page
     public record BeneficiaryDetailsResponse(
         int Id,
         string FirstName,
@@ -41,14 +56,24 @@ namespace KafalaHub.Core.DTOs.Beneficiary
         string? PhotoUrl,
         decimal MonthlyNeed,
         List<NeedCategoryResponse> Needs
-        );
+    );
 
-    //return category data
+    // FR-11: Need category information
     public record NeedCategoryResponse(
         int Id,
         string Name,
         string? Description
-        );
+    );
 
+    // FR9 Request for filtering and pagination
+    public record GetWaitingBeneficiariesRequest(
+        int PageNumber = 1,
+        int PageSize = 10,
+        string? City = null,
+        int? MinAge = null,
+        int? MaxAge = null,
+        Gender? Gender = null,
+        int? NeedCategoryId = null,
+        BeneficiarySortBy SortBy = BeneficiarySortBy.Newest
+    );
 }
-

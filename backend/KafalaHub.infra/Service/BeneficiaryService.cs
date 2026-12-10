@@ -14,6 +14,7 @@ namespace KafalaHub.infra.Service
     public class BeneficiaryService(IBeneficiaryRepository beneficiaryRepository,
         INeedCategoryRepository needCategoryRepository,
         IValidator<CreateBeneficiaryRequest> validator,
+        IValidator<GetWaitingBeneficiariesRequest> waitingBeneficiariesValidator,
         IFileStorageService fileStorageService
         ) : IBeneficiaryService
     {
@@ -88,5 +89,34 @@ namespace KafalaHub.infra.Service
         }
 
 
+        public async Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
+            GetWaitingBeneficiariesRequest request,
+            CancellationToken ct = default)
+        {
+            // validate search request
+            await waitingBeneficiariesValidator.ValidateAndThrowAsync(request, ct);
+            // Get beneficiaries from repository
+            var(beneficiaries,totalCount) =
+                await beneficiaryRepository.GetWaitingBeneficiariesAsync(
+                    request, ct);
+            // Map to public DTOs
+            var items = beneficiaries
+                .Select(b => b.ToPublicDto()).ToList();
+            // calculate total pages
+            var totalPages = totalCount == 0
+               ? 0
+              : (int)Math.Ceiling(
+              totalCount / (double)request.PageSize);
+
+            return new PagedResultDto<PublicBeneficiaryResponse>(
+                Items: items,
+                PageNumber: request.PageNumber,
+                PageSize: request.PageSize,
+                TotalCount: totalCount,
+                TotalPages: totalPages,
+                HasPreviousPage: request.PageNumber > 1,
+                HasNextPage: request.PageNumber < totalPages
+            );
+        }
     }
 }

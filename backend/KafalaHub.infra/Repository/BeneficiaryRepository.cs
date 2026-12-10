@@ -1,4 +1,6 @@
-﻿using KafalaHub.Core.Entities;
+﻿using KafalaHub.Core.DTOs.Beneficiary;
+using KafalaHub.Core.Entities;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +45,82 @@ namespace KafalaHub.infra.Repository
                 .Include(b => b.Sponsorships) // return beneficiary with all recordsponorship related
                 .ThenInclude(s => s.Donations)
                 .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public async Task<(List<Beneficiary> Items, int TotalCount)> GetWaitingBeneficiariesAsync(
+            GetWaitingBeneficiariesRequest request,
+            CancellationToken ct = default)
+        {
+            var query = db.Beneficiaries
+                .AsNoTracking()
+                .Where(b => b.Status == BeneficiaryStatus.Waiting);
+            // city filter
+            if (!string.IsNullOrWhiteSpace(request.City))
+            {
+                var city = request.City.Trim().ToLower();
+                query = query.Where(b => b.City.ToLower().Contains(city));
+
+            }
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            if (request.MinAge.HasValue)
+            {
+                var minDateOfBirth = today.AddYears(-request.MinAge.Value);
+
+                query = query.Where(b =>
+                    b.DateOfBirth <= minDateOfBirth);
+            }
+
+            if (request.MaxAge.HasValue)
+            {
+                var maxDateOfBirth =
+                    today.AddYears(-(request.MaxAge.Value + 1));
+
+                query = query.Where(b =>
+                    b.DateOfBirth > maxDateOfBirth);
+            }
+
+            //gender filter
+            if (request.Gender.HasValue)
+            {
+                query = query.Where(b => b.Gender == request.Gender.Value);
+            }
+
+            //need category filter
+            if (request.NeedCategoryId.HasValue)
+            {
+                query = query.Where(b => b.BeneficiaryNeeds.Any(bn => bn.NeedCategoryId == request.NeedCategoryId.Value));
+            }
+            // Get total count before pagination
+            var totalCount = await query.CountAsync(ct);
+
+            // Sorting
+            query = request.SortBy switch
+            {
+                BeneficiarySortBy.AgeAsc => query
+                    .OrderByDescending(b => b.DateOfBirth)
+                    .ThenByDescending(b => b.Id),
+
+                BeneficiarySortBy.AgeDesc => query
+                    .OrderBy(b => b.DateOfBirth)
+                    .ThenByDescending(b => b.Id),
+
+                _ => query
+                    .OrderByDescending(b => b.CreatedAt)
+                    .ThenByDescending(b => b.Id)
+            };
+            // Pagination
+
+            var pageNumber = Math.Max(request.PageNumber, 1);
+            var pageSize = Math.Clamp(request.PageSize, 1, 100);
+
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+
         }
 
 
