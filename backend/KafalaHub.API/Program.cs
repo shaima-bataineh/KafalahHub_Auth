@@ -8,6 +8,7 @@ using KafalaHub.Core.Service.Disbursements;
 using KafalaHub.Core.Storage;
 using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
+using KafalaHub.infra.BackgroundServices;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Payments;
 using KafalaHub.infra.Pdf;
@@ -93,8 +94,9 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 builder.Services.AddScoped<ISponsorshipRepository, SponsorshipRepository>();
 builder.Services.AddScoped<ISponsorshipService, SponsorshipService>();
-
-
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddHostedService<PaymentDueNotificationService>();
 // Services were registerd for FR-01
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

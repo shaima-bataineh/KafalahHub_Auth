@@ -285,6 +285,9 @@ namespace KafalaHub.infra.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("NOW()");
 
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsRead")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -299,6 +302,9 @@ namespace KafalaHub.infra.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<int?>("SponsorshipId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -308,6 +314,8 @@ namespace KafalaHub.infra.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SponsorshipId");
 
                     b.HasIndex("UserId", "IsRead");
 
@@ -570,6 +578,11 @@ namespace KafalaHub.infra.Migrations
 
             modelBuilder.Entity("KafalaHub.Core.Entities.Notification", b =>
                 {
+                    b.HasOne("KafalaHub.Core.Entities.Sponsorship", null)
+                        .WithMany()
+                        .HasForeignKey("SponsorshipId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("KafalaHub.Core.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")

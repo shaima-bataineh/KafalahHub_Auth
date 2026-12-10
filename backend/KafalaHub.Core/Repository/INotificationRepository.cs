@@ -1,0 +1,17 @@
+﻿using KafalaHub.Core.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace KafalaHub.Core.Repository
+{
+    public interface INotificationRepository
+    {
+        Task AddAsync(Notification notification);
+        Task<bool> ExistsPaymentDueNotificationAsync(int sponsorshipId, DateTime dueDate);
+        Task<List<Notification>> GetNotificationsByUserIdAsync(int userId);
+
+        Task<int> GetUnreadCountAsync(int userId);
+        Task SaveChangesAsync();
+    }
+}

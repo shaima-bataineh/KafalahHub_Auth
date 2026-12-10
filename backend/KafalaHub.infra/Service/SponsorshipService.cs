@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.DTOs.Sponsorship;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
@@ -9,7 +10,7 @@ using KafalaHub.Core.Service;
 
 namespace KafalaHub.infra.Service;
 
-public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator) : ISponsorshipService
+public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService) : ISponsorshipService
 {
     public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
     {
@@ -54,6 +55,13 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         sponsorship.Beneficiary.Status = BeneficiaryStatus.Sponsored;
 
         await sponsorshipRepository.SaveChangesAsync();
+        await notificationService.CreateNotificationAsync(new Notification
+        {
+            UserId = sponsorship.SponsorId,
+            Title = "Sponsorship Approved",
+            Message = "Your sponsorship request has been approved.",
+            IsRead = false
+        });
     }
     public async Task RejectSponsorshipRequestAsync(int sponsorshipId, string? reason)
     {
@@ -68,6 +76,13 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         sponsorship.DecisionReason = reason;
 
         await sponsorshipRepository.SaveChangesAsync();
+        await notificationService.CreateNotificationAsync(new Notification
+        {
+            UserId = sponsorship.SponsorId,
+            Title = "Sponsorship Rejected",
+            Message = string.IsNullOrWhiteSpace(reason)?"Your sponsorship request has been rejected.":$"Your sponsorship request has been rejected.Reason: {reason}",
+            IsRead = false
+        });
     }
     public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
     {
