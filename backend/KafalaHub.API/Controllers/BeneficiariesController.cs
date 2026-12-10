@@ -1,5 +1,6 @@
-﻿using KafalaHub.Core.DTOs;
+﻿using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -58,6 +59,31 @@ namespace KafalaHub.API.Controllers
                     photo
                 );
             return CreatedAtAction(nameof(GetBeneficiaryById), new { id = created.Id }, created);
+        }
+
+        // GET /api/beneficiaries/15/details
+        // get beneficiary details
+        [HttpGet("{id:int}/details")]
+        [AllowAnonymous]
+        public async Task<ActionResult<BeneficiaryDetailsResponse>> GetBeneficiaryDetails(int id)
+        {
+            // Check whether the current user is an Admin or CaseOfficer
+
+            var canViewAllStatuses = User.IsInRole("Admin") || User.IsInRole("CaseOfficer");
+
+            var result = await beneficiaryService.GetDetailsByIdAsync(id, canViewAllStatuses);
+
+            return Ok(result);
+        }
+
+        //GET api/beneficiares/12/history
+        // Get beneficiary sponsorship and payment history
+        [HttpGet("{id:int}/history")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<ActionResult<BeneficiaryHistoryResponse>> GetBeneficiaryHistory(int id)
+        {
+            var result = await beneficiaryService.GetHistoryByIdAsync(id);
+            return Ok(result);
         }
     }
 

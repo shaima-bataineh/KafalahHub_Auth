@@ -7,5 +7,7 @@ namespace KafalaHub.Core.Repository
         //Task<List<Beneficiary>> GetAllAsync();
         Task<Beneficiary> AddAsync(Beneficiary beneficiary);
         Task<Beneficiary?> GetByIdAsync(int id);
+        Task<Beneficiary?> GetDetailsByIdAsync(int id);
+        Task<Beneficiary?> GetHistoryByIdAsync(int id);
     }
 }

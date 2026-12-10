@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
-using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
@@ -53,6 +54,39 @@ namespace KafalaHub.infra.Service
             await beneficiaryRepository.AddAsync(beneficiary);// Save the new beneficiary and relationships to the database
             return beneficiary.ToDto();
 
+             }
+        // 11 fr
+        public async Task<BeneficiaryDetailsResponse> GetDetailsByIdAsync(int id, bool canViewAllStatuses)
+        {
+            var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
+
+            if(beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+
+            }
+
+            if (!canViewAllStatuses &&
+              beneficiary.Status != BeneficiaryStatus.Waiting)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+            return beneficiary.ToDetailsDto();
         }
+
+        public async Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id)
+        {
+            // Get beneficiary with its sponsorship and donation history
+            var beneficiary = await beneficiaryRepository.GetHistoryByIdAsync(id);
+
+            if(beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+            // Map beneficiary entity to history response DTO
+            return beneficiary.ToHistoryDto();
+        }
+
+
     }
 }

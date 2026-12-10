@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.DTOs;
+﻿using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
 
 namespace KafalaHub.Core.Service
@@ -10,5 +10,8 @@ namespace KafalaHub.Core.Service
             FileUploadDto? photo,
             CancellationToken ct = default);// create new deneficiary
         Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id);
+
+        Task<BeneficiaryDetailsResponse> GetDetailsByIdAsync(int id, bool canViewAllStatuses);
+        Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id);
     }
 }

@@ -1,4 +1,5 @@
-﻿using KafalaHub.Core.DTOs;
+﻿
+using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 
@@ -56,6 +57,67 @@ namespace KafalaHub.Core.Mappings
                         NeedCategoryId = category.Id
                     }).ToList()
             };
+
         } 
-    }
+        public static BeneficiaryDetailsResponse ToDetailsDto(
+            this Beneficiary beneficiary)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var age = today.Year - beneficiary.DateOfBirth.Year;
+
+            if(beneficiary.DateOfBirth > today.AddYears(-age))
+            {
+                age--;
+            }
+
+            return new BeneficiaryDetailsResponse(
+                beneficiary.Id,
+                beneficiary.FirstName,
+                age,
+                beneficiary.City,
+                beneficiary.Story,
+                beneficiary.PhotoUrl,
+                beneficiary.MonthlyNeed,
+                beneficiary.BeneficiaryNeeds
+                .Select(bn => new NeedCategoryResponse(
+                    bn.NeedCategory.Id,
+                    bn.NeedCategory.Name,
+                    bn.NeedCategory.Description
+                    ))
+                .ToList()
+                );
+        }
+        public static BeneficiaryHistoryResponse ToHistoryDto( this Beneficiary beneficiary
+            )
+        {
+            return new BeneficiaryHistoryResponse(
+                beneficiary.Id,
+                beneficiary.Sponsorships
+                .Select(s => new SponsorshipHistoryResponse(
+                    s.Id,
+                    s.SponsorId,
+                    s.MonthlyAmount,
+                    s.Status,
+                    s.RequestedAt,
+                    s.DecisionAt,
+                    s.DecisionReason,
+                    s.StartDate,
+                    s.NextDueDate,
+                    s.EndDate,
+
+                    s.Donations
+                    .Select(d => new DonationHistoryResponse(
+                        d.Id,
+                        d.Amount,
+                        d.Status,
+                        d.GatewayReference,
+                        d.PaidAt,
+                        d.CreatedAt
+                        ))
+                    .ToList()
+                    ))
+                .ToList()
+             );}
+}
 }
