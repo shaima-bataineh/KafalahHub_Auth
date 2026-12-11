@@ -11,7 +11,11 @@ namespace KafalaHub.Core.Service
             CancellationToken ct = default);// create new deneficiary
         Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id);
 
-        Task<BeneficiaryDetailsResponse> GetDetailsByIdAsync(int id, bool canViewAllStatuses);
+        // Public details for Visitors and Sponsors
+        Task<PublicBeneficiaryDetailsResponse> GetPublicDetailsByIdAsync(int id);
+
+        // Full details for Admin and CaseOfficer
+        Task<BeneficiaryStaffDetailsResponse> GetStaffDetailsByIdAsync(int id);
         Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id);
         Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
             GetWaitingBeneficiariesRequest request,

@@ -2,6 +2,7 @@
 using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
+using System.Net.NetworkInformation;
 
 namespace KafalaHub.Core.Mappings
 {
@@ -84,8 +85,8 @@ namespace KafalaHub.Core.Mappings
             );
         }
 
-        // FR-11: Convert Beneficiary Entity to Details Response DTO
-        public static BeneficiaryDetailsResponse ToDetailsDto(
+
+        public static PublicBeneficiaryDetailsResponse ToPublicDetailsDto(
             this Beneficiary beneficiary)
         {
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -97,7 +98,7 @@ namespace KafalaHub.Core.Mappings
                 age--;
             }
 
-            return new BeneficiaryDetailsResponse(
+            return new PublicBeneficiaryDetailsResponse(
                 beneficiary.Id,
                 beneficiary.FirstName,
                 age,
@@ -112,6 +113,38 @@ namespace KafalaHub.Core.Mappings
                         bn.NeedCategory.Description
                     ))
                     .ToList()
+            );
+        }
+        // FR-11: Convert Beneficiary Entity to Details Response DTO
+        public static BeneficiaryStaffDetailsResponse ToStaffDetailsDto(
+            this Beneficiary beneficiary)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var age = today.Year - beneficiary.DateOfBirth.Year;
+
+            if (beneficiary.DateOfBirth > today.AddYears(-age))
+            {
+                age--;
+            }
+
+            return new BeneficiaryStaffDetailsResponse(
+                beneficiary.Id,
+                beneficiary.FullName,
+                age,
+                beneficiary.City,
+                beneficiary.Story,
+                beneficiary.PhotoUrl,
+                beneficiary.MonthlyNeed,
+                Needs: beneficiary.BeneficiaryNeeds
+                .Select(bn => new NeedCategoryResponse(
+                        bn.NeedCategory.Id,
+                        bn.NeedCategory.Name,
+                        bn.NeedCategory.Description
+                    ))
+                    .ToList(),
+                Status: beneficiary.Status.ToString()
+
             );
         }
 

@@ -1,9 +1,11 @@
 ﻿
 using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -89,18 +91,22 @@ namespace KafalaHub.API.Controllers
         // FR-11: Get beneficiary details
         [HttpGet("{id:int}/details")]
         [AllowAnonymous]
-        public async Task<ActionResult<BeneficiaryDetailsResponse>>
-            GetBeneficiaryDetails(int id)
+        public async Task<IActionResult> GetBeneficiaryDetails(int id)
         {
-            var canViewAllStatuses =
-                User.IsInRole("Admin") || User.IsInRole("CaseOfficer");
+            // Check if the current user is staff
+            var isStaff = User.IsInRole("Admin") || User.IsInRole("CaseOfficer");
 
-            var result = await beneficiaryService.GetDetailsByIdAsync(
-                id,
-                canViewAllStatuses
-            );
+            if (isStaff)
+            {
+                var staffResult = await beneficiaryService.GetStaffDetailsByIdAsync(id);
+                return Ok(staffResult);
+            }
 
-            return Ok(result);
+            // visitor and sponsors
+            var publicResult = await beneficiaryService.GetPublicDetailsByIdAsync(id);
+
+            return Ok(publicResult);
+
         }
 
         // FR-11: Get beneficiary sponsorship and payment history

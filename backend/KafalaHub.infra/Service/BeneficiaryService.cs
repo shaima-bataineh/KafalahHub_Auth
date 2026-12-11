@@ -57,22 +57,30 @@ namespace KafalaHub.infra.Service
 
              }
         // 11 fr
-        public async Task<BeneficiaryDetailsResponse> GetDetailsByIdAsync(int id, bool canViewAllStatuses)
+        public async Task<PublicBeneficiaryDetailsResponse> GetPublicDetailsByIdAsync(int id)
         {
             var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
 
             if(beneficiary == null)
             {
                 throw new NotFoundException($"Beneficiary with ID {id} not found.");
-
             }
 
-            if (!canViewAllStatuses &&
-              beneficiary.Status != BeneficiaryStatus.Waiting)
+            if (beneficiary.Status != BeneficiaryStatus.Waiting)
+              
+            {
+                throw new ForbiddenException("You are not allowed to view this beneficiary.");
+            }
+                return beneficiary.ToPublicDetailsDto();
+        }
+        public async Task<BeneficiaryStaffDetailsResponse> GetStaffDetailsByIdAsync(int id)
+        {
+            var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
+            if (beneficiary == null)
             {
                 throw new NotFoundException($"Beneficiary with ID {id} not found.");
             }
-            return beneficiary.ToDetailsDto();
+            return beneficiary.ToStaffDetailsDto();
         }
 
         public async Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id)

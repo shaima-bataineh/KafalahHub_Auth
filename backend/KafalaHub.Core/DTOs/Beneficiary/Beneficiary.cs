@@ -47,7 +47,8 @@ namespace KafalaHub.Core.DTOs.Beneficiary
     );
 
     // FR-11: Beneficiary details page
-    public record BeneficiaryDetailsResponse(
+    // Details visible to visitors and sponsors
+    public record PublicBeneficiaryDetailsResponse(
         int Id,
         string FirstName,
         int Age,
@@ -55,6 +56,19 @@ namespace KafalaHub.Core.DTOs.Beneficiary
         string Story,
         string? PhotoUrl,
         decimal MonthlyNeed,
+        List<NeedCategoryResponse> Needs
+    );
+
+    // Details visible to Admin and CaseOfficer
+    public record BeneficiaryStaffDetailsResponse(
+        int Id,
+        string FullName,
+        int Age,
+        string City,
+        string Story,
+        string? PhotoUrl,
+        decimal MonthlyNeed,
+        string Status,
         List<NeedCategoryResponse> Needs
     );
 
