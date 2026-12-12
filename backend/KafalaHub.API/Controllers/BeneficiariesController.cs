@@ -1,8 +1,11 @@
-﻿using KafalaHub.Core.DTOs;
+﻿
+using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -15,7 +18,7 @@ namespace KafalaHub.API.Controllers
         private int CurrentUserId =>
             int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        //get beneficiary by id
+        // FR-08: Get beneficiary by ID (Staff only)
         [HttpGet("{id:int}")]
         [Authorize(Roles = "Admin,CaseOfficer")]
         public async Task<ActionResult<CreateBeneficiaryResponse>> GetBeneficiaryById(int id)
@@ -23,11 +26,12 @@ namespace KafalaHub.API.Controllers
             return Ok(await beneficiaryService.GetBeneficiaryByIdAsync(id));
         }
 
-
+        // FR-08: Create a new beneficiary
         [HttpPost]
         [Authorize(Roles = "Admin,CaseOfficer")]
         [Consumes("multipart/form-data")]
-        public async Task<ActionResult<CreateBeneficiaryResponse>> CreateBeneficiary([FromForm] CreateBeneficiaryFormRequest request)
+        public async Task<ActionResult<CreateBeneficiaryResponse>> CreateBeneficiary(
+            [FromForm] CreateBeneficiaryFormRequest request)
         {
             var beneficiaryRequest = new CreateBeneficiaryRequest(
                 request.FullName,
@@ -41,32 +45,78 @@ namespace KafalaHub.API.Controllers
                 request.Story,
                 request.MonthlyNeed,
                 request.NeedCategoryIds
-                );
+            );
+
             FileUploadDto? photo = null;
+
             if (request.Photo != null)
             {
                 photo = new FileUploadDto(
-                request.Photo.OpenReadStream(),
-                request.Photo.FileName,
-                request.Photo.ContentType,
-                request.Photo.Length
+                    request.Photo.OpenReadStream(),
+                    request.Photo.FileName,
+                    request.Photo.ContentType,
+                    request.Photo.Length
                 );
             }
+
             var created = await beneficiaryService.CreateBeneficiaryAsync(
-                    CurrentUserId,
-                    beneficiaryRequest,
-                    photo
-                );
-            return CreatedAtAction(nameof(GetBeneficiaryById), new { id = created.Id }, created);
+                CurrentUserId,
+                beneficiaryRequest,
+                photo
+            );
+
+            return CreatedAtAction(
+                nameof(GetBeneficiaryById),
+                new { id = created.Id },
+                created
+            );
         }
 
+        // FR-09: Get public list of waiting beneficiaries
         [HttpGet]
         [AllowAnonymous]
-        public async Task<ActionResult<PagedResultDto<PublicBeneficiaryResponse>>>GetWaitingBeneficiaries(
-            [FromQuery] GetWaitingBeneficiariesRequest request, // read data from query string then add in request
-            CancellationToken ct)
+        public async Task<ActionResult<PagedResultDto<PublicBeneficiaryResponse>>>
+            GetWaitingBeneficiaries(
+                [FromQuery] GetWaitingBeneficiariesRequest request,
+                CancellationToken ct)
         {
-            var result = await beneficiaryService.GetWaitingBeneficiariesAsync(request, ct);
+            var result = await beneficiaryService.GetWaitingBeneficiariesAsync(
+                request,
+                ct
+            );
+
+            return Ok(result);
+        }
+
+        // FR-11: Get beneficiary details
+        [HttpGet("{id:int}/details")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetBeneficiaryDetails(int id)
+        {
+            // Check if the current user is staff
+            var isStaff = User.IsInRole("Admin") || User.IsInRole("CaseOfficer");
+
+            if (isStaff)
+            {
+                var staffResult = await beneficiaryService.GetStaffDetailsByIdAsync(id);
+                return Ok(staffResult);
+            }
+
+            // visitor and sponsors
+            var publicResult = await beneficiaryService.GetPublicDetailsByIdAsync(id);
+
+            return Ok(publicResult);
+
+        }
+
+        // FR-11: Get beneficiary sponsorship and payment history
+        [HttpGet("{id:int}/history")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<ActionResult<BeneficiaryHistoryResponse>>
+            GetBeneficiaryHistory(int id)
+        {
+            var result = await beneficiaryService.GetHistoryByIdAsync(id);
+
             return Ok(result);
         }
     }
