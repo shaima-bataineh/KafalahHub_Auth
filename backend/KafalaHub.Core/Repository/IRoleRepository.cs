@@ -7,7 +7,7 @@ namespace KafalaHub.Core.Repository
 {
     public interface IRoleRepository
     {
-        Task<Role?> GetByNameAsync(string name);
-        Task<List<Role>> GetAllAsync();
+        Task<Roles?> GetByNameAsync(string name);
+        Task<List<Roles>> GetAllAsync();
     }
 }

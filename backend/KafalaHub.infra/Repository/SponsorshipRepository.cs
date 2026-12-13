@@ -14,15 +14,17 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<Sponsorship?> GetSponsorshipRequestByIdAsync(int sponsorshipId)
     {
-        return await context.Sponsorships.Include(s => s.Beneficiary).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
+        return await context.Sponsorships.Include(s => s.Beneficiary).Include(s => s.Sponsor).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
+    }
+    public async Task<List<Sponsorship>> GetSponsorshipsDueOnAsync(DateTime dueDate)
+    {
+           return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue&& s.NextDueDate.Value.Date == dueDate.Date).ToListAsync();
     }
     public async Task<List<Sponsorship>> GetDueSponsorshipsAsync(DateTime dueDate)
     {
-        return await context.Sponsorships.Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue && s.NextDueDate.Value.Date <= dueDate.Date).ToListAsync();
+        return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue && s.NextDueDate.Value.Date <= dueDate.Date).ToListAsync();
     }
-    public async Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(
-     int sponsorId,
-     SponsorshipStatus? status)
+    public async Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(int sponsorId,SponsorshipStatus? status)
     {
         var query = context.Sponsorships.Include(s => s.Beneficiary).Where(s => s.SponsorId == sponsorId);
 
@@ -32,6 +34,10 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
         }
 
         return await query.ToListAsync();
+    }
+    public async Task<List<Sponsorship>> GetOverdueSponsorshipsAsync(DateTime overdueDate)
+    {
+        return await context.Sponsorships.Where(s => s.Status == SponsorshipStatus.Active && s.NextDueDate.HasValue&& s.NextDueDate.Value < overdueDate).ToListAsync();
     }
     public async Task AddAsync(Sponsorship sponsorship)
     {

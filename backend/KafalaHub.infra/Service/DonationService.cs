@@ -161,5 +161,19 @@ namespace KafalaHub.infra.Service
 
             return new PdfFileDto(pdfBytes, fileName);
         }
+        public async Task CleanUpPendingDonationsAsync()
+        {
+            var expirationDate = DateTime.UtcNow.AddHours(-24);
+
+            var donations = await donationRepository
+                .GetExpiredPendingDonationsAsync(expirationDate);
+
+            foreach (var donation in donations)
+            {
+                donation.Status = DonationStatus.Failed;
+            }
+
+            await donationRepository.SaveChangesAsync();
+        }
     }
 }
