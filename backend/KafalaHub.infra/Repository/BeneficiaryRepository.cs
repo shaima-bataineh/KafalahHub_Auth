@@ -9,10 +9,16 @@ namespace KafalaHub.infra.Repository
 {
     public class BeneficiaryRepository(AppDbContext db) : IBeneficiaryRepository //Primary Constructor 
     {
-        //public async Task<List<Beneficiary>> GetAllAsync()
-        //{
-        //    return await db.Beneficiaries.ToListAsync();
-        //}
+        public async Task<List<Beneficiary>> GetAllAsync(CancellationToken ct
+            =default)
+        {
+            return await db.Beneficiaries
+                .AsNoTracking()
+                .Include(b=> b.BeneficiaryNeeds)
+                 .ThenInclude(bn => bn.NeedCategory)
+                 .OrderByDescending(b => b.CreatedAt)
+                .ToListAsync(ct);
+        }
         public async Task<Beneficiary> AddAsync(Beneficiary beneficiary)
         {
             db.Beneficiaries.Add(beneficiary);

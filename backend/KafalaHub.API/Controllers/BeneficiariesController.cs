@@ -73,7 +73,7 @@ namespace KafalaHub.API.Controllers
         }
 
         // FR-09: Get public list of waiting beneficiaries
-        [HttpGet]
+        [HttpGet("public")]
         [AllowAnonymous]
         public async Task<ActionResult<PagedResultDto<PublicBeneficiaryResponse>>>
             GetWaitingBeneficiaries(
@@ -88,6 +88,14 @@ namespace KafalaHub.API.Controllers
             return Ok(result);
         }
 
+        //10
+        [HttpGet]
+        [Authorize(Roles ="Admin,CaseOfficer")]
+        public async Task<ActionResult<List<BeneficiaryListResponse>>> GetAllBeneficiaries(CancellationToken ct =default)
+        {
+            var result = await beneficiaryService.GetAllBeneficiariesAsync(ct);
+            return Ok(result);
+        }
         // FR-11: Get beneficiary details
         [HttpGet("{id:int}/details")]
         [AllowAnonymous]

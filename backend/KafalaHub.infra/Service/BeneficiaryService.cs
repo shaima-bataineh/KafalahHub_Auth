@@ -126,5 +126,14 @@ namespace KafalaHub.infra.Service
                 HasNextPage: request.PageNumber < totalPages
             );
         }
+        //10
+        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(CancellationToken ct = default)
+        {
+            var beneficiaries = await beneficiaryRepository.GetAllAsync(ct);
+
+            return beneficiaries.Select(b => b.ToListDto()).ToList();
+
+        }
+
     }
 }

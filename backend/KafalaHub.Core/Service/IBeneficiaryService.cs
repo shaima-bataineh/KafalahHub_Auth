@@ -5,6 +5,8 @@ namespace KafalaHub.Core.Service
 {
     public interface IBeneficiaryService
     {
+        Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(CancellationToken ct = default);
+
         Task<CreateBeneficiaryResponse> CreateBeneficiaryAsync(int currentUserId,
             CreateBeneficiaryRequest request,
             FileUploadDto? photo,
