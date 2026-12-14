@@ -16,6 +16,10 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Sponsorships.Include(s => s.Beneficiary).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
     }
+    public async Task<List<Sponsorship>> GetDueSponsorshipsAsync(DateTime dueDate)
+    {
+        return await context.Sponsorships.Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue && s.NextDueDate.Value.Date <= dueDate.Date).ToListAsync();
+    }
     public async Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(
      int sponsorId,
      SponsorshipStatus? status)

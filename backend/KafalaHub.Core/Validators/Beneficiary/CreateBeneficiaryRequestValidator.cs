@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Beneficiary;
 
 namespace KafalaHub.Core.Validators.Beneficiary
 {

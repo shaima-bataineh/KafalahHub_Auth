@@ -8,6 +8,7 @@ public interface ISponsorshipRepository
     Task<Beneficiary?> GetBeneficiaryByIdAsync(int beneficiaryId);
     Task<Sponsorship?> GetSponsorshipRequestByIdAsync(int sponsorshipId);
     Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(int sponsorId,SponsorshipStatus? status);
+    Task<List<Sponsorship>> GetDueSponsorshipsAsync(DateTime dueDate);
     Task<bool> SponsorExistsAsync(int sponsorId);
     Task AddAsync(Sponsorship sponsorship);
     Task<bool> HasActiveSponsorshipAsync(int beneficiaryId);

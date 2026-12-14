@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
-using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
@@ -54,7 +55,48 @@ namespace KafalaHub.infra.Service
             await beneficiaryRepository.AddAsync(beneficiary);// Save the new beneficiary and relationships to the database
             return beneficiary.ToDto();
 
+             }
+        // 11 fr
+        public async Task<PublicBeneficiaryDetailsResponse> GetPublicDetailsByIdAsync(int id)
+        {
+            var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
+
+            if(beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+
+            if (beneficiary.Status != BeneficiaryStatus.Waiting)
+              
+            {
+                throw new ForbiddenException("You are not allowed to view this beneficiary.");
+            }
+                return beneficiary.ToPublicDetailsDto();
         }
+        public async Task<BeneficiaryStaffDetailsResponse> GetStaffDetailsByIdAsync(int id)
+        {
+            var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
+            if (beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+            return beneficiary.ToStaffDetailsDto();
+        }
+
+        public async Task<BeneficiaryHistoryResponse> GetHistoryByIdAsync(int id)
+        {
+            // Get beneficiary with its sponsorship and donation history
+            var beneficiary = await beneficiaryRepository.GetHistoryByIdAsync(id);
+
+            if(beneficiary == null)
+            {
+                throw new NotFoundException($"Beneficiary with ID {id} not found.");
+            }
+            // Map beneficiary entity to history response DTO
+            return beneficiary.ToHistoryDto();
+        }
+
+
         public async Task<PagedResultDto<PublicBeneficiaryResponse>> GetWaitingBeneficiariesAsync(
             GetWaitingBeneficiariesRequest request,
             CancellationToken ct = default)
