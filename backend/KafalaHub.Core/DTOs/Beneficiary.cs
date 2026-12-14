@@ -38,7 +38,9 @@ namespace KafalaHub.Core.DTOs
         int Age,
         string City,
         string Story,
-        string? PhotoUrl);
+        string? PhotoUrl,
+        BeneficiaryStatus Status
+        );
 
     public record GetWaitingBeneficiariesRequest(
        int PageNumber =1,
