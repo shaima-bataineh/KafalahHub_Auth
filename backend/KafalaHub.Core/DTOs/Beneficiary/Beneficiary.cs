@@ -43,7 +43,8 @@ namespace KafalaHub.Core.DTOs.Beneficiary
         int Age,
         string City,
         string Story,
-        string? PhotoUrl
+        string? PhotoUrl,
+        BeneficiaryStatus Status
     );
 
     // FR-11: Beneficiary details page

@@ -81,7 +81,8 @@ namespace KafalaHub.Core.Mappings
                 age,
                 beneficiary.City,
                 beneficiary.Story,
-                beneficiary.PhotoUrl
+                beneficiary.PhotoUrl,
+                beneficiary.Status
             );
         }
 
