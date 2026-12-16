@@ -25,7 +25,14 @@ namespace KafalaHub.infra.Service
         }
         public async Task CreatePaymentDueNotificationsAsync()
         {
-            var sponsorships = await sponsorshipRepository.GetDueSponsorshipsAsync(DateTime.UtcNow);
+            var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
+            var todayInJordan = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                jordanTimeZone
+            );
+
+            var sponsorships = await sponsorshipRepository.GetSponsorshipsDueOnAsync(todayInJordan);
 
             foreach (var sponsorship in sponsorships)
             {
@@ -57,32 +64,35 @@ namespace KafalaHub.infra.Service
             <p>Please complete your payment as soon as possible.</p>
             <p>Thank you for supporting our mission.</p>";
 
-           
-                BackgroundJob.Enqueue<IEmailService>( service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Payment Due", emailBody
-                    )
-                );
+
+                BackgroundJob.Schedule<IEmailService>(
+       service => service.SendEmailAsync(
+           sponsorship.Sponsor.Email,
+           "Payment Due",
+           emailBody
+       ),
+       TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 11)
+   );
             }
         }
 
         public async Task CreatePaymentReminderNotificationsAsync()
         {
-            var reminderDate = DateTime.UtcNow.AddDays(3);
+            var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 
-            var sponsorships =
-                await sponsorshipRepository.GetSponsorshipsDueOnAsync(reminderDate);
+            var reminderDate = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,jordanTimeZone).Date.AddDays(3);
+
+            var sponsorships =await sponsorshipRepository.GetSponsorshipsDueOnAsync(reminderDate);
 
             foreach (var sponsorship in sponsorships)
             {
                 var dueDate = sponsorship.NextDueDate!.Value;
 
-                var notificationExists =
-                    await notificationRepository.ExistsPaymentReminderNotificationAsync(
-                        sponsorship.Id, dueDate);
+                var notificationExists = await notificationRepository.ExistsPaymentReminderNotificationAsync(sponsorship.Id, dueDate);
 
                 if (notificationExists)
                     continue;
 
-  
                 await notificationRepository.AddAsync(new Notification
                 {
                     UserId = sponsorship.SponsorId,
@@ -95,7 +105,6 @@ namespace KafalaHub.infra.Service
 
                 await notificationRepository.SaveChangesAsync();
 
-        
                 var emailBody = $@"
             <h2>Upcoming Sponsorship Payment</h2>
             <p>Hello {sponsorship.Sponsor.FullName},</p>
@@ -103,8 +112,10 @@ namespace KafalaHub.infra.Service
             <p>Please make sure to complete your payment on time.</p>
             <p>Thank you for supporting our mission.</p>";
 
-        
-                BackgroundJob.Enqueue<IEmailService>(  service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Upcoming Sponsorship Payment",emailBody )
+
+                BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( sponsorship.Sponsor.Email, "Upcoming Sponsorship Payment",emailBody),
+                TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 11)
+
                 );
             }
         }

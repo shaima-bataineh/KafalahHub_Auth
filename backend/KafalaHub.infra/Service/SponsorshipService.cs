@@ -76,8 +76,10 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         <p>Your sponsorship request has been approved successfully.</p>
         <p>Thank you for supporting our mission.</p>";
 
-        BackgroundJob.Enqueue<IEmailService>(service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Sponsorship Approved", emailBody)
-        );
+        BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( sponsorship.Sponsor.Email,"Sponsorship Approved",emailBody),
+        TimeSpan.FromSeconds(11)
+);
+       
     }
     public async Task RejectSponsorshipRequestAsync(int sponsorshipId, string? reason)
     {
@@ -110,14 +112,24 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         {(string.IsNullOrWhiteSpace(reason) ? "" : $"<p>Reason: {reason}</p>")}
         <p>Thank you for your interest in supporting our mission.</p>";
 
-        BackgroundJob.Enqueue<IEmailService>( service => service.SendEmailAsync( sponsorship.Sponsor.Email,"Sponsorship Rejected", emailBody)
-        );
+        BackgroundJob.Schedule<IEmailService>( service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Sponsorship Rejected",emailBody),
+      TimeSpan.FromSeconds(11)
+  );
+    
     }
     public async Task PauseOverdueSponsorshipsAsync()
     {
-        var overdueDate = DateTime.UtcNow.AddDays(-15);
+        var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 
-        var sponsorships = await sponsorshipRepository.GetOverdueSponsorshipsAsync(overdueDate);
+        var todayInJordan = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.UtcNow,
+            jordanTimeZone
+        );
+
+        var overdueDate = todayInJordan.AddDays(-15);
+
+        var sponsorships = await sponsorshipRepository
+            .GetOverdueSponsorshipsAsync(overdueDate);
 
         // Update Sponsorship Status
         foreach (var sponsorship in sponsorships)
@@ -127,7 +139,7 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
 
         await sponsorshipRepository.SaveChangesAsync();
 
-        // Create Notifications and Enqueue Emails
+        // Create Notifications and Schedule Emails
         foreach (var sponsorship in sponsorships)
         {
             await notificationService.CreateNotificationAsync(new Notification
@@ -139,18 +151,19 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
             });
 
             var emailBody = $@"
-            <h2>Sponsorship Paused</h2>
-            <p>Hello {sponsorship.Sponsor.FullName},</p>
-            <p>Your sponsorship has been paused because the payment is more than 15 days overdue.</p>
-            <p>Please complete your outstanding payment to reactivate your sponsorship.</p>
-            <p>Thank you for your understanding.</p>";
+        <h2>Sponsorship Paused</h2>
+        <p>Hello {sponsorship.Sponsor.FullName},</p>
+        <p>Your sponsorship payment is more than 15 days overdue.</p>
+        <p>Please complete your outstanding payment to reactivate your sponsorship.</p>
+        <p>Thank you for your understanding.</p>";
 
-            BackgroundJob.Enqueue<IEmailService>(
+            BackgroundJob.Schedule<IEmailService>(
                 service => service.SendEmailAsync(
                     sponsorship.Sponsor.Email,
                     "Sponsorship Paused",
                     emailBody
-                )
+                ),
+                TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 11)
             );
         }
     }

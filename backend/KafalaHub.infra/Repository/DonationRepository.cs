@@ -71,7 +71,7 @@ namespace KafalaHub.infra.Repository
         }
         public async Task<List<Donation>> GetExpiredPendingDonationsAsync(DateTime expirationDate)
         {
-            return await db.Donations.Where(d => d.Status == DonationStatus.Pending && d.CreatedAt < expirationDate).ToListAsync();
+            return await db.Donations  .Include(d => d.Sponsor).Where(d =>d.Status == DonationStatus.Pending && d.CreatedAt < expirationDate).ToListAsync();
         }
         public async Task<(List<Donation> Items, int TotalCount)> GetPagedForStaffAsync(DonationStatus? status, DateTime? fromDateUtc, DateTime? toDateExclusiveUtc, int? needCategoryId, int? sponsorId, int pageNumber, int pageSize)
         {

@@ -1,4 +1,5 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -54,18 +55,17 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
     [HttpPut("{sponsorshipId}/reject")]
     [Authorize(Roles = "CaseOfficer,Admin")]
     public async Task<IActionResult> RejectRequest(
-        int sponsorshipId,
-        [FromQuery] string? reason)
+       int sponsorshipId,
+       [FromBody] RejectSponsorshipRequestDto request)
     {
         await sponsorshipService.RejectSponsorshipRequestAsync(
-            sponsorshipId, reason);
+            sponsorshipId, request.Reason);
 
         return Ok(new
         {
             message = "Sponsorship request rejected successfully."
         });
     }
-
     [HttpPut("{sponsorshipId}/end")]
     [Authorize(Roles = "Sponsor,CaseOfficer")]
     public async Task<IActionResult> EndSponsorship(int sponsorshipId)

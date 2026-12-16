@@ -1,6 +1,8 @@
 ﻿using FluentValidation;
+using Hangfire;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
@@ -9,7 +11,7 @@ using KafalaHub.Core.Service;
 
 namespace KafalaHub.infra.Service
 {
-    public class DonationService(IDonationRepository donationRepository, IValidator<DonationQueryDto> donationQueryValidator, IValidator<StaffDonationQueryDto> staffDonationQueryValidator, IPdfService pdfService) : IDonationService
+    public class DonationService(IDonationRepository donationRepository, IValidator<DonationQueryDto> donationQueryValidator, IValidator<StaffDonationQueryDto> staffDonationQueryValidator, IPdfService pdfService, INotificationService notificationService) : IDonationService
     {
         private const int MaxPageSize = 50;
         public async Task<PagedResultDto<SponsorDonationHistoryItemDto>> GetMyDonationsAsync(int sponsorId, DonationQueryDto query)
@@ -174,6 +176,33 @@ namespace KafalaHub.infra.Service
             }
 
             await donationRepository.SaveChangesAsync();
+
+            foreach (var donation in donations)
+            {
+                await notificationService.CreateNotificationAsync(new Notification
+                {
+                    UserId = donation.SponsorId,
+                    Title = "Donation Failed",
+                    Message = "Your donation has expired because the payment was not completed within 24 hours.",
+                    IsRead = false
+                });
+
+                var emailBody = $@"
+            <h2>Donation Failed</h2>
+            <p>Hello {donation.Sponsor.FullName},</p>
+            <p>Your donation of {donation.Amount} was not completed within 24 hours.</p>
+            <p>Your donation has been marked as failed.</p>
+            <p>Thank you for supporting our mission.</p>";
+
+                BackgroundJob.Schedule<IEmailService>(
+                    service => service.SendEmailAsync(
+                        donation.Sponsor.Email,
+                        "Donation Failed",
+                        emailBody
+                    ),
+                    TimeSpan.FromSeconds(donations.IndexOf(donation) * 11)
+                );
+            }
         }
     }
 }

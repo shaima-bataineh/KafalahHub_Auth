@@ -18,12 +18,18 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<List<Sponsorship>> GetSponsorshipsDueOnAsync(DateTime dueDate)
     {
-           return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue&& s.NextDueDate.Value.Date == dueDate.Date).ToListAsync();
+        var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
+        var localDate = DateTime.SpecifyKind( dueDate.Date,DateTimeKind.Unspecified);
+
+        var startUtc = TimeZoneInfo.ConvertTimeToUtc(localDate,jordanTimeZone);
+
+        var endUtc = TimeZoneInfo.ConvertTimeToUtc(localDate.AddDays(1),jordanTimeZone);
+
+        return await context.Sponsorships.Include(s => s.Sponsor).Where(s =>
+                s.Status == SponsorshipStatus.Active && s.NextDueDate.HasValue && s.NextDueDate.Value >= startUtc &&s.NextDueDate.Value < endUtc).ToListAsync();
     }
-    public async Task<List<Sponsorship>> GetDueSponsorshipsAsync(DateTime dueDate)
-    {
-        return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active&& s.NextDueDate.HasValue && s.NextDueDate.Value.Date <= dueDate.Date).ToListAsync();
-    }
+
     public async Task<List<Sponsorship>> GetSponsorshipsBySponsorIdAsync(int sponsorId,SponsorshipStatus? status)
     {
         var query = context.Sponsorships.Include(s => s.Beneficiary).Where(s => s.SponsorId == sponsorId);
@@ -37,7 +43,13 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<List<Sponsorship>> GetOverdueSponsorshipsAsync(DateTime overdueDate)
     {
-        return await context.Sponsorships.Where(s => s.Status == SponsorshipStatus.Active && s.NextDueDate.HasValue&& s.NextDueDate.Value < overdueDate).ToListAsync();
+        var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
+        var localDate = DateTime.SpecifyKind( overdueDate.Date, DateTimeKind.Unspecified );
+
+        var overdueUtc = TimeZoneInfo.ConvertTimeToUtc( localDate,jordanTimeZone);
+
+        return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active &&s.NextDueDate.HasValue && s.NextDueDate.Value < overdueUtc ).ToListAsync();
     }
     public async Task AddAsync(Sponsorship sponsorship)
     {
