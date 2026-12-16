@@ -49,7 +49,8 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
 
         var overdueUtc = TimeZoneInfo.ConvertTimeToUtc( localDate,jordanTimeZone);
 
-        return await context.Sponsorships.Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Active &&s.NextDueDate.HasValue && s.NextDueDate.Value < overdueUtc ).ToListAsync();
+        return await context.Sponsorships.Include(s => s.Sponsor).Include(s => s.Beneficiary).ThenInclude(b => b.CreatedBy)
+        .Where(s =>s.Status == SponsorshipStatus.Active &&s.NextDueDate.HasValue &&s.NextDueDate.Value < overdueUtc).ToListAsync();
     }
     public async Task AddAsync(Sponsorship sponsorship)
     {
@@ -61,7 +62,19 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<bool> HasActiveSponsorshipAsync(int beneficiaryId)
     {
-        return await context.Sponsorships.AnyAsync(s => s.BeneficiaryId == beneficiaryId &&s.Status == SponsorshipStatus.Active);
+        return await context.Sponsorships.AnyAsync(s => s.BeneficiaryId == beneficiaryId && s.Status == SponsorshipStatus.Active);
+    }
+    public async Task<List<User>> GetCaseOfficersAsync()
+    {
+        return await context.Users.Include(u => u.Role).Where(u => u.Role.Name == "CaseOfficer" && u.IsActive).ToListAsync();
+    }
+    public async Task<Sponsorship?> GetPendingRequestAsync(int sponsorId, int beneficiaryId)
+    {
+        return await context.Sponsorships
+            .FirstOrDefaultAsync(s =>
+                s.SponsorId == sponsorId &&
+                s.BeneficiaryId == beneficiaryId &&
+                s.Status == SponsorshipStatus.Requested);
     }
     public async Task SaveChangesAsync()
     {
