@@ -22,6 +22,7 @@ namespace KafalaHub.infra.Repository
         public async Task<Donation?> GetByGatewayReferenceAsync(string orderId)
         {
             return await db.Donations
+                    .Include(d => d.Sponsor)
                     .Include(d => d.Sponsorship)
                     .Include(d => d.NeedCategory)
                     .FirstOrDefaultAsync(d => d.GatewayReference == orderId);
@@ -68,9 +69,10 @@ namespace KafalaHub.infra.Repository
             db.Donations.Update(donation);
             await db.SaveChangesAsync();
         }
-
-
-
+        public async Task<List<Donation>> GetExpiredPendingDonationsAsync(DateTime expirationDate)
+        {
+            return await db.Donations  .Include(d => d.Sponsor).Where(d =>d.Status == DonationStatus.Pending && d.CreatedAt < expirationDate).ToListAsync();
+        }
         public async Task<(List<Donation> Items, int TotalCount)> GetPagedForStaffAsync(DonationStatus? status, DateTime? fromDateUtc, DateTime? toDateExclusiveUtc, int? needCategoryId, int? sponsorId, int pageNumber, int pageSize)
         {
             var query = db.Donations
@@ -139,7 +141,10 @@ namespace KafalaHub.infra.Repository
                     .ThenInclude(s => s!.Beneficiary)
                 .FirstOrDefaultAsync(d => d.Id == id);
         }
+        public async Task SaveChangesAsync()
+        {
+            await db.SaveChangesAsync();
+        }
 
-     
     }
 }

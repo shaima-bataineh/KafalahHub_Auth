@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Hangfire;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Entities;
@@ -7,14 +8,18 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
+using Microsoft.Extensions.Logging;
 
 namespace KafalaHub.infra.Service;
 
-public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService) : ISponsorshipService
+public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService,IEmailService emailService,
+    ILogger<SponsorshipService> logger) : ISponsorshipService
 {
-    public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
+
+public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
     {
         await createValidator.ValidateAndThrowAsync(request);
+
         var sponsorExists = await sponsorshipRepository.SponsorExistsAsync(sponsorId);
 
         if (!sponsorExists)
@@ -29,15 +34,66 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         if (request.MonthlyAmount < beneficiary.MonthlyNeed)
             throw new ValidationException("Monthly amount must be equal to or greater than the beneficiary's monthly need.");
 
+        // Check if the sponsor already has a pending request for this beneficiary.
+        // If a pending request exists, only allow updating it when the new amount is higher.
+        var existingRequest = await sponsorshipRepository.GetPendingRequestAsync(sponsorId, request.BeneficiaryId);
+
+        if (existingRequest != null)
+        {
+            if (request.MonthlyAmount <= existingRequest.MonthlyAmount)
+                throw new ConflictException("You already have a pending request with an equal or higher amount.");
+
+            existingRequest.MonthlyAmount = request.MonthlyAmount;
+
+            await sponsorshipRepository.SaveChangesAsync();
+
+            return;
+        }
+
+
         var sponsorship = request.ToEntity(sponsorId);
 
         await sponsorshipRepository.AddAsync(sponsorship);
         await sponsorshipRepository.SaveChangesAsync();
+
+        var createdSponsorship = await sponsorshipRepository.GetSponsorshipRequestByIdAsync(sponsorship.Id);
+
+        var caseOfficers = await sponsorshipRepository.GetCaseOfficersAsync();
+
+        foreach (var officer in caseOfficers)
+        {
+            // Create In-App Notification
+            await notificationService.CreateNotificationAsync(new Notification
+            {
+                UserId = officer.Id,
+                Title = "New Sponsorship Request",
+                Message = $"{createdSponsorship!.Sponsor.FullName} requested to sponsor {createdSponsorship.Beneficiary.FullName}.",
+                Link = "/sponsorships",
+                IsRead = false
+            });
+
+            // Send Email in Background using Hangfire
+            var emailBody = $@"
+        <h2>New Sponsorship Request</h2>
+        <p>Hello {officer.FullName},</p>
+        <p>{createdSponsorship.Sponsor.FullName} has submitted a sponsorship request for {createdSponsorship.Beneficiary.FullName}.</p>
+        <p>Monthly Amount: {createdSponsorship.MonthlyAmount}</p>
+        <p>Please review the request.</p>";
+
+            BackgroundJob.Schedule<IEmailService>(
+                service => service.SendEmailAsync(
+                    officer.Email,
+                    "New Sponsorship Request",
+                    emailBody),
+                TimeSpan.FromSeconds(caseOfficers.IndexOf(officer) * 11)
+            );
+        }
     }
+
     public async Task ApproveSponsorshipRequestAsync(int sponsorshipId)
     {
         var sponsorship = await sponsorshipRepository.GetSponsorshipRequestByIdAsync(sponsorshipId)
-        ?? throw new NotFoundException("Sponsorship request not found.");
+            ?? throw new NotFoundException("Sponsorship request not found.");
 
         if (sponsorship.Status != SponsorshipStatus.Requested)
             throw new ConflictException("Only requested sponsorships can be approved.");
@@ -48,6 +104,7 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
             throw new ConflictException("Beneficiary already has an active sponsorship.");
 
         var decisionDate = DateTime.UtcNow;
+
         sponsorship.Status = SponsorshipStatus.Active;
         sponsorship.DecisionAt = decisionDate;
         sponsorship.StartDate = decisionDate;
@@ -55,6 +112,8 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         sponsorship.Beneficiary.Status = BeneficiaryStatus.Sponsored;
 
         await sponsorshipRepository.SaveChangesAsync();
+
+        // Create In-App Notification
         await notificationService.CreateNotificationAsync(new Notification
         {
             UserId = sponsorship.SponsorId,
@@ -62,6 +121,18 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
             Message = "Your sponsorship request has been approved.",
             IsRead = false
         });
+
+        // Send Email in Background using Hangfire
+        var emailBody = $@"
+        <h2>Sponsorship Approved</h2>
+        <p>Hello {sponsorship.Sponsor.FullName},</p>
+        <p>Your sponsorship request has been approved successfully.</p>
+        <p>Thank you for supporting our mission.</p>";
+
+        BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( sponsorship.Sponsor.Email,"Sponsorship Approved",emailBody),
+        TimeSpan.FromSeconds(11)
+);
+       
     }
     public async Task RejectSponsorshipRequestAsync(int sponsorshipId, string? reason)
     {
@@ -76,14 +147,110 @@ public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IV
         sponsorship.DecisionReason = reason;
 
         await sponsorshipRepository.SaveChangesAsync();
+ 
         await notificationService.CreateNotificationAsync(new Notification
         {
             UserId = sponsorship.SponsorId,
             Title = "Sponsorship Rejected",
-            Message = string.IsNullOrWhiteSpace(reason)?"Your sponsorship request has been rejected.":$"Your sponsorship request has been rejected.Reason: {reason}",
+            Message = string.IsNullOrWhiteSpace(reason)
+                ? "Your sponsorship request has been rejected."
+                : $"Your sponsorship request has been rejected. Reason: {reason}",
             IsRead = false
         });
+
+        var emailBody = $@"
+        <h2>Sponsorship Rejected</h2>
+        <p>Hello {sponsorship.Sponsor.FullName},</p>
+        <p>Your sponsorship request has been rejected.</p>
+        {(string.IsNullOrWhiteSpace(reason) ? "" : $"<p>Reason: {reason}</p>")}
+        <p>Thank you for your interest in supporting our mission.</p>";
+
+        BackgroundJob.Schedule<IEmailService>( service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Sponsorship Rejected",emailBody),
+      TimeSpan.FromSeconds(11)
+  );
+
     }
+
+public async Task PauseOverdueSponsorshipsAsync()
+    {
+        var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
+        var todayInJordan = TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.UtcNow,
+            jordanTimeZone
+        );
+
+        var overdueDate = todayInJordan.AddDays(-15);
+
+        var sponsorships = await sponsorshipRepository
+            .GetOverdueSponsorshipsAsync(overdueDate);
+
+        // Update Sponsorship Status
+        foreach (var sponsorship in sponsorships)
+        {
+            sponsorship.Status = SponsorshipStatus.Paused;
+        }
+
+        await sponsorshipRepository.SaveChangesAsync();
+
+        // Create Notifications and Schedule Emails
+        foreach (var sponsorship in sponsorships)
+        {
+            var caseOfficer = sponsorship.Beneficiary.CreatedBy;
+
+            // Sponsor In-App Notification
+            await notificationService.CreateNotificationAsync(new Notification
+            {
+                UserId = sponsorship.SponsorId,
+                Title = "Sponsorship Paused",
+                Message = "Your sponsorship has been paused because the payment is more than 15 days overdue.",
+                IsRead = false
+            });
+
+            // Case Officer In-App Notification
+            await notificationService.CreateNotificationAsync(new Notification
+            {
+                UserId = caseOfficer.Id,
+                Title = "Sponsorship Paused",
+                Message = $"The sponsorship for {sponsorship.Beneficiary.FullName} has been paused because the payment is more than 15 days overdue.",
+                IsRead = false
+            });
+
+            // Sponsor Email
+            var sponsorEmailBody = $@"
+        <h2>Sponsorship Paused</h2>
+        <p>Hello {sponsorship.Sponsor.FullName},</p>
+        <p>Your sponsorship payment is more than 15 days overdue.</p>
+        <p>Please complete your outstanding payment to reactivate your sponsorship.</p>
+        <p>Thank you for your understanding.</p>";
+
+            BackgroundJob.Schedule<IEmailService>(
+                service => service.SendEmailAsync(
+                    sponsorship.Sponsor.Email,
+                    "Sponsorship Paused",
+                    sponsorEmailBody
+                ),
+                TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 22)
+            );
+
+            // Case Officer Email
+            var officerEmailBody = $@"
+        <h2>Sponsorship Paused</h2>
+        <p>Hello {caseOfficer.FullName},</p>
+        <p>The sponsorship for {sponsorship.Beneficiary.FullName} has been paused.</p>
+        <p>The sponsor's payment is more than 15 days overdue.</p>";
+
+            BackgroundJob.Schedule<IEmailService>(
+                service => service.SendEmailAsync(
+                    caseOfficer.Email,
+                    "Sponsorship Paused",
+                    officerEmailBody
+                ),
+                TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 22 + 11)
+            );
+        }
+    }
+
     public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
     {
         var sponsorships = await sponsorshipRepository.GetSponsorshipsBySponsorIdAsync( sponsorId, status);
