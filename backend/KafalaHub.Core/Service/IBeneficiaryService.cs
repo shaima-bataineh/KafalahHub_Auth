@@ -1,12 +1,14 @@
 ﻿using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Enums;
 
 namespace KafalaHub.Core.Service
 {
     public interface IBeneficiaryService
     {
-        Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(CancellationToken ct = default);
-
+        Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus status, CancellationToken ct = default);
+        Task UpdateBeneficiaryStatusAsync(int id,UpdateBeneficiaryStatusRequest request,CancellationToken ct = default);
+        Task<List<BeneficiaryLookupResponse>> GetBeneficiariesForLookupAsync(CancellationToken ct =default);
         Task<CreateBeneficiaryResponse> CreateBeneficiaryAsync(int currentUserId,
             CreateBeneficiaryRequest request,
             FileUploadDto? photo,

@@ -92,6 +92,7 @@ namespace KafalaHub.Core.DTOs.Beneficiary
         int? NeedCategoryId = null,
         BeneficiarySortBy SortBy = BeneficiarySortBy.Newest
     );
+    //10
     public record BeneficiaryListResponse(
         int Id,
         string FullName,
@@ -113,4 +114,11 @@ namespace KafalaHub.Core.DTOs.Beneficiary
         int Id,
         string Name
         );
+
+    // change status from inactive --> waiting -->inactive
+    public record UpdateBeneficiaryStatusRequest(
+    BeneficiaryStatus Status
+);
+    //lookup
+    public record BeneficiaryLookupResponse(int Id, string FullName);
 }
