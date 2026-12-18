@@ -92,7 +92,7 @@ namespace KafalaHub.API.Controllers
         [HttpGet]
         [Authorize(Roles ="Admin,CaseOfficer")]
         public async Task<ActionResult<List<BeneficiaryListResponse>>> GetAllBeneficiaries(
-            [FromQuery] BeneficiaryStatus status, CancellationToken ct =default)
+            [FromQuery] BeneficiaryStatus? status, CancellationToken ct =default)
         {
             var result = await beneficiaryService.GetAllBeneficiariesAsync(status,ct);
             return Ok(result);

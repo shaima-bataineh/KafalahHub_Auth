@@ -127,7 +127,7 @@ namespace KafalaHub.infra.Service
             );
         }
         //10 add all status as list
-        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus status,CancellationToken ct = default)
+        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus? status,CancellationToken ct = default)
         {
             var beneficiaries = await beneficiaryRepository.GetAllAsync(status,ct);
 

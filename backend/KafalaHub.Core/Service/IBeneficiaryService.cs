@@ -6,7 +6,7 @@ namespace KafalaHub.Core.Service
 {
     public interface IBeneficiaryService
     {
-        Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus status, CancellationToken ct = default);
+        Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus? status, CancellationToken ct = default);
         Task UpdateBeneficiaryStatusAsync(int id,UpdateBeneficiaryStatusRequest request,CancellationToken ct = default);
         Task<List<BeneficiaryLookupResponse>> GetBeneficiariesForLookupAsync(CancellationToken ct =default);
         Task<CreateBeneficiaryResponse> CreateBeneficiaryAsync(int currentUserId,
