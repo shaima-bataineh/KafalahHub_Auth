@@ -6,7 +6,7 @@ namespace KafalaHub.infra.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public DbSet<Role> Roles => Set<Role>();
+        public DbSet<Roles> Roles => Set<Roles>();
         public DbSet<User> Users => Set<User>();
         public DbSet<NeedCategory> NeedCategories => Set<NeedCategory>();
         public DbSet<Beneficiary> Beneficiaries => Set<Beneficiary>();
@@ -31,12 +31,12 @@ namespace KafalaHub.infra.Data
                 var now = DateTime.UtcNow;
 
                 // 1. Roles (3)
-                if (!context.Set<Role>().Any())
+                if (!context.Set<Roles>().Any())
                 {
-                    context.Set<Role>().AddRange(
-                        new Role { Name = "Admin" },
-                        new Role { Name = "CaseOfficer" },
-                        new Role { Name = "Sponsor" }
+                    context.Set<Roles>().AddRange(
+                        new Roles { Name = "Admin" },
+                        new Roles { Name = "CaseOfficer" },
+                        new Roles { Name = "Sponsor" }
                     );
                     context.SaveChanges();
                 }
@@ -44,9 +44,9 @@ namespace KafalaHub.infra.Data
                 // 2. Users (1 Admin, 2 Case Officers, 8 Sponsors)
                 if (!context.Set<User>().Any())
                 {
-                    var adminRole = context.Set<Role>().First(r => r.Name == "Admin");
-                    var officerRole = context.Set<Role>().First(r => r.Name == "CaseOfficer");
-                    var sponsorRole = context.Set<Role>().First(r => r.Name == "Sponsor");
+                    var adminRole = context.Set<Roles>().First(r => r.Name == "Admin");
+                    var officerRole = context.Set<Roles>().First(r => r.Name == "CaseOfficer");
+                    var sponsorRole = context.Set<Roles>().First(r => r.Name == "Sponsor");
                     var defaultHash = BCrypt.Net.BCrypt.HashPassword("Kafala@123");
 
                     context.Set<User>().AddRange(
@@ -131,7 +131,7 @@ namespace KafalaHub.infra.Data
                 if (!context.Set<Sponsorship>().Any())
                 {
                     var beneficiaries = context.Set<Beneficiary>().OrderBy(b => b.Id).ToList();
-                    var sponsorRole = context.Set<Role>().First(r => r.Name == "Sponsor");
+                    var sponsorRole = context.Set<Roles>().First(r => r.Name == "Sponsor");
                     var sponsors = context.Set<User>().Where(u => u.RoleId == sponsorRole.Id).OrderBy(u => u.Id).ToList();
 
                     context.Set<Sponsorship>().AddRange(
@@ -152,7 +152,7 @@ namespace KafalaHub.infra.Data
                 {
                     var sponsorships = context.Set<Sponsorship>().OrderBy(s => s.Id).ToList();
                     var categories = context.Set<NeedCategory>().OrderBy(c => c.Id).ToList();
-                    var sponsorRole = context.Set<Role>().First(r => r.Name == "Sponsor");
+                    var sponsorRole = context.Set<Roles>().First(r => r.Name == "Sponsor");
                     var sponsors = context.Set<User>().Where(u => u.RoleId == sponsorRole.Id).OrderBy(u => u.Id).ToList();
 
                     var donations = new List<Donation>();
@@ -279,7 +279,7 @@ namespace KafalaHub.infra.Data
                 // 9. Notifications
                 if (!context.Set<Notification>().Any())
                 {
-                    var sponsorRole = context.Set<Role>().First(r => r.Name == "Sponsor");
+                    var sponsorRole = context.Set<Roles>().First(r => r.Name == "Sponsor");
                     var sponsors = context.Set<User>().Where(u => u.RoleId == sponsorRole.Id).OrderBy(u => u.Id).ToList();
                     var officer1 = context.Set<User>().First(u => u.Email == "lina.officer@kafalahub.org");
                     var officer2 = context.Set<User>().First(u => u.Email == "tariq.officer@kafalahub.org");

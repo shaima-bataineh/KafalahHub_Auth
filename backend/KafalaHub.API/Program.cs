@@ -1,4 +1,7 @@
 using FluentValidation;
+using Hangfire;
+using Hangfire.PostgreSql;
+using KafalaHub.API.Filters;
 using KafalaHub.API.Middleware;
 using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
@@ -8,13 +11,13 @@ using KafalaHub.Core.Service.Disbursements;
 using KafalaHub.Core.Storage;
 using KafalaHub.Core.Validators;
 using KafalaHub.Core.Validators.Sponsorships;
-using KafalaHub.infra.BackgroundServices;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Payments;
 using KafalaHub.infra.Pdf;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
+using KafalaHub.infra.Settings;
 using KafalaHub.infra.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -91,12 +94,18 @@ builder.Services.AddScoped<IBeneficiaryService, BeneficiaryService>();
 // Registering AppDbContext
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddHangfire(configuration => configuration.UsePostgreSqlStorage(options =>
+    {
+        options.UseNpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"));
+    }));
 
+builder.Services.AddHangfireServer();
 builder.Services.AddScoped<ISponsorshipRepository, SponsorshipRepository>();
 builder.Services.AddScoped<ISponsorshipService, SponsorshipService>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddHostedService<PaymentDueNotificationService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 // Services were registerd for FR-01
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -126,7 +135,18 @@ options.TokenValidationParameters = new TokenValidationParameters
     ValidAudience = jwt.Audience,
     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
     ClockSkew = TimeSpan.Zero
-});
+})
+.AddCookie("HangfireCookie", options =>
+ {
+     options.Cookie.Name = "KafalaHub.Hangfire";
+     options.Cookie.HttpOnly = true;
+     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+     options.Cookie.SameSite = SameSiteMode.Lax;
+     options.Cookie.Path = "/hangfire";
+
+     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+     options.SlidingExpiration = true;
+ });
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
@@ -175,7 +195,49 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateSponsorshipRequestVal
 
 
 var app = builder.Build(); // ---------------------------------------------------------------
-
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[]
+    {
+        new HangfireAuthorizationFilter()
+    }
+});
+RecurringJob.AddOrUpdate<INotificationService>(
+    "payment-reminder",
+    service => service.CreatePaymentReminderNotificationsAsync(),
+    Cron.Daily(8),
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    }
+);
+RecurringJob.AddOrUpdate<INotificationService>(
+    "payment-due-notifications",
+    service => service.CreatePaymentDueNotificationsAsync(),
+    Cron.Daily(8, 5),
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    }
+);
+RecurringJob.AddOrUpdate<ISponsorshipService>(
+    "pause-overdue-sponsorships",
+    service => service.PauseOverdueSponsorshipsAsync(),
+    Cron.Daily(0),
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    }
+);
+RecurringJob.AddOrUpdate<IDonationService>(
+    "cleanup-pending-donations",
+    service => service.CleanUpPendingDonationsAsync(),
+    Cron.Daily(0, 5),
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")
+    }
+);
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {

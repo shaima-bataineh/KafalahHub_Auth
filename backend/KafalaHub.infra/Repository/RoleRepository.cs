@@ -11,10 +11,10 @@ namespace KafalaHub.infra.Repository
     public class RoleRepository(AppDbContext db) : IRoleRepository
     {
 
-        public async Task<Role?> GetByNameAsync(string name) =>
+        public async Task<Roles?> GetByNameAsync(string name) =>
             await db.Roles.FirstOrDefaultAsync(r => r.Name == name);
 
-        public async Task<List<Role>> GetAllAsync() =>
+        public async Task<List<Roles>> GetAllAsync() =>
             await db.Roles.AsNoTracking().OrderBy(r => r.Id).ToListAsync();
     }
 }

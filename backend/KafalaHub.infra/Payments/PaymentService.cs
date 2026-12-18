@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Hangfire;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
@@ -8,11 +9,13 @@ using KafalaHub.Core.Payments;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System.Globalization;
 
 namespace KafalaHub.infra.Payments
 {
-    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator, INotificationService notificationService) : IPaymentService
+    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator, INotificationService notificationService,
+    IEmailService emailService, ILogger<PaymentService> logger) : IPaymentService
     {
         private const decimal MinCategoryDonation = 10m;
 
@@ -154,8 +157,10 @@ namespace KafalaHub.infra.Payments
                     }
                 }
             }
-
+       
             await donationRepository.UpdateAsync(donation);
+
+         
             await notificationService.CreateNotificationAsync(new Notification
             {
                 UserId = donation.SponsorId,
@@ -163,8 +168,19 @@ namespace KafalaHub.infra.Payments
                 Message = "Your payment has been received successfully.",
                 IsRead = false
             });
-            return donation.ToDto();
 
+          
+            var emailBody = $@"
+             <h2>Payment Received</h2>
+             <p>Hello {donation.Sponsor.FullName},</p>
+             <p>Your payment of {donation.Amount} has been received successfully.</p>
+             <p>Thank you for supporting our mission.</p>";
+
+       
+            BackgroundJob.Enqueue<IEmailService>( service => service.SendEmailAsync( donation.Sponsor.Email,"Payment Received", emailBody)
+            );
+
+            return donation.ToDto();
         }
 
     }

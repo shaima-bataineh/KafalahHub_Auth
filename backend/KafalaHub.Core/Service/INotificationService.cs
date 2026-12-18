@@ -13,6 +13,7 @@ namespace KafalaHub.Core.Service
 
         Task<List<NotificationDto>> GetNotificationsByUserIdAsync(int userId);
         Task CreatePaymentDueNotificationsAsync();
+        Task CreatePaymentReminderNotificationsAsync();
         Task<int> GetUnreadCountAsync(int userId);
     }
 }
