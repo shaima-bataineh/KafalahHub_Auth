@@ -116,6 +116,31 @@ namespace KafalaHub.Core.Mappings
                     .ToList()
             );
         }
+
+        // 10
+        public static BeneficiaryListResponse ToListDto(
+            this Beneficiary beneficiary)
+        {
+            return new BeneficiaryListResponse(
+                beneficiary.Id,
+                beneficiary.FullName,
+                beneficiary.FirstName,
+                beneficiary.DateOfBirth,
+                beneficiary.Gender,
+                beneficiary.City,
+                beneficiary.GuardianName,
+                beneficiary.GuardianPhone,
+                beneficiary.SchoolGrade,
+                beneficiary.Story,
+                beneficiary.MonthlyNeed,
+                beneficiary.BeneficiaryNeeds.Select(bn => new BeneficiaryNeedCategoryDto(
+                    bn.NeedCategoryId,
+                    bn.NeedCategory.Name
+                    )).ToList(),
+                beneficiary.Status,
+                beneficiary.PhotoUrl
+                );
+        }
         // FR-11: Convert Beneficiary Entity to Details Response DTO
         public static BeneficiaryStaffDetailsResponse ToStaffDetailsDto(
             this Beneficiary beneficiary)

@@ -9,10 +9,32 @@ namespace KafalaHub.infra.Repository
 {
     public class BeneficiaryRepository(AppDbContext db) : IBeneficiaryRepository //Primary Constructor 
     {
-        //public async Task<List<Beneficiary>> GetAllAsync()
-        //{
-        //    return await db.Beneficiaries.ToListAsync();
-        //}
+        public async Task<List<Beneficiary>> GetAllAsync(BeneficiaryStatus? status,CancellationToken ct
+            =default)
+        {
+             return await db.Beneficiaries
+                .AsNoTracking()
+                .Include(b => b.BeneficiaryNeeds)
+                 .ThenInclude(bn => bn.NeedCategory)
+
+                 .Where(b => status == null || b.Status == status)
+                 .OrderByDescending(b => b.CreatedAt)
+                .ToListAsync(ct);
+        }
+
+        public async Task<List<Beneficiary>> GetBeneficiariesForLookupAsync(CancellationToken ct = default)
+        {
+            return await db.Beneficiaries
+                .AsNoTracking()
+                .Where(b => b.Status == BeneficiaryStatus.Waiting ||
+                b.Status == BeneficiaryStatus.Sponsored)
+                .ToListAsync(ct);
+        }
+
+        public async Task SaveChangesAsync(CancellationToken ct = default)
+        {
+            await db.SaveChangesAsync(ct);
+        }
         public async Task<Beneficiary> AddAsync(Beneficiary beneficiary)
         {
             db.Beneficiaries.Add(beneficiary);

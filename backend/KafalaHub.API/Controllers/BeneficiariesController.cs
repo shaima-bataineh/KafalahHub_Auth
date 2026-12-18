@@ -73,7 +73,7 @@ namespace KafalaHub.API.Controllers
         }
 
         // FR-09: Get public list of waiting beneficiaries
-        [HttpGet]
+        [HttpGet("public")]
         [AllowAnonymous]
         public async Task<ActionResult<PagedResultDto<PublicBeneficiaryResponse>>>
             GetWaitingBeneficiaries(
@@ -86,6 +86,44 @@ namespace KafalaHub.API.Controllers
             );
 
             return Ok(result);
+        }
+
+        //10
+        [HttpGet]
+        [Authorize(Roles ="Admin,CaseOfficer")]
+        public async Task<ActionResult<List<BeneficiaryListResponse>>> GetAllBeneficiaries(
+            [FromQuery] BeneficiaryStatus? status, CancellationToken ct =default)
+        {
+            var result = await beneficiaryService.GetAllBeneficiariesAsync(status,ct);
+            return Ok(result);
+        }
+        //get/api/Beneficiaries/lookup
+        // Get beneficiaries for Disbursement lookup
+        [HttpGet("lookup")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<ActionResult<List<BeneficiaryLookupResponse>>> GetBeneficiariesForLookup(
+            CancellationToken ct)
+        {
+            var beneficiaries = await beneficiaryService.GetBeneficiariesForLookupAsync(ct);
+
+            return Ok(beneficiaries);
+        }
+
+        //PUT /api/Beneficiaries/{id}/status
+
+        // FR-10: Update beneficiary status
+        [HttpPut("{id:int}/status")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        public async Task<IActionResult> UpdateBeneficiaryStatus(int id,[FromBody] UpdateBeneficiaryStatusRequest request,
+            CancellationToken ct)
+        {
+            await beneficiaryService.UpdateBeneficiaryStatusAsync(
+                id,
+                request,
+                ct
+            );
+
+            return NoContent();
         }
 
         // FR-11: Get beneficiary details

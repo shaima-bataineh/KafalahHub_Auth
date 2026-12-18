@@ -126,5 +126,66 @@ namespace KafalaHub.infra.Service
                 HasNextPage: request.PageNumber < totalPages
             );
         }
+        //10 add all status as list
+        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus? status,CancellationToken ct = default)
+        {
+            var beneficiaries = await beneficiaryRepository.GetAllAsync(status,ct);
+
+            return beneficiaries.Select(b => b.ToListDto()).ToList();
+
+        }
+
+        //get beneficiaries for the Disbursemnt lookup (Waiting and Sponsored only)
+        public async Task<List<BeneficiaryLookupResponse>> GetBeneficiariesForLookupAsync(CancellationToken ct = default)
+        {
+            var beneficiaries = await beneficiaryRepository.GetBeneficiariesForLookupAsync(ct);
+            return beneficiaries
+                .Select(b => new BeneficiaryLookupResponse( //Projection
+                    b.Id,
+                    b.FullName
+                    ))
+                .ToList();
+        }
+
+        public async Task UpdateBeneficiaryStatusAsync(int id,UpdateBeneficiaryStatusRequest request,
+             CancellationToken ct = default)
+        {
+            // 1. validate the requested status
+            if (!Enum.IsDefined(typeof(BeneficiaryStatus), request.Status) ||
+                request.Status == BeneficiaryStatus.Sponsored)
+            {
+                throw new ValidationException(
+                    "Status must be either Waiting or Inactive.");
+            }
+
+            // 2. get the beneficiary
+            var beneficiary = await beneficiaryRepository.GetByIdAsync(id);
+
+            if (beneficiary == null)
+            {
+                throw new NotFoundException(
+                    $"Beneficiary with ID {id} not found.");
+            }
+
+            // 3. Sponsored beneficiaries cannot be changed
+            if (beneficiary.Status == BeneficiaryStatus.Sponsored)
+            {
+                throw new ConflictException(
+                    "Sponsored beneficiaries cannot change their status.");
+            }
+
+            // 4. If the status is already the requested status, do nothing
+            if (beneficiary.Status == request.Status)
+            {
+                return;
+            }
+
+            // 5. Update the status
+            beneficiary.Status = request.Status;
+
+            // 6. Save changes
+            await beneficiaryRepository.SaveChangesAsync(ct);
+        }
+
     }
 }
