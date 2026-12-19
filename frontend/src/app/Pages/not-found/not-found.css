@@ -1,0 +1,6 @@
+section {
+  min-height: 64vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}

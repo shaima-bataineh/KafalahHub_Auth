@@ -1,0 +1,26 @@
+<section class="container inner-page">
+  <div appReveal class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <span class="eyebrow">Monthly sponsorship</span>
+      <h1 class="section-title mt-3">Children waiting for a sponsor</h1>
+      <p class="section-sub mb-0">These example profiles use fictional names and stories.</p>
+    </div>
+    <div>
+      <label class="form-label fw-bold" for="city">City</label>
+      <select class="form-select" id="city" [formControl]="city">
+        <option value="">All cities</option>
+        @for (cityName of cities; track cityName) {
+          <option [value]="cityName">{{ cityName }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="row g-4 mb-4">
+    @for (child of visible(); track child.id) {
+      <div class="col-md-6 col-lg-4" appReveal [revealDelay]="($index % 3) * 100">
+        <app-child-card [child]="child" />
+      </div>
+    }
+  </div>
+  <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="page.set($event)" />
+</section>

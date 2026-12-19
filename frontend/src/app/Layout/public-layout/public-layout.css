@@ -1,0 +1,8 @@
+.visually-hidden-focusable:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1040;
+  background: white;
+  padding: 8px;
+}

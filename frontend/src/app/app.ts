@@ -1,12 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Preloader } from './Shared/Components/preloader/preloader';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [Preloader, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
-  protected readonly title = signal('kafalahub-web');
-}
+export class App {}

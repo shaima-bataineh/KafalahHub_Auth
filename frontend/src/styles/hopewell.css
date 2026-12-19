@@ -1,0 +1,123 @@
+/* Hopewell by K29Solutions, distributed by ThemeWagon.
+   Shared public styles. The remaining styles live alongside their components. */
+.public-site {
+  --clr-primary: #16a34a;
+  --clr-primary-dark: #0f7a37;
+  --clr-primary-light: #dcfce7;
+  --clr-secondary: #f59e0b;
+  --clr-secondary-light: #fef3c7;
+  --clr-bg: #f8fafc;
+  --clr-text: #0f172a;
+  --clr-text-muted: #526375;
+  --radius: 20px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 10px 30px -10px rgb(15 23 42 / 12%);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bs-focus-ring-color: rgb(15 122 55 / 25%);
+  --bs-link-color-rgb: 15, 122, 55;
+  --bs-link-hover-color-rgb: 10, 94, 42;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--clr-text);
+  background: var(--clr-bg);
+  line-height: 1.65;
+}
+.public-site main {
+  flex: 1;
+}
+.public-site :is(h1, h2, h3, h4, .eyebrow, .font-display) {
+  font-family: var(--font-display);
+}
+.public-site :is(h1, h2, h3) {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.public-site a {
+  text-decoration: none;
+}
+.public-site ::selection {
+  background: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
+}
+.public-site .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-primary-dark);
+  background: var(--clr-primary-light);
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+}
+.public-site .section-title {
+  font-weight: 800;
+  font-size: clamp(1.85rem, 3vw, 2.55rem);
+}
+.public-site .section-sub {
+  color: var(--clr-text-muted);
+  font-size: 1.1rem;
+  max-width: 620px;
+}
+.public-site .section-pad {
+  padding-block: clamp(3rem, 6vw, 5.75rem);
+}
+.public-site .inner-page {
+  padding-block: clamp(7rem, 10vw, 9rem) 5rem;
+}
+.public-site :is(.btn-hw-primary, .btn-hw-outline) {
+  font: 600 0.94rem/1.55 var(--font-display);
+  padding: 13px 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.public-site .btn-hw-primary {
+  background: linear-gradient(135deg, #139848, var(--clr-primary-dark));
+  color: white;
+  box-shadow: 0 10px 22px -8px rgb(22 163 74 / 50%);
+}
+.public-site .btn-hw-outline {
+  background: #fff;
+  border-color: #d9e3ea;
+  color: var(--clr-text);
+}
+.public-site :is(.btn-hw-outline, .btn-hw-primary):enabled:hover,
+.public-site a:is(.btn-hw-outline, .btn-hw-primary):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px -10px rgb(15 122 55 / 40%);
+}
+.public-site .btn-hw-outline:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary-dark);
+}
+.public-site .btn-hw-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.public-site .btn-hw-primary i {
+  transition: transform 0.3s var(--ease);
+}
+.public-site .btn-hw-primary:hover i {
+  transform: translateX(3px);
+}
+.public-site .panel {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+.public-site .form-control:focus,
+.public-site .form-select:focus {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 0.2rem rgb(22 163 74 / 16%);
+}

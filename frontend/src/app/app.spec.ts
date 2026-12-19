@@ -1,23 +1,27 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
+describe('KafalaHub routes', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    });
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  it('switches layouts and resolves profiles through the router', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    expect(harness.routeNativeElement?.querySelector('app-header')).toBeTruthy();
+    await harness.navigateByUrl('/admin/dashboard');
+    expect(harness.routeNativeElement?.querySelector('app-admin-header')).toBeTruthy();
+    expect(harness.routeNativeElement?.querySelector('app-header')).toBeNull();
+    await harness.navigateByUrl('/children/2');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Omar');
+    expect(harness.routeNativeElement?.querySelector('app-admin-header')).toBeNull();
   });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, kafalahub-web');
+  it('handles an unknown route', async () => {
+    const harness = await RouterTestingHarness.create('/not-a-page');
+    expect(harness.routeNativeElement?.querySelector('app-not-found')).toBeTruthy();
   });
 });

@@ -1,0 +1,36 @@
+.footer-hw {
+  background: radial-gradient(circle at 85% 0%, #14332e, transparent 30%), #0b1220;
+  color: white;
+  padding: 54px 0 26px;
+  --brand-accent: #4ade80;
+}
+.footer-hw p {
+  color: #b3c0d1;
+  max-width: 355px;
+}
+h2 {
+  font-size: 1rem;
+  margin: 5px 0 16px;
+}
+a,
+.footer-bottom {
+  color: #b3c0d1;
+}
+.row a {
+  display: block;
+  width: fit-content;
+  margin-bottom: 8px;
+}
+a:hover,
+i {
+  color: var(--brand-accent);
+}
+.footer-bottom {
+  margin-top: 32px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 22px;
+  font-size: 0.82rem;
+}
+.footer-bottom a {
+  text-decoration: underline;
+}

@@ -1,0 +1,48 @@
+h1 {
+  font-family: var(--font-display);
+}
+.card {
+  border-radius: 16px;
+  overflow: hidden;
+  border-color: #e4e9f1;
+}
+input {
+  max-width: 280px;
+}
+th,
+td {
+  padding: 1rem;
+  white-space: nowrap;
+  color: #33455d;
+  border-color: #e8ecf3;
+}
+thead th {
+  background: #f8faff;
+  font-size: 0.86rem;
+}
+a {
+  color: #127043;
+  font-weight: 700;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 575.98px) {
+  th,
+  td {
+    padding: 0.8rem 0.44rem;
+    font-size: 0.875rem;
+  }
+  thead th {
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+  th:last-child,
+  td:last-child {
+    text-align: right;
+  }
+  .bi {
+    font-size: 0.72rem;
+  }
+}

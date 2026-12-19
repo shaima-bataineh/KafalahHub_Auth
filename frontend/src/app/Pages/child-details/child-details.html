@@ -1,0 +1,36 @@
+@if (child(); as profile) {
+  <section class="container inner-page">
+    <a class="fw-bold" routerLink="/children"
+      ><i class="bi bi-arrow-left" aria-hidden="true"></i> All children</a
+    >
+    <div class="row align-items-center gy-4 gx-lg-5 mt-2">
+      <div class="col-lg-6" appReveal="zoom-in">
+        @if (profile.photoUrl; as photo) {
+          <img [src]="photo" width="800" height="520" alt="" />
+        }
+      </div>
+      <div class="col-lg-6" appReveal revealDelay="120">
+        <span class="eyebrow">Sample profile</span>
+        <h1 class="section-title mt-3">{{ profile.firstName }}, {{ profile.age }}</h1>
+        <span class="text-secondary"
+          ><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ profile.city }}</span
+        >
+        <p class="section-sub mt-3">{{ profile.story }}</p>
+        <h2 class="h5">Monthly needs</h2>
+        <ul class="d-flex flex-wrap gap-2 list-unstyled">
+          @for (need of profile.needs; track need.id) {
+            <li>{{ need.name }}</li>
+          }
+        </ul>
+        <p class="fs-5">
+          <strong>{{ profile.monthlyNeed | jod }}</strong> per month
+        </p>
+        <a class="btn-hw-primary" routerLink="/login"
+          >Log in to sponsor <i class="bi bi-arrow-right" aria-hidden="true"></i
+        ></a>
+      </div>
+    </div>
+  </section>
+} @else {
+  <app-not-found />
+}
