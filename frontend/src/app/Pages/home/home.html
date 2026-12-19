@@ -155,20 +155,20 @@
               <div class="carousel-item" [class.active]="$index === current()">
                 <div class="row g-4 justify-content-center">
                   @for (t of slide; track t.name) {
-                    <div [class]="t.col">
+                    <div [class]="t.columnClass">
                       <div class="testi-card">
                         <div class="testi-stars" role="img" aria-label="Rated by the donor">
                           @for (s of stars; track s) {
                             <i
                               class="bi"
-                              [class.bi-star-fill]="!(t.half && $last)"
-                              [class.bi-star-half]="t.half && $last"
+                              [class.bi-star-fill]="!(t.halfStar && $last)"
+                              [class.bi-star-half]="t.halfStar && $last"
                             ></i>
                           }
                         </div>
                         <p class="testi-quote">"{{ t.quote }}"</p>
                         <div class="testi-person">
-                          <img [src]="t.image" [alt]="t.name" width="50" height="50" />
+                          <img [src]="t.photoUrl" [alt]="t.name" width="50" height="50" />
                           <div>
                             <div class="testi-name">{{ t.name }}</div>
                             <div class="testi-role">{{ t.role }}</div>

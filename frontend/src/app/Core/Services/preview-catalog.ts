@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NeedCategory, PublicChildDetails } from '../../Models/beneficiary';
+import { Testimonial } from '../../Models/testimonial';
 
 // Local template fixtures. Never mix these IDs with server IDs or payment requests.
 @Injectable({ providedIn: 'root' })
@@ -14,6 +15,58 @@ export class PreviewCatalog {
       name: 'Housing',
       description: 'Contribute to rent, heating, and essential utilities.',
     },
+  ];
+    readonly testimonialSlides: Testimonial[][] = [
+    [
+      {
+        columnClass: 'col-md-6 col-lg-4',
+        quote:
+          'I could actually see photos of the well being built with my donation. That kind of proof changed how I think about giving.',
+        photoUrl:
+          'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&auto=format',
+        name: 'Rachel Kim',
+        role: 'Monthly Donor',
+      },
+      {
+        columnClass: 'col-md-6 col-lg-4',
+        quote:
+          'Checkout took less than a minute and I had a tax receipt in my inbox before I’d even closed the tab.',
+        photoUrl:
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format',
+        name: 'James Okafor',
+        role: 'First-Time Donor',
+      },
+      {
+        columnClass: 'col-lg-4 d-none d-lg-block',
+        halfStar: true,
+        quote:
+          'As an NGO partner, the audit process was thorough but fair — it’s clearly what keeps donor trust so high.',
+        photoUrl:
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format',
+        name: 'Sofia Bianchi',
+        role: 'Partner NGO Director',
+      },
+    ],
+    [
+      {
+        columnClass: 'col-md-6 col-lg-5',
+        quote:
+          'My workplace giving program matched my donation automatically. KafalaHub made the whole thing effortless.',
+        photoUrl:
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&auto=format',
+        name: 'Tanvi Deshpande',
+        role: 'Corporate Donor',
+      },
+      {
+        columnClass: 'col-md-6 col-lg-5',
+        quote:
+          'The impact updates felt personal, not like a form letter. I’ve since set up a recurring monthly gift.',
+        photoUrl:
+          'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&auto=format',
+        name: 'Elliot Novak',
+        role: 'Recurring Donor',
+      },
+    ],
   ];
 
   readonly children: PublicChildDetails[] = [
