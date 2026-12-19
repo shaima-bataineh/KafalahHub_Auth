@@ -1,0 +1,48 @@
+<h1 class="h2 fw-bold mb-2">Beneficiaries</h1>
+<p class="text-secondary mb-4">Preview of the waiting list with fictional profiles.</p>
+<div class="card">
+  <div
+    class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2 p-3"
+  >
+    <h2 class="h5 fw-bold mb-0" aria-live="polite">Waiting ({{ filtered().length }})</h2>
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Search by name or city"
+      aria-label="Search by name or city"
+      [formControl]="search"
+    />
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Profile</th>
+          <th>Age</th>
+          <th>City</th>
+          <th>Monthly need</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (child of filtered(); track child.id) {
+          <tr>
+            <th scope="row">
+              <a
+                [routerLink]="['/children', child.id]"
+                [attr.aria-label]="'View ' + child.firstName + '’s public profile'"
+                >{{ child.firstName }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i
+              ></a>
+            </th>
+            <td>{{ child.age }}</td>
+            <td>{{ child.city }}</td>
+            <td>{{ child.monthlyNeed | jod }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="text-center p-4">No matching profiles.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

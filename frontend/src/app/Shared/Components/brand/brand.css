@@ -1,0 +1,25 @@
+.hw-logo,
+.hw-logo-mark {
+  display: inline-flex;
+  align-items: center;
+}
+.hw-logo {
+  gap: 10px;
+  font: 800 1.48rem/1 var(--font-display);
+  color: inherit;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+.hw-logo-mark {
+  width: 39px;
+  height: 39px;
+  justify-content: center;
+  background: linear-gradient(135deg, #16a34a, #0f7a37);
+  color: white;
+  border-radius: 12px;
+  font-size: 1.12rem;
+  box-shadow: 0 6px 14px -4px rgb(22 163 74 / 45%);
+}
+.dot {
+  color: var(--brand-accent, #139447);
+}

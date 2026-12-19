@@ -1,0 +1,33 @@
+.sb-topnav {
+  padding: 0 clamp(0.75rem, 2vw, 2rem);
+  height: 68px;
+  background: #101c2d;
+  color: white;
+  --brand-accent: #56d991;
+}
+#sidebarToggle {
+  font-size: 1.2rem;
+}
+a {
+  color: #e4ebf7;
+  font-weight: 700;
+}
+a:hover {
+  color: var(--brand-accent);
+}
+@media (max-width: 420px) {
+  .sb-topnav div {
+    gap: 2px !important;
+  }
+  #sidebarToggle {
+    padding-inline: 8px;
+  }
+  a {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 350px) {
+  .sb-topnav a i {
+    display: none;
+  }
+}

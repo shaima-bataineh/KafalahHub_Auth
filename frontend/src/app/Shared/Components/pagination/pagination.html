@@ -1,0 +1,23 @@
+@if (totalPages() > 1) {
+  <nav aria-label="Results pages" class="d-flex align-items-center justify-content-center gap-3">
+    <button
+      class="btn btn-outline-success"
+      type="button"
+      aria-label="Previous page"
+      [disabled]="page() <= 1"
+      (click)="pageChange.emit(page() - 1)"
+    >
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <span aria-live="polite">Page {{ page() }} of {{ totalPages() }}</span>
+    <button
+      class="btn btn-outline-success"
+      type="button"
+      aria-label="Next page"
+      [disabled]="page() >= totalPages()"
+      (click)="pageChange.emit(page() + 1)"
+    >
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+  </nav>
+}

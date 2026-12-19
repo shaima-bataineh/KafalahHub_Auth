@@ -1,0 +1,21 @@
+// Load only the Bootstrap Icons used by the app, with no icon font requests.
+$icons:
+  arrow-left, arrow-right, arrow-up-right, calendar3, chevron-down, chevron-left, chevron-right,
+  geo-alt, graph-up-arrow, grid-1x2, heart, heart-fill, heart-pulse-fill, layout-sidebar, list,
+  mortarboard-fill, people, person-heart, shield-lock, stars, wallet2, x-lg;
+
+.bi::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+@each $name in $icons {
+  .bi-#{$name} {
+    --icon: url('bootstrap-icons/icons/#{$name}.svg');
+  }
+}

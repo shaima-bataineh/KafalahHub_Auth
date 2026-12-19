@@ -1,0 +1,88 @@
+<app-hero />
+<section class="bg-white section-pad" id="causes" aria-labelledby="causes-heading">
+  <div class="container">
+    <div appReveal class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+      <div>
+        <span class="eyebrow"
+          ><i class="bi bi-heart-fill" aria-hidden="true"></i> Ways to give</span
+        >
+        <h2 id="causes-heading" class="section-title mt-3 mb-0">Choose a cause to support</h2>
+      </div>
+      <a class="btn-hw-outline" routerLink="/donate"
+        >All causes <i class="bi bi-arrow-right" aria-hidden="true"></i
+      ></a>
+    </div>
+    <div class="row g-4">
+      @for (cause of causes; track cause.id) {
+        <div class="col-md-4" appReveal [revealDelay]="$index * 100">
+          <a class="cause-card panel" routerLink="/donate" [queryParams]="{ category: cause.id }">
+            <div class="cause-img">
+              <img
+                [src]="'images/' + cause.name.toLowerCase() + '.webp'"
+                alt=""
+                width="800"
+                height="520"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-4">
+              <h3 class="h4 d-flex align-items-center justify-content-between">
+                {{ cause.name }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+              </h3>
+              <p class="mb-0">{{ cause.description }}</p>
+            </div>
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<section id="how-it-works" class="container section-pad text-center" aria-labelledby="steps">
+  <span appReveal class="eyebrow">How it works</span>
+  <h2 appReveal id="steps" class="section-title my-3">Sponsoring a child</h2>
+  <div class="row gy-4 mt-2">
+    <div class="col-md-4" appReveal revealDelay="0">
+      <span class="step">1</span>
+      <h3>Meet a child</h3>
+      <p>Browse the waiting list and read about each child’s interests and monthly needs.</p>
+    </div>
+    <div class="col-md-4" appReveal revealDelay="120">
+      <span class="step">2</span>
+      <h3>Request sponsorship</h3>
+      <p>
+        Sign in, choose your monthly contribution and send a request for a case officer to review.
+      </p>
+    </div>
+    <div class="col-md-4" appReveal revealDelay="240">
+      <span class="step">3</span>
+      <h3>Follow your support</h3>
+      <p>After approval, make monthly payments and see which expenses your sponsorship covers.</p>
+    </div>
+  </div>
+  <a appReveal="zoom-in" class="btn-hw-primary mt-3" routerLink="/children"
+    >Browse children <i class="bi bi-arrow-right" aria-hidden="true"></i
+  ></a>
+</section>
+<section id="faq" class="bg-white section-pad" aria-labelledby="faq-heading">
+  <div class="container">
+    <h2 appReveal id="faq-heading" class="section-title text-center mb-4">Common questions</h2>
+    <details appReveal revealDelay="0">
+      <summary>Can I make a one-time donation?</summary>
+      <p>
+        Yes. Choose a cause such as education or health. A one-time gift does not start a monthly
+        sponsorship.
+      </p>
+    </details>
+    <details appReveal revealDelay="80">
+      <summary>What information can I see about a child?</summary>
+      <p>
+        Profiles show a first name, age, city, story and photo. Guardian details, documents and full
+        names are reserved for staff.
+      </p>
+    </details>
+    <details appReveal revealDelay="160">
+      <summary>When is the first payment due?</summary>
+      <p>A case officer sets the first due date when they approve your sponsorship request.</p>
+    </details>
+  </div>
+</section>

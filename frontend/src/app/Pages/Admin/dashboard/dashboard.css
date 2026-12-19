@@ -1,0 +1,115 @@
+h1,
+h2,
+.metric strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.16rem;
+}
+p,
+.metric span,
+.month {
+  color: #576980;
+}
+.sample {
+  background: #e1eafa;
+  color: #2a518a;
+  border-radius: 9px;
+  font-size: 0.87rem;
+  font-weight: 700;
+  padding: 9px 15px;
+}
+.card {
+  height: 100%;
+  padding: clamp(1rem, 1.65vw, 1.7rem);
+  border: 1px solid #e4e9f1;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px #17334a04;
+  color: inherit;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+a.metric:hover {
+  border-color: #889dd2;
+}
+.metric strong {
+  margin-top: auto;
+  font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+}
+.metric i {
+  align-self: start;
+  background: #def7ef;
+  color: #10895f;
+  border-radius: 12px;
+  padding: 7px 13px;
+  font-size: 1.24rem;
+}
+.col-6:nth-child(2) i {
+  background: #fff2d9;
+  color: #aa680c;
+}
+.col-6:nth-child(3) i {
+  background: #e5edff;
+  color: #385fd1;
+}
+.col-6:nth-child(4) i {
+  background: #eee7ff;
+  color: #8352bf;
+}
+.trend {
+  margin-block: auto;
+}
+svg {
+  display: block;
+  width: 94%;
+  height: clamp(115px, 37vw, 205px);
+  margin: auto;
+}
+.month {
+  font-size: 0.83rem;
+  text-align: center;
+}
+.month strong {
+  display: block;
+  color: #20314b;
+}
+.bar {
+  font-size: 0.92rem;
+}
+.bar:last-child {
+  margin-bottom: 0 !important;
+}
+.track {
+  background: #f0f4f9;
+  height: 8px;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.track div {
+  height: 100%;
+  border-radius: 8px;
+  background: #168c69;
+}
+.bar:nth-of-type(even) .track div {
+  background: #59b79c;
+}
+@media (max-width: 400px) {
+  .metric {
+    padding: 12px;
+    font-size: 0.84rem;
+  }
+  .metric strong {
+    font-size: 1rem;
+  }
+  .month {
+    font-size: 0.73rem;
+  }
+}

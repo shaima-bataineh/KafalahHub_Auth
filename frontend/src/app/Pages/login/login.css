@@ -1,0 +1,9 @@
+.panel {
+  max-width: 490px;
+}
+p {
+  color: var(--clr-text-muted);
+}
+input {
+  padding: 0.78rem 1rem;
+}
