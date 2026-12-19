@@ -63,3 +63,209 @@ summary {
 summary::marker {
   color: var(--clr-primary-dark);
 }
+
+/* Testamoni*/
+
+.testi-section {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0f7a37 0, #0c6a30 100%);
+  border-radius: 32px;
+}
+.testi-section::before {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%);
+  top: -150px;
+  left: -100px;
+}
+.testi-section .eyebrow {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+.testi-section .section-title {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+.testi-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius);
+  padding: 36px;
+  color: #fff;
+  height: 100%;
+}
+.testi-stars {
+  color: var(--clr-secondary);
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+.testi-quote {
+  color: inherit;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  opacity: 0.95;
+  min-height: 100px;
+}
+.testi-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.testi-person img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+.testi-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.testi-role {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+#testiCarousel .carousel-indicators {
+  bottom: -45px !important;
+}
+#testiCarousel .carousel-indicators button {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  border: none;
+}
+#testiCarousel .carousel-indicators button.active {
+  background: var(--clr-secondary);
+}
+#testiCarousel .carousel-item.active {
+  animation: testiFade 0.4s var(--ease);
+}
+@keyframes testiFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#testiCarousel .testi-track {
+  display: flex;
+  transition: transform 0.6s ease-in-out;
+}
+#testiCarousel .carousel-item {
+  display: block;
+  flex: 0 0 100%;
+  float: none;
+  margin-right: 0;
+}
+
+/*About*/
+/* About */
+.about-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+}
+.about-title {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+.about-collage {
+  position: relative;
+}
+.about-collage img {
+  width: 100%;
+}
+.about-collage .img-a {
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.about-collage .img-b {
+  position: absolute;
+  width: 46%;
+  bottom: -8%;
+  right: -8%;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 6px solid var(--clr-bg);
+  box-shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.25);
+}
+.about-badge {
+  position: absolute;
+  top: -6%;
+  left: -8%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-soft);
+}
+.about-badge-title {
+  font-size: 0.9rem;
+}
+.about-badge-sub {
+  font-size: 0.78rem;
+}
+.ab-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: conic-gradient(var(--clr-secondary) 87%, #f1f5f9 0);
+  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: var(--clr-primary-dark);
+}
+.ab-ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+.ab-ring span {
+  position: relative;
+  z-index: 1;
+}
+.about-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.about-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 0;
+}
+.about-list .ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--clr-primary-light);
+  color: var(--clr-primary-dark);
+  font-size: 1rem;
+}

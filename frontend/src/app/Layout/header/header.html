@@ -37,6 +37,9 @@
           >
         </li>
         <li>
+          <a class="nav-link" routerLink="/" fragment="about" (click)="close()">About</a>
+        </li>
+        <li>
           <a
             class="nav-link"
             routerLink="/children"
@@ -44,6 +47,11 @@
             ariaCurrentWhenActive="page"
             (click)="close()"
             >Sponsor a child</a
+          >
+        </li>
+        <li>
+          <a class="nav-link" routerLink="/" fragment="testimonials" (click)="close()"
+            >Testimonials</a
           >
         </li>
         <li>
@@ -73,18 +81,13 @@
                 >Common questions</a
               >
             </li>
-            <li>
-              <a class="dropdown-item" routerLink="/admin/dashboard" (click)="close()"
-                >Dashboard preview</a
-              >
-            </li>
           </ul>
         </li>
       </ul>
       <div class="d-flex align-items-center gap-3 gap-xl-4">
         <a class="login" routerLink="/login" (click)="close()">Log in</a>
-        <a class="btn-hw-primary" routerLink="/donate" (click)="close()"
-          >Donate now <i class="bi bi-arrow-right" aria-hidden="true"></i
+        <a class="btn-hw-primary" routerLink="/register" (click)="close()"
+          >Register <i class="bi bi-arrow-right" aria-hidden="true"></i
         ></a>
       </div>
     </div>
