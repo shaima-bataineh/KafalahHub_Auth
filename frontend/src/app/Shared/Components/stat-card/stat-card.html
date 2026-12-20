@@ -1,0 +1,10 @@
+<div class="metric" [attr.data-color]="color()">
+  <div class="symbol"><i [class]="'bi bi-' + icon()" aria-hidden="true"></i></div>
+  <span class="label">{{ label() }}</span>
+  <strong
+    >{{ amount() }}{{ unit() === '%' ? '%' : '' }}
+    @if (unit() === 'JOD') {
+      <span class="currency">JOD</span>
+    }
+  </strong>
+</div>

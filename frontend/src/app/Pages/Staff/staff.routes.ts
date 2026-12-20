@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { profileRoute } from '../Account/profile.route';
 // Pages shared by the admin and the case officer.
-// Only sample data in dashboard and beneficiaries. Add the role guard before connecting staff APIs.
 export const staffRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
