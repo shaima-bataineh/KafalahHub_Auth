@@ -1,0 +1,37 @@
+<app-dashboard-header [expanded]="expanded()" (toggle)="toggle()" />
+<div id="layoutSidenav" [class.sb-sidenav-toggled]="expanded()">
+  <aside id="layoutSidenav_nav" [attr.inert]="expanded() ? null : ''">
+    <nav class="sb-sidenav sb-sidenav-dark" aria-label="Dashboard">
+      <div class="sb-sidenav-menu">
+        @for (group of menu(); track group.heading) {
+          <div class="sb-sidenav-menu-heading">{{ group.heading }}</div>
+          <div class="nav">
+            @for (item of group.items; track item.path) {
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                (click)="closeMobile()"
+              >
+                <i class="bi" [class]="'bi-' + item.icon" aria-hidden="true"></i> {{ item.label }}
+              </a>
+            }
+          </div>
+        }
+      </div>
+      <div class="sb-sidenav-footer">
+        <button type="button" class="nav-link logout" (click)="logout()">
+          <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out
+        </button>
+      </div>
+    </nav>
+  </aside>
+  @if (expanded()) {
+    <button class="scrim" aria-label="Close sidebar" (click)="closeMobile()"></button>
+  }
+  <div id="layoutSidenav_content">
+    <main tabindex="-1"><router-outlet /></main>
+    <app-dashboard-footer />
+  </div>
+</div>

@@ -7,3 +7,11 @@ p {
 input {
   padding: 0.78rem 1rem;
 }
+.logo {
+  display: block;
+  margin: 0 auto 1rem;
+}
+.intro {
+  margin: 0.5rem 0 0;
+  text-align: center;
+}

@@ -1,16 +1,18 @@
 import { Routes } from '@angular/router';
+import { staffRoutes } from '../Staff/staff.routes';
 
-// Only sample data in this layout. Add the role guard before connecting staff APIs.
+// The admin sees every staff page, plus the pages only the admin manages.
 export const adminRoutes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  ...staffRoutes,
   {
-    path: 'dashboard',
-    title: 'Dashboard | KafalaHub',
-    loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
+    path: 'users',
+    title: 'User management | KafalaHub',
+    loadComponent: () => import('./users/users').then((m) => m.Users),
   },
   {
-    path: 'beneficiaries',
-    title: 'Beneficiaries | KafalaHub',
-    loadComponent: () => import('./beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
+    path: 'need-categories',
+    title: 'Need categories | KafalaHub',
+    loadComponent: () =>
+      import('./need-categories/need-categories').then((m) => m.NeedCategories),
   },
 ];

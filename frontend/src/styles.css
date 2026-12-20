@@ -33,3 +33,11 @@ html {
     scroll-behavior: auto !important;
   }
 }
+/* Title at the top of every admin page */
+.page-title {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

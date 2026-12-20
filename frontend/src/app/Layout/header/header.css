@@ -93,3 +93,21 @@
     background: var(--clr-bg);
   }
 }
+
+button.login {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.account {
+  display: inline-flex;
+  text-decoration: none;
+}
+app-user-badge {
+  --badge-border: #e2e8f0;
+  --badge-bg: #fff;
+  --badge-text: var(--clr-text);
+  --badge-accent: var(--clr-primary);
+  --badge-avatar-text: #fff;
+}
