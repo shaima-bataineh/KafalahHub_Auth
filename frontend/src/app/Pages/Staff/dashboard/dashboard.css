@@ -24,6 +24,17 @@ p {
   font-size: 0.92rem;
   font-weight: 700;
 }
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-top: 1.35rem;
+}
+@media (max-width: 1150px) {
+  .charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

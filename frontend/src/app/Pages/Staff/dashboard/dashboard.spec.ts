@@ -18,6 +18,8 @@ describe('Staff dashboard', () => {
     const view = TestBed.createComponent(Dashboard);
     const http = TestBed.inject(HttpTestingController);
     TestBed.tick();
+    http.expectOne(`${environment.apiUrl}/Dashboard/charts/monthly`).flush([]);
+    http.expectOne(`${environment.apiUrl}/Dashboard/charts/by-category`).flush([]);
     const request = http.expectOne(`${environment.apiUrl}/Dashboard`);
     expect(request.request.method).toBe('GET');
     request.flush(

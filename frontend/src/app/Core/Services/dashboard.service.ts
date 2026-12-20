@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { DashboardKpis, SponsorDashboardKpis } from '../../Models/dashboard';
+import {
+  DashboardKpis,
+  SponsorDashboardKpis,
+  MonthlyDonation,
+  CategoryDonation,
+} from '../../Models/dashboard';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -10,6 +15,14 @@ export class DashboardService {
 
   staff() {
     return this.http.get<DashboardKpis>(this.url);
+  }
+
+  monthly() {
+    return this.http.get<MonthlyDonation[]>(`${this.url}/charts/monthly`);
+  }
+
+  byCategory() {
+    return this.http.get<CategoryDonation[]>(`${this.url}/charts/by-category`);
   }
 
   sponsor() {

@@ -11,3 +11,15 @@ export interface SponsorDashboardKpis {
   activeSponsorships: number;
   paymentsThisYear: number;
 }
+
+export interface MonthlyDonation {
+  /** API month key in UTC, e.g. 2026-12. */
+  month: string;
+  total: number;
+}
+
+export interface CategoryDonation {
+  needCategoryId: number;
+  categoryName: string;
+  total: number;
+}

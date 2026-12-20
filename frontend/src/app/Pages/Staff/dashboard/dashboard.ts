@@ -4,9 +4,11 @@ import { apiErrorMessage } from '../../../Core/Utils/api-error';
 import { DashboardService } from '../../../Core/Services/dashboard.service';
 import { StatCard } from '../../../Shared/Components/stat-card/stat-card';
 
+import { DonationChart } from './donation-chart/donation-chart';
+
 @Component({
   selector: 'app-dashboard',
-  imports: [StatCard],
+  imports: [StatCard, DonationChart],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
