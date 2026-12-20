@@ -1,0 +1,40 @@
+import { Routes } from '@angular/router';
+import { profileRoute } from '../Account/profile.route';
+// Pages shared by the admin and the case officer.
+// Only sample data in dashboard and beneficiaries. Add the role guard before connecting staff APIs.
+export const staffRoutes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  {
+    path: 'dashboard',
+    title: 'Dashboard | KafalaHub',
+    loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
+    path: 'beneficiaries',
+    title: 'Beneficiaries | KafalaHub',
+    loadComponent: () => import('./beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
+  },
+  {
+    path: 'sponsorships',
+    title: 'Sponsorships | KafalaHub',
+    loadComponent: () => import('./sponsorships/sponsorships').then((m) => m.Sponsorships),
+  },
+  {
+    path: 'sponsorship-requests',
+    title: 'Sponsorship requests | KafalaHub',
+    loadComponent: () =>
+      import('./sponsorship-requests/sponsorship-requests').then((m) => m.SponsorshipRequests),
+  },
+  {
+    path: 'disbursements',
+    title: 'Disbursements | KafalaHub',
+    loadComponent: () => import('./disbursements/disbursements').then((m) => m.Disbursements),
+  },
+  {
+    path: 'donations-reports',
+    title: 'Donations & reports | KafalaHub',
+    loadComponent: () =>
+      import('./donations-reports/donations-reports').then((m) => m.DonationsReports),
+  },
+  profileRoute,
+];

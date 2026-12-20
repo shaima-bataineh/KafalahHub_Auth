@@ -1,10 +1,23 @@
 import { Routes } from '@angular/router';
 
+const dashboardLayout = () =>
+  import('./Layout/dashboard-layout/dashboard-layout').then((m) => m.DashboardLayout);
+
 export const routes: Routes = [
   {
     path: 'admin',
-    loadComponent: () => import('./Layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    loadComponent: dashboardLayout,
     loadChildren: () => import('./Pages/Admin/admin.routes').then((m) => m.adminRoutes),
+  },
+  {
+    path: 'staff',
+    loadComponent: dashboardLayout,
+    loadChildren: () => import('./Pages/Staff/staff.routes').then((m) => m.staffRoutes),
+  },
+  {
+    path: 'sponsor',
+    loadComponent: dashboardLayout,
+    loadChildren: () => import('./Pages/Sponsor/sponsor.routes').then((m) => m.sponsorRoutes),
   },
   {
     path: '',

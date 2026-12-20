@@ -30,14 +30,22 @@
             class="nav-link"
             routerLink="/"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [routerLinkActiveOptions]="sectionMatch"
             ariaCurrentWhenActive="page"
             (click)="close()"
             >Home</a
           >
         </li>
         <li>
-          <a class="nav-link" routerLink="/" fragment="about" (click)="close()">About</a>
+          <a
+            class="nav-link"
+            routerLink="/"
+            fragment="about"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch"
+            (click)="close()"
+            >About</a
+          >
         </li>
         <li>
           <a
@@ -50,12 +58,24 @@
           >
         </li>
         <li>
-          <a class="nav-link" routerLink="/" fragment="testimonials" (click)="close()"
+          <a
+            class="nav-link"
+            routerLink="/"
+            fragment="testimonials"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch"
+            (click)="close()"
             >Testimonials</a
           >
         </li>
         <li>
-          <a class="nav-link" routerLink="/" fragment="how-it-works" (click)="close()"
+          <a
+            class="nav-link"
+            routerLink="/"
+            fragment="how-it-works"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="sectionMatch"
+            (click)="close()"
             >How it works</a
           >
         </li>
@@ -85,10 +105,22 @@
         </li>
       </ul>
       <div class="d-flex align-items-center gap-3 gap-xl-4">
-        <a class="login" routerLink="/login" (click)="close()">Log in</a>
-        <a class="btn-hw-primary" routerLink="/register" (click)="close()"
-          >Register <i class="bi bi-arrow-right" aria-hidden="true"></i
-        ></a>
+        @if (auth.session(); as session) {
+          <button type="button" class="login" (click)="logout()">Log out</button>
+          <a
+            class="account"
+            [routerLink]="homeRouteFor(session.role)"
+            [attr.title]="session.email"
+            (click)="close()"
+          >
+            <app-user-badge [name]="displayName()" [subtitle]="roleLabelOf(session.role)" />
+          </a>
+        } @else {
+          <a class="login" routerLink="/login" (click)="close()">Log in</a>
+          <a class="btn-hw-primary" routerLink="/register" (click)="close()"
+            >Register <i class="bi bi-arrow-right" aria-hidden="true"></i
+          ></a>
+        }
       </div>
     </div>
   </div>
