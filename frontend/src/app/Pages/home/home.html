@@ -1,4 +1,75 @@
 <app-hero />
+<section class="section-pad" id="about">
+  <div class="container contact-card about-card">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" appReveal="fade-right">
+        <div class="about-collage">
+          <div class="about-badge">
+            <div class="ab-ring"><span>13yrs</span></div>
+            <div>
+              <div class="fw-bold font-display about-badge-title">Trusted Since</div>
+              <div class="text-muted about-badge-sub">2013 · 40 countries</div>
+            </div>
+          </div>
+          <div class="img-a">
+            <img
+              src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=800&h=650&fit=crop&auto=format"
+              alt="Volunteers distributing supplies"
+              loading="lazy"
+            />
+          </div>
+          <div class="img-b">
+            <img
+              src="https://images.unsplash.com/photo-1593113630400-ea4288922497?w=500&h=500&fit=crop&auto=format"
+              alt="Child receiving school supplies"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6" appReveal="fade-left">
+        <span class="eyebrow"><i class="bi bi-flag-fill" aria-hidden="true"></i> Our Story</span>
+        <h2 class="section-title about-title mt-3 mb-3">
+          We believe generosity works best when it's traceable.
+        </h2>
+        <p class="section-sub">
+          KafalaHub started in a single village kitchen in 2013 and has grown into a donor network
+          spanning 40 countries — without ever losing sight of the person on the receiving end of a
+          gift.
+        </p>
+        <ul class="about-list mt-3">
+          <li>
+            <span class="ic"><i class="bi bi-eye-fill" aria-hidden="true"></i></span>
+            <div>
+              <strong>Full transparency</strong>
+              <div class="text-muted small">
+                Track your donation from wallet to warehouse to doorstep.
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="ic"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
+            <div>
+              <strong>Verified NGO partners</strong>
+              <div class="text-muted small">
+                Every partner is audited annually by an independent body.
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="ic"><i class="bi bi-globe-americas" aria-hidden="true"></i></span>
+            <div>
+              <strong>On-the-ground reach</strong>
+              <div class="text-muted small">
+                Local teams in 40 countries, not a single head office.
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="bg-white section-pad" id="causes" aria-labelledby="causes-heading">
   <div class="container">
     <div appReveal class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
@@ -62,6 +133,70 @@
   <a appReveal="zoom-in" class="btn-hw-primary mt-3" routerLink="/children"
     >Browse children <i class="bi bi-arrow-right" aria-hidden="true"></i
   ></a>
+</section>
+<section class="section-pad bg-white" id="testimonials">
+  <div class="container">
+    <div appReveal="zoom-in" class="testi-section p-4 p-md-5">
+      <div class="text-center mx-auto mb-5" style="max-width: 600px">
+        <span class="eyebrow"
+          ><i class="bi bi-chat-quote-fill" aria-hidden="true"></i> Donor Voices</span
+        >
+        <h2 class="section-title mt-3 text-white">Stories from our giving community</h2>
+      </div>
+      <div
+        id="testiCarousel"
+        class="carousel slide"
+        (mouseenter)="paused.set(true)"
+        (mouseleave)="paused.set(false)"
+      >
+        <div class="carousel-inner">
+          <div class="testi-track" [style.transform]="'translateX(-' + current() * 100 + '%)'">
+            @for (slide of slides; track $index) {
+              <div class="carousel-item" [class.active]="$index === current()">
+                <div class="row g-4 justify-content-center">
+                  @for (t of slide; track t.name) {
+                    <div [class]="t.columnClass">
+                      <div class="testi-card">
+                        <div class="testi-stars" role="img" aria-label="Rated by the donor">
+                          @for (s of stars; track s) {
+                            <i
+                              class="bi"
+                              [class.bi-star-fill]="!(t.halfStar && $last)"
+                              [class.bi-star-half]="t.halfStar && $last"
+                            ></i>
+                          }
+                        </div>
+                        <p class="testi-quote">"{{ t.quote }}"</p>
+                        <div class="testi-person">
+                          <img [src]="t.photoUrl" [alt]="t.name" width="50" height="50" />
+                          <div>
+                            <div class="testi-name">{{ t.name }}</div>
+                            <div class="testi-role">{{ t.role }}</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="carousel-indicators">
+          @for (slide of slides; track $index) {
+            <button
+              type="button"
+              data-bs-target="#testiCarousel"
+              [class.active]="$index === current()"
+              [attr.aria-current]="$index === current()"
+              [attr.aria-label]="'Slide ' + ($index + 1)"
+              (click)="go($index)"
+            ></button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 <section id="faq" class="bg-white section-pad" aria-labelledby="faq-heading">
   <div class="container">

@@ -1,8 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PreviewCatalog } from '../../Core/Services/preview-catalog';
-import { Hero } from './hero/hero';
 import { Reveal } from '../../Shared/Directive/reveal';
+import { Hero } from './hero/hero';
+
+const SLIDE_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'app-home',
@@ -11,5 +14,31 @@ import { Reveal } from '../../Shared/Directive/reveal';
   styleUrl: './home.css',
 })
 export class Home {
-  protected readonly causes = inject(PreviewCatalog).categories.slice(0, 3);
+  private readonly catalog = inject(PreviewCatalog);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  protected readonly causes = this.catalog.categories.slice(0, 3);
+  protected readonly slides = this.catalog.testimonialSlides;
+  protected readonly stars = [1, 2, 3, 4, 5];
+  protected readonly current = signal(0);
+  protected readonly paused = signal(false);
+
+  constructor() {
+    // Timers run only in the browser, never during server rendering.
+    if (isPlatformBrowser(this.platformId)) {
+      const id = setInterval(() => {
+        if (!this.paused()) this.next();
+      }, SLIDE_INTERVAL_MS);
+      this.destroyRef.onDestroy(() => clearInterval(id));
+    }
+  }
+
+  protected go(index: number) {
+    this.current.set(index);
+  }
+
+  private next() {
+    this.current.set((this.current() + 1) % this.slides.length);
+  }
 }
