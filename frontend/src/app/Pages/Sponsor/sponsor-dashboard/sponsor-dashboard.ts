@@ -1,9 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { apiErrorMessage } from '../../../Core/Utils/api-error';
+import { DashboardService } from '../../../Core/Services/dashboard.service';
+import { StatCard } from '../../../Shared/Components/stat-card/stat-card';
 
 @Component({
-  imports: [],
   selector: 'app-sponsor-dashboard',
-  styleUrl: './sponsor-dashboard.css',
+  imports: [StatCard],
   templateUrl: './sponsor-dashboard.html',
+  styleUrl: './sponsor-dashboard.css',
 })
-export class SponsorDashboard {}
+export class SponsorDashboard {
+  private readonly api = inject(DashboardService);
+  protected readonly stats = rxResource({ stream: () => this.api.sponsor() });
+  protected readonly errorMessage = apiErrorMessage;
+}

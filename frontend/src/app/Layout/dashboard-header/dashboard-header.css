@@ -15,9 +15,12 @@ a {
 a:hover {
   color: var(--brand-accent);
 }
-@media (max-width: 420px) {
+@media (max-width: 440px) {
+  .sb-topnav {
+    --brand-label-display: none;
+  }
   .sb-topnav div {
-    gap: 2px !important;
+    gap: 0.7rem !important;
   }
   #sidebarToggle {
     padding-inline: 8px;

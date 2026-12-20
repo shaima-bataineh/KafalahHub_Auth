@@ -2,7 +2,7 @@
 
 Angular 22 with standalone components, Reactive Forms, routing and the team's SSR setup. The public pages use Hopewell. The dashboard uses SB Admin 7.
 
-**This is a template preview.** The Angular app works without the .NET API. All profiles, amounts and charts are examples. Anyone can open the sample dashboard. Sign-in and checkout are disabled. Do not enter real credentials.
+Public child profiles still use examples. Login, dashboard totals, charts and PDF reports require the .NET API configured in `src/environments/environment.ts` (default `https://localhost:7194/api`). Use team test accounts for local development.
 
 ## Run locally
 
@@ -14,7 +14,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Open [localhost:4200](http://localhost:4200). Use **Explore → Dashboard preview** to switch layouts. **Website** returns to the public site.
+Open [localhost:4200](http://localhost:4200). Sign in at `/login` to open the dashboard for your account. The Angular tests use simulated HTTP responses and run without the API.
 
 | Route | What to try | Entry point under `src/app` |
 | --- | --- | --- |
@@ -22,9 +22,13 @@ Open [localhost:4200](http://localhost:4200). Use **Explore → Dashboard previe
 | `/children` | Page through six examples and filter by city | `Pages/children` |
 | `/children/1` | Refresh the details page and check the monthly amount | `Pages/child-details` |
 | `/donate?category=2` | Switch between five causes and try the amount input | `Pages/donate` |
-| `/login` | Check the form layout and email validation | `Pages/login` |
-| `/admin/dashboard` | Toggle the sidebar and follow the waiting count | `Pages/Admin/dashboard` |
-| `/admin/beneficiaries` | Search by name or city and open a profile | `Pages/Admin/beneficiaries` |
+| `/login` | Sign in with a test account | `Pages/login` |
+| `/admin/dashboard`, `/staff/dashboard` | Review the four KPIs and two donation charts | `Pages/Staff/dashboard` |
+| `/admin/donations-reports`, `/staff/donations-reports` | Download a PDF for an inclusive UTC date range | `Pages/Staff/donations-reports` |
+| `/sponsor/dashboard` | Check your total giving, active sponsorships and payment count this year | `Pages/Sponsor/sponsor-dashboard` |
+| `/admin/beneficiaries`, `/staff/beneficiaries` | Search by name or city and open a profile | `Pages/Staff/beneficiaries` |
+
+The API returns the role on login. `Core/Guards/role-guard.ts` controls routing and `Core/Navigation/sidebar-menu.ts` controls menu visibility. `Core/Interceptors/auth-interceptor.ts` adds the token to private API calls. The API checks permissions and identifies the sponsor from the authenticated user for `GET /api/Dashboard/my`. A sponsor opening a staff report URL should return to their own dashboard.
 
 ## Where code goes
 
@@ -33,10 +37,12 @@ Keep the folder case exactly as shown. Linux treats `Shared` and `shared` as dif
 ```text
 src/app/
   Core/Services/        Data access and shared services
-  Layout/               Public and admin shells, headers and footers
+  Layout/               Public and dashboard shells, headers and footers
   Models/               Typed response and view models
-  Pages/                Routed public screens, with local subcomponents
-    Admin/              Dashboard screens and admin.routes.ts
+  Pages/                Routed screens, with local subcomponents
+    Admin/              Admin-only pages and admin.routes.ts
+    Staff/              Shared Admin and CaseOfficer pages and staff.routes.ts
+    Sponsor/            Personal sponsor pages and sponsor.routes.ts
     children/           Public directory and children.routes.ts
   Shared/
     Components/         Reusable brand, child card and pagination
@@ -51,8 +57,8 @@ Each component has a folder containing its `.ts`, `.html`, `.css` and `.spec.ts`
 
 ### Adding a screen
 
-1. Create a folder under the appropriate feature. Copy the file structure of `Pages/Admin/beneficiaries` or use Angular CLI and check the generated path matches the training example.
-2. Add a lazy route in that feature's routes file. A new admin screen belongs in `Pages/Admin/admin.routes.ts`. Add a new public section before the wildcard in `app.routes.ts`.
+1. Create a folder under the appropriate feature. Copy the file structure of `Pages/Staff/beneficiaries` or use Angular CLI and check the generated path matches the training example.
+2. Add a lazy route in that feature's routes file. Put shared staff pages in `Pages/Staff/staff.routes.ts` and admin-only pages in `Pages/Admin/admin.routes.ts`. Add a new public section before the wildcard in `app.routes.ts`.
 3. Put API calls in `Core/Services` and response types in `Models`. Keep staff-only fields out of public models. Use Angular router links for internal navigation.
 4. Keep component styles local. Public theme defaults live in `src/styles/hopewell.css` under `.public-site`. Add Bootstrap partials in `src/styles/bootstrap.scss` and icon names in `src/styles/icons.scss`. The browser loads local fonts and images. Keep the template credits in both footers.
 5. Test navigation from another page, a direct reload, a phone width, and keyboard controls. Include a screenshot with the pull request.
@@ -69,17 +75,17 @@ To reveal a new block, import `Reveal` from `Shared/Directive/reveal` in the pag
 
 The delay is in milliseconds. Supported effects are `fade-up` (default), `fade-left`, `fade-right` and `zoom-in`. See `Pages/home/home.html` for staggered cards. The browser observes each block once and disconnects when it enters view. Edit `src/styles/reveal.css` to change motion and timing. Reduced motion skips both effects.
 
-## Before connecting the API
+## API integration
 
 | Requirements | Integration work |
 | --- | --- |
-| FR-01 to FR-06 | Implement registration, authentication, token handling, the HTTP interceptor, role guards, profile and account management. Protect staff routes before loading any real staff data. Enforce permissions on the API too. |
+| FR-01 to FR-06 | Reuse the existing login, registration, token storage, interceptor and route guards. Check account permissions on the API too. |
 | FR-07 to FR-11 | Replace `Core/Services/preview-catalog.ts` with typed API services. Move filtering, sorting and paging to the server. Keep the public list limited to waiting children. |
 | FR-12 to FR-19 | Add request review, sponsorship management, server-confirmed payments and receipts. Use IDs and amounts validated by the API. |
 | FR-20 to FR-25 | Add disbursements and notification screens. The API handles email, jobs and protected documents. |
-| FR-26 to FR-28 | Replace the static dashboard examples with role-specific data, a chart library, and authorized report downloads. |
+| FR-26 to FR-28 | DashboardService loads KPIs and Chart.js data. ReportService downloads the PDF generated by QuestPDF at `GET /api/Reports/donations?from=YYYY-MM-DD&to=YYYY-MM-DD`. |
 
-Public pages are prerendered where possible. Child detail URLs use server rendering. Admin routes render on the client. Revisit rendering and caching when adding authentication. Keep user-specific data out of static HTML and shared caches.
+Public pages are prerendered where possible. Child detail URLs use server rendering. Admin, staff and sponsor routes render on the client. Keep user-specific data out of static HTML and shared caches.
 
 ## Checks
 

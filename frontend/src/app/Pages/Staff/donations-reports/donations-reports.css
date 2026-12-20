@@ -1,0 +1,135 @@
+.heading a {
+  font-size: 0.93rem;
+  color: #186a55;
+  text-decoration: none;
+  font-weight: 700;
+}
+.heading a:hover {
+  text-decoration: underline;
+}
+h1,
+h2,
+legend {
+  font: 600 1.16rem/1.4 var(--font-display);
+  letter-spacing: -0.03em;
+  margin: 0 0 0.4rem;
+}
+h1 {
+  font-size: clamp(1.65rem, 2.3vw, 2rem);
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 700;
+}
+p {
+  color: #53677d;
+  margin: 0;
+}
+.sheet {
+  padding: clamp(1.1rem, 2.3vw, 2.1rem);
+  background: white;
+  border: 1px solid #dee7ed;
+  border-radius: 17px;
+  min-width: 0;
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  margin: 1.6rem 0 1.15rem;
+  gap: 1.15rem;
+}
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.5rem 0 1.3rem;
+}
+.presets button {
+  color: #435873;
+  background: white;
+  border: 1px solid #d8e2eb;
+  border-radius: 10px;
+  padding: 0.44rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.presets button:hover,
+.presets [aria-pressed='true'] {
+  color: #09694f;
+  border-color: #89c9b5;
+  background: #eaf8f1;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+label {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+input {
+  min-width: 0;
+  height: 46px;
+  border-radius: 10px;
+}
+#range-help {
+  margin: 0.6rem 0;
+  font-size: 0.89rem;
+}
+#range-errors {
+  color: #a52834;
+  font-weight: 700;
+}
+.export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.77rem 1.1rem;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  background: #087858;
+  margin-top: 0.85rem;
+  font-weight: 700;
+}
+.export:hover {
+  background: #095f48;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.file {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  font-size: 1.5rem;
+  color: #b83c42;
+  background: #ffeded;
+  margin-bottom: 1rem;
+}
+.contents p + p {
+  margin-top: 1rem;
+  border-top: 1px solid #e5ecf1;
+  padding-top: 1rem;
+  font-size: 0.94rem;
+}
+.success {
+  overflow-wrap: anywhere;
+  color: #096c51;
+}
+@media (max-width: 1100px) {
+  .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .export {
+    width: 100%;
+    justify-content: center;
+  }
+}
