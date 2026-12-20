@@ -6,7 +6,7 @@
   --side: 270px;
   --top: 68px;
 }
-app-admin-header {
+app-dashboard-header {
   display: block;
   position: sticky;
   top: 0;

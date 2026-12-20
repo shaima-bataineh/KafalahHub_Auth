@@ -83,6 +83,13 @@ describe('KafalaHub routes', () => {
     expect(harness.routeNativeElement?.querySelector('a[href$="/users"]')).toBeNull();
   });
 
+  it('redirects a sponsor opening a staff report without requesting any report data', async () => {
+    signInAs('Sponsor');
+    await RouterTestingHarness.create('/staff/donations-reports');
+    expect(TestBed.inject(Router).url).toBe('/sponsor/dashboard');
+    TestBed.inject(HttpTestingController).expectNone((req) => req.url.includes('/Reports/'));
+  });
+
   it('handles an unknown route', async () => {
     const harness = await RouterTestingHarness.create('/not-a-page');
     expect(harness.routeNativeElement?.querySelector('app-not-found')).toBeTruthy();

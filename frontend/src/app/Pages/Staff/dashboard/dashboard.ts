@@ -1,14 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { apiErrorMessage } from '../../../Core/Utils/api-error';
+import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../../Core/Services/dashboard.service';
+import { apiErrorMessage } from '../../../Core/Utils/api-error';
 import { StatCard } from '../../../Shared/Components/stat-card/stat-card';
-
 import { DonationChart } from './donation-chart/donation-chart';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [StatCard, DonationChart],
+  imports: [StatCard, DonationChart, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })

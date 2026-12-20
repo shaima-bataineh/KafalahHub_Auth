@@ -20,6 +20,9 @@
   font-size: 1.12rem;
   box-shadow: 0 6px 14px -4px rgb(22 163 74 / 45%);
 }
+.hw-logo-mark + span {
+  display: var(--brand-label-display, inline);
+}
 .dot {
   color: var(--brand-accent, #139447);
 }
