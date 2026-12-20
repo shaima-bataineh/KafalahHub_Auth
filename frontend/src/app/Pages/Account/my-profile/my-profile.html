@@ -1,1 +1,128 @@
-<h1 class="page-title">My profile</h1>
+@if (loadError()) {
+  <div class="alert alert-danger" role="alert">{{ loadError() }}</div>
+} @else if (profile(); as me) {
+  <div class="profile">
+    <section class="card head">
+      <div class="cover"></div>
+      <div class="identity">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="role">{{ roleLabel() }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="section-title">My details</h2>
+        <p class="section-hint">Update your name and phone number.</p>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="email">Email</label>
+              <input id="email" class="form-control" [value]="me.email" disabled />
+              <div class="form-text">Your email is your login, so it cannot be changed.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="fullName">Full name</label>
+              <input
+                id="fullName"
+                class="form-control"
+                formControlName="fullName"
+                autocomplete="name"
+                [class.is-invalid]="
+                  profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid
+                "
+              />
+              <div class="invalid-feedback">Enter your name (up to 100 characters).</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="phoneNumber">Phone number</label>
+              <input
+                id="phoneNumber"
+                class="form-control"
+                formControlName="phoneNumber"
+                autocomplete="tel"
+                [class.is-invalid]="
+                  profileForm.controls.phoneNumber.touched &&
+                  profileForm.controls.phoneNumber.invalid
+                "
+              />
+              <div class="invalid-feedback">Enter your phone number (up to 20 characters).</div>
+            </div>
+          </div>
+
+          @if (profileNotice(); as notice) {
+            <div class="alert alert-{{ notice.kind }} mt-3 mb-0" role="alert">
+              {{ notice.text }}
+            </div>
+          }
+
+          <div class="actions">
+            <button class="btn btn-brand" type="submit" [disabled]="savingProfile()">
+              {{ savingProfile() ? 'Saving…' : 'Save changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="section-title">Change your password</h2>
+        <p class="section-hint">Use at least 8 characters that you don't use anywhere else.</p>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="currentPassword">Current password</label>
+              <app-password-input
+                inputId="currentPassword"
+                [control]="passwordForm.controls.currentPassword"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="newPassword">New password</label>
+              <app-password-input
+                inputId="newPassword"
+                autocomplete="new-password"
+                [control]="passwordForm.controls.password"
+              />
+              <div class="form-text">At least 8 characters, different from the current one.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="confirmPassword">Confirm new password</label>
+              <app-password-input
+                inputId="confirmPassword"
+                autocomplete="new-password"
+                [control]="passwordForm.controls.confirm"
+              />
+              @if (passwordForm.touched && passwordForm.hasError('mismatch')) {
+                <div class="text-danger small mt-1">The two passwords do not match.</div>
+              }
+            </div>
+          </div>
+
+          @if (passwordNotice(); as notice) {
+            <div class="alert alert-{{ notice.kind }} mt-3 mb-0" role="alert">
+              {{ notice.text }}
+            </div>
+          }
+
+          <div class="actions">
+            <button class="btn btn-brand" type="submit" [disabled]="savingPassword()">
+              {{ savingPassword() ? 'Saving…' : 'Change password' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+} @else {
+  <p class="text-muted">Loading…</p>
+}
