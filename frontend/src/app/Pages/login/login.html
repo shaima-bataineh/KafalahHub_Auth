@@ -37,29 +37,7 @@
         <label for="password" class="form-label fw-bold mb-0">Password</label>
         <a href="#" class="small fw-bold" (click)="$event.preventDefault()">Forgot password?</a>
       </div>
-      <div class="password-field">
-        <input
-          id="password"
-          [type]="showPassword() ? 'text' : 'password'"
-          autocomplete="current-password"
-          formControlName="password"
-          class="form-control"
-        />
-        <button
-          type="button"
-          class="toggle-password"
-          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-          [attr.aria-pressed]="showPassword()"
-          (click)="togglePassword()"
-        >
-          <i
-            class="bi"
-            [class.bi-eye]="!showPassword()"
-            [class.bi-eye-slash]="showPassword()"
-            aria-hidden="true"
-          ></i>
-        </button>
-      </div>
+      <app-password-input inputId="password" [control]="form.controls.password" />
       @if (form.controls.password.touched && form.controls.password.invalid) {
         <div class="text-danger small" role="alert">Enter your password.</div>
       }

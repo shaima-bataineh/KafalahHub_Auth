@@ -6,11 +6,12 @@ import { Auth } from '../../Core/Services/auth';
 import { apiErrorMessage } from '../../Core/Utils/api-error';
 import { homeRouteFor } from '../../Core/Utils/home-route';
 import { UserRole } from '../../Models/auth';
+import { PasswordInput } from '../../Shared/Components/password-input/password-input';
 import { Reveal } from '../../Shared/Directive/reveal';
 
 @Component({
   selector: 'app-login',
-  imports: [Reveal, RouterLink, ReactiveFormsModule],
+  imports: [Reveal, RouterLink, ReactiveFormsModule, PasswordInput],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -26,15 +27,10 @@ export class Login {
 
   protected readonly loading = signal(false);
   protected readonly error = signal('');
-  protected readonly showPassword = signal(false);
 
   // Messages other pages send through the address (?registered=1, ?expired=1)
   protected readonly justRegistered = this.route.snapshot.queryParamMap.has('registered');
   protected readonly sessionExpired = this.route.snapshot.queryParamMap.has('expired');
-
-  protected togglePassword(): void {
-    this.showPassword.update((visible) => !visible);
-  }
 
   protected submit(): void {
     if (this.form.invalid) {
