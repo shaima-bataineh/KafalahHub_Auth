@@ -83,4 +83,11 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
             message = "Sponsorship ended successfully."
         });
     }
+    [HttpGet("requests")]
+    [Authorize(Roles = "Admin,CaseOfficer")]
+    public async Task<IActionResult> GetSponsorshipRequests()
+    {
+        var requests = await sponsorshipService.GetSponsorshipRequestsAsync();
+        return Ok(requests);
+    }
 }

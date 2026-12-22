@@ -15,6 +15,7 @@ namespace KafalaHub.Core.Service
 
         Task RejectSponsorshipRequestAsync(int sponsorshipId, string? reason);
         Task PauseOverdueSponsorshipsAsync();
+        Task<List<SponsorshipRequestDto>> GetSponsorshipRequestsAsync();
         Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status);
         Task EndSponsorshipAsync(int userId, int sponsorshipId, bool isCaseOfficer);
     }

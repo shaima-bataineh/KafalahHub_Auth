@@ -45,12 +45,17 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 
-        var localDate = DateTime.SpecifyKind( overdueDate.Date, DateTimeKind.Unspecified );
+        var localDate = DateTime.SpecifyKind(overdueDate.Date, DateTimeKind.Unspecified);
 
-        var overdueUtc = TimeZoneInfo.ConvertTimeToUtc( localDate,jordanTimeZone);
+        var overdueUtc = TimeZoneInfo.ConvertTimeToUtc(localDate, jordanTimeZone);
 
         return await context.Sponsorships.Include(s => s.Sponsor).Include(s => s.Beneficiary).ThenInclude(b => b.CreatedBy)
-        .Where(s =>s.Status == SponsorshipStatus.Active &&s.NextDueDate.HasValue &&s.NextDueDate.Value < overdueUtc).ToListAsync();
+        .Where(s => s.Status == SponsorshipStatus.Active && s.NextDueDate.HasValue && s.NextDueDate.Value < overdueUtc).ToListAsync();
+    }
+    public async Task<List<Sponsorship>> GetSponsorshipRequestsAsync()
+    {
+        return await context.Sponsorships.Include(s => s.Beneficiary).Include(s => s.Sponsor).Where(s => s.Status == SponsorshipStatus.Requested) 
+            .OrderByDescending(s => s.RequestedAt).ToListAsync();
     }
     public async Task AddAsync(Sponsorship sponsorship)
     {
@@ -70,11 +75,7 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<Sponsorship?> GetPendingRequestAsync(int sponsorId, int beneficiaryId)
     {
-        return await context.Sponsorships
-            .FirstOrDefaultAsync(s =>
-                s.SponsorId == sponsorId &&
-                s.BeneficiaryId == beneficiaryId &&
-                s.Status == SponsorshipStatus.Requested);
+        return await context.Sponsorships .FirstOrDefaultAsync(s => s.SponsorId == sponsorId && s.BeneficiaryId == beneficiaryId && s.Status == SponsorshipStatus.Requested);
     }
     public async Task SaveChangesAsync()
     {

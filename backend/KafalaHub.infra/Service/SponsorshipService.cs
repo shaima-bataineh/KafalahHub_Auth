@@ -251,6 +251,14 @@ public async Task PauseOverdueSponsorshipsAsync()
         }
     }
 
+
+    public async Task<List<SponsorshipRequestDto>> GetSponsorshipRequestsAsync()
+    {
+        var requests = await sponsorshipRepository.GetSponsorshipRequestsAsync();
+
+        return requests.Select(s => new SponsorshipRequestDto(s.Id,s.BeneficiaryId, s.Beneficiary.FullName,s.Beneficiary.PhotoUrl,s.SponsorId,s.Sponsor.FullName,
+            s.Sponsor.Email,s.MonthlyAmount, s.Beneficiary.MonthlyNeed,s.RequestedAt)).ToList();
+    }
     public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
     {
         var sponsorships = await sponsorshipRepository.GetSponsorshipsBySponsorIdAsync( sponsorId, status);
