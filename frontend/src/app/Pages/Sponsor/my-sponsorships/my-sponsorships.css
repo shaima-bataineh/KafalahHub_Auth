@@ -1,0 +1,40 @@
+.status-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  transform: skew(-8deg);
+  text-transform: capitalize;
+}
+
+/* Active */
+.status-active {
+  color: #087443;
+  background: #d1fae5;
+}
+
+/* Requested */
+.status-requested {
+  color: #946200;
+  background: #fef3c7;
+}
+
+/* Rejected */
+.status-rejected {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+/* Paused */
+.status-paused {
+  color: #475467;
+  background: #eaecf0;
+}
+
+/* Ended */
+.status-ended {
+  color: #6941c6;
+  background: #ede9fe;
+}
