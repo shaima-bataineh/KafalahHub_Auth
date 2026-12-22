@@ -492,4 +492,5 @@ dist/
 
 # Local secrets
 appsettings.Development.json
-
+# Local development settings
+appsettings.Development.json
