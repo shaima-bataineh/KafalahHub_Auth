@@ -1,1 +1,283 @@
-<h1 class="page-title">User management</h1>
+<header class="page-head">
+  <div>
+    <h1 class="page-title">User management</h1>
+    <p class="page-hint">Create case officers and manage who can sign in.</p>
+  </div>
+  @if (!adding()) {
+    <button type="button" class="btn btn-brand" (click)="openForm()">
+      <i class="bi bi-person-plus" aria-hidden="true"></i> Add user
+    </button>
+  }
+</header>
+
+@if (notice()) {
+  <div class="alert alert-success" role="status">{{ notice() }}</div>
+}
+@if (actionError()) {
+  <div class="alert alert-danger" role="alert">{{ actionError() }}</div>
+}
+
+@if (adding()) {
+  <section class="card form-card">
+    <div class="card-header">
+      <h2 class="section-title">Add a user</h2>
+      <p class="page-hint">The person can sign in with this email and password right away.</p>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="addForm" (ngSubmit)="create()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="newName">Full name</label>
+            <input
+              id="newName"
+              class="form-control"
+              formControlName="fullName"
+              autocomplete="off"
+              [class.is-invalid]="
+                addForm.controls.fullName.touched && addForm.controls.fullName.invalid
+              "
+            />
+            <div class="invalid-feedback">Enter a name (up to 100 characters).</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="newEmail">Email</label>
+            <input
+              id="newEmail"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              autocomplete="off"
+              [class.is-invalid]="addForm.controls.email.touched && addForm.controls.email.invalid"
+            />
+            <div class="invalid-feedback">
+              @if (addForm.controls.email.hasError('taken')) {
+                An account with this email already exists.
+              } @else {
+                Enter a valid email (up to 200 characters).
+              }
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="newPhone">Phone number</label>
+            <input
+              id="newPhone"
+              type="tel"
+              inputmode="tel"
+              maxlength="16"
+              class="form-control"
+              formControlName="phoneNumber"
+              autocomplete="off"
+              [class.is-invalid]="
+                addForm.controls.phoneNumber.touched && addForm.controls.phoneNumber.invalid
+              "
+            />
+            <div class="invalid-feedback">{{ phoneError }}</div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="newRole">Role</label>
+            <select id="newRole" class="form-select" formControlName="role">
+              <option value="CaseOfficer">Case officer</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="newPassword">Password</label>
+            <app-password-input
+              inputId="newPassword"
+              autocomplete="new-password"
+              [control]="addForm.controls.password"
+            />
+            <div class="form-text">At least 8 characters. Share it with the user privately.</div>
+          </div>
+        </div>
+
+        @if (formError()) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">{{ formError() }}</div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-brand" [disabled]="saving()">
+            {{ saving() ? 'Creating…' : 'Create account' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+}
+
+<section class="card" [attr.aria-busy]="users.isLoading()">
+  <form class="filters" [formGroup]="filters" (submit)="$event.preventDefault()" role="search">
+    <div class="filter grow">
+      <label class="form-label" for="search">Search</label>
+      <input
+        id="search"
+        type="search"
+        class="form-control"
+        formControlName="search"
+        placeholder="Name or email"
+        autocomplete="off"
+      />
+    </div>
+    <div class="filter">
+      <label class="form-label" for="role">Role</label>
+      <select id="role" class="form-select" formControlName="roleId">
+        <option value="">All roles</option>
+        @for (role of roleOptions(); track role.id) {
+          <option [value]="role.id">{{ roleLabelOf(role.name) }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter">
+      <label class="form-label" for="status">Status</label>
+      <select id="status" class="form-select" formControlName="status">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (users.error(); as error) {
+          <tr>
+            <td colspan="6" class="state" role="alert">
+              {{ errorMessage(error) }}
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm ms-2"
+                (click)="users.reload()"
+              >
+                Retry
+              </button>
+            </td>
+          </tr>
+        } @else if (users.hasValue()) {
+          @for (user of users.value().items; track user.id) {
+            <tr>
+              <td>
+                <div class="who">
+                  <span class="avatar" aria-hidden="true">{{ initialsOf(user.fullName) }}</span>
+                  <div>
+                    <div class="name">
+                      {{ user.fullName }}
+                      @if (isMe(user)) {
+                        <span class="you">You</span>
+                      }
+                    </div>
+                    <div class="email">{{ user.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ user.phoneNumber }}</td>
+              <td>
+                <span class="pill role-{{ user.role }}">{{ roleLabelOf(user.role) }}</span>
+              </td>
+              <td>
+                <span class="pill" [class.on]="user.isActive" [class.off]="!user.isActive">
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>{{ user.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                <div class="row-actions">
+                  <select
+                    #roleSelect
+                    class="form-select form-select-sm"
+                    [attr.aria-label]="'Role of ' + user.fullName"
+                    [value]="user.role"
+                    [disabled]="isMe(user) || busyId() === user.id"
+                    (change)="changeRole(user, roleSelect)"
+                  >
+                    @for (role of roleOptions(); track role.id) {
+                      <option [value]="role.name">{{ roleLabelOf(role.name) }}</option>
+                    }
+                  </select>
+
+                  @if (confirmingId() === user.id) {
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="confirmDeactivate(user)"
+                    >
+                      Yes, deactivate
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      (click)="cancelConfirm()"
+                    >
+                      Cancel
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      [disabled]="isMe(user) || busyId() === user.id"
+                      [attr.title]="isMe(user) ? 'You cannot change your own account' : null"
+                      (click)="toggle(user)"
+                    >
+                      {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="state">No users match these filters.</td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="6" class="state" role="status">Loading users…</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (users.hasValue()) {
+    @let result = users.value();
+    <footer class="pager">
+      <span>{{ range() }}</span>
+      <div class="pager-buttons">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="!result.hasPreviousPage"
+          (click)="goTo(result.pageNumber - 1)"
+        >
+          Previous
+        </button>
+        <span>Page {{ result.pageNumber }} of {{ result.totalPages || 1 }}</span>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="!result.hasNextPage"
+          (click)="goTo(result.pageNumber + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </footer>
+  }
+</section>

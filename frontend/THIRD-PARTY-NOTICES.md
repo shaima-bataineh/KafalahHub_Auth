@@ -10,6 +10,8 @@ Angular handles routing, navigation and dropdowns. The template's demo totals, d
 
 [Start Bootstrap SB Admin](https://github.com/StartBootstrap/startbootstrap-sb-admin) 7.0.7 supplied the top navigation, sidebar structure and dashboard layout. Its original stylesheet includes Bootstrap 5.2.3. The Angular version adapts the layout rules and shares Bootstrap 5.3.8 with Hopewell. [MIT license](licenses/sb-admin.txt).
 
+[Chart.js](https://www.chartjs.org/) renders the staff dashboard charts. Chart.js and its color dependency are MIT licensed. The production build includes third-party license notices.
+
 ## Libraries and fonts
 
 - [Bootstrap 5.3.8](licenses/bootstrap.txt) and [Bootstrap Icons 1.11.3](licenses/bootstrap-icons.txt) come from npm. The project only bundles the Bootstrap partials and icon SVGs listed in `src/styles`. Neither template loads jQuery or Bootstrap JavaScript.

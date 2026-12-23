@@ -1,1 +1,33 @@
-<h1 class="page-title">Dashboard</h1>
+<section aria-labelledby="my-giving" [attr.aria-busy]="stats.isLoading()">
+  <header class="mb-4">
+    <h1 id="my-giving" class="h2 mb-1">My giving</h1>
+    <p class="mb-0">Your donations and active sponsorships in one place.</p>
+  </header>
+  @if (stats.error(); as error) {
+    <div role="alert" class="bg-white rounded p-4 d-flex align-items-center flex-wrap gap-3">
+      {{ errorMessage(error) }}
+      <button type="button" class="btn btn-outline-success btn-sm" (click)="stats.reload()">
+        Retry
+      </button>
+    </div>
+  } @else if (stats.hasValue()) {
+    @let data = stats.value();
+    <div class="stats">
+      <app-stat-card label="Total given" icon="wallet2" [value]="data.totalGiven" unit="JOD" />
+      <app-stat-card
+        label="Active sponsorships"
+        icon="person-heart"
+        color="blue"
+        [value]="data.activeSponsorships"
+      />
+      <app-stat-card
+        label="Payments this year"
+        icon="calendar3"
+        color="violet"
+        [value]="data.paymentsThisYear"
+      />
+    </div>
+  } @else {
+    <p role="status">Loading your giving summary…</p>
+  }
+</section>

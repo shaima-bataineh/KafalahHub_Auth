@@ -1,99 +1,58 @@
-<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+<header class="dashboard-heading">
   <div>
-    <h1 class="h2 mb-1">Dashboard</h1>
-    <p class="mb-0">Sponsorships and donations for December 2026</p>
+    <h1>Dashboard</h1>
+    <p>Sponsorships and donations</p>
   </div>
-  <span class="sample"><i class="bi bi-calendar3 me-2" aria-hidden="true"></i> Sample data</span>
-</div>
-<div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">
-    <div class="card metric">
-      <i class="bi bi-person-heart" aria-hidden="true"></i><span>Active sponsorships</span
-      ><strong>125</strong>
-    </div>
-  </div>
-  <div class="col-6 col-xl-3">
-    <a class="card metric" routerLink="/admin/beneficiaries">
-      <i class="bi bi-people" aria-hidden="true"></i
-      ><span>Children waiting <span class="bi bi-arrow-up-right" aria-hidden="true"></span></span
-      ><strong>{{ waiting.length }}</strong>
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+    <span class="period"
+      ><i class="bi bi-calendar3" aria-hidden="true"></i>{{ reportingMonth }}</span
+    >
+    <a class="reports" routerLink="../donations-reports">
+      <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Donation report
     </a>
   </div>
-  <div class="col-6 col-xl-3">
-    <div class="card metric">
-      <i class="bi bi-wallet2" aria-hidden="true"></i><span>Given this month</span
-      ><strong>{{ latest.total | jod }}</strong>
+</header>
+
+<section aria-label="Key metrics" [attr.aria-busy]="stats.isLoading()">
+  @if (stats.error(); as error) {
+    <div role="alert" class="dashboard-state">
+      {{ errorMessage(error) }}
+      <button class="btn btn-outline-success btn-sm" (click)="stats.reload()">Retry</button>
     </div>
-  </div>
-  <div class="col-6 col-xl-3">
-    <div class="card metric">
-      <i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span>Collection rate</span
-      ><strong>92%</strong>
+  } @else if (stats.hasValue()) {
+    @let data = stats.value();
+    <div class="metrics">
+      <app-stat-card
+        label="Active sponsorships"
+        icon="person-heart"
+        [value]="data.activeSponsorships"
+      />
+      <app-stat-card
+        label="Children waiting"
+        icon="people"
+        color="orange"
+        [value]="data.childrenWaiting"
+      />
+      <app-stat-card
+        label="Donations this month"
+        icon="wallet2"
+        color="blue"
+        [value]="data.donationsThisMonth"
+        unit="JOD"
+      />
+      <app-stat-card
+        label="Collection rate"
+        icon="graph-up-arrow"
+        color="violet"
+        [value]="data.collectionRate"
+        unit="%"
+      />
     </div>
-  </div>
-</div>
-<div class="row g-3">
-  <div class="col-xl-7">
-    <section class="card">
-      <h2>Monthly donations</h2>
-      <p>Last six months in JOD</p>
-      <div class="trend">
-        <svg viewBox="-8 0 516 190" aria-hidden="true" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#10af7d" stop-opacity=".28" />
-              <stop offset="100%" stop-color="#10af7d" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0 30H500 M0 80H500 M0 130H500 M0 180H500"
-            stroke="#dce3ea"
-            stroke-dasharray="5 4"
-            fill="none"
-          />
-          <polygon [attr.points]="'0,180 ' + points + ' 500,180'" fill="url(#area)" />
-          <polyline
-            [attr.points]="points"
-            stroke="#0d9569"
-            fill="none"
-            stroke-width="3.5"
-            stroke-linejoin="round"
-          />
-          @for (month of months; track month.name; let i = $index) {
-            <circle
-              [attr.cx]="i * 100"
-              [attr.cy]="180 - month.total / 20"
-              r="5"
-              stroke="#0d9569"
-              stroke-width="3"
-              fill="white"
-            />
-          }
-        </svg>
-        <div class="d-flex justify-content-between">
-          @for (month of months; track month.name) {
-            <div class="month">
-              {{ month.name }}<strong>{{ month.total }}</strong>
-            </div>
-          }
-        </div>
-      </div>
-    </section>
-  </div>
-  <div class="col-xl-5">
-    <section class="card">
-      <h2>Giving by category</h2>
-      <p>2026 totals in JOD</p>
-      @for (category of categories; track category.name) {
-        <div class="bar mb-3">
-          <div class="d-flex justify-content-between">
-            <span>{{ category.name }}</span><strong>{{ category.total | jod }}</strong>
-          </div>
-          <div class="track">
-            <div [style.width.%]="(100 * category.total) / largestCategory"></div>
-          </div>
-        </div>
-      }
-    </section>
-  </div>
+  } @else {
+    <p role="status" class="dashboard-state">Loading dashboard…</p>
+  }
+</section>
+<div class="charts">
+  <app-donation-chart kind="monthly" />
+  <app-donation-chart kind="categories" />
 </div>

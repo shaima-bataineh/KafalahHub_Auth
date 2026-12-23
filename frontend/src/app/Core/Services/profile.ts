@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { UserProfile } from '../../Models/user';
 import { Auth } from './auth';
@@ -11,12 +11,17 @@ import { Auth } from './auth';
 export class Profile {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(Auth);
+  private readonly reload = new BehaviorSubject<void>(undefined);
 
   readonly current = toSignal(
-    toObservable(this.auth.session).pipe(
-      map((session) => session?.email ?? null),
-      distinctUntilChanged(), // a token refresh must not reload the profile
-      switchMap((email) =>
+    combineLatest([
+      toObservable(this.auth.session).pipe(
+        map((session) => session?.email ?? null),
+        distinctUntilChanged(), // a token refresh must not reload the profile
+      ),
+      this.reload,
+    ]).pipe(
+      switchMap(([email]) =>
         email
           ? this.http.get<UserProfile>(`${environment.apiUrl}/users/me`).pipe(catchError(() => of(null)))
           : of(null),
@@ -24,4 +29,9 @@ export class Profile {
     ),
     { initialValue: null },
   );
+
+  /** Loads the profile again, for example after the user edited it. */
+  refresh(): void {
+    this.reload.next();
+  }
 }

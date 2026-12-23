@@ -1,1 +1,75 @@
-<h1 class="page-title">Donations &amp; reports</h1>
+<header class="heading">
+  <a routerLink="../dashboard"><i class="bi bi-arrow-left" aria-hidden="true"></i> Dashboard</a>
+  <h1>Donation report</h1>
+  <p>Export paid donations and sponsorship payments for a date range.</p>
+</header>
+
+<div class="report-grid">
+  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()" class="sheet">
+    <fieldset [disabled]="busy()">
+      <legend>Reporting period</legend>
+      <div class="presets">
+        @for (option of presets; track option.label) {
+          <button
+            type="button"
+            (click)="select(option)"
+            [attr.aria-pressed]="selection().from === option.from && selection().to === option.to"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <div class="dates">
+        <div>
+          <label for="from">From</label>
+          <input
+            class="form-control"
+            type="date"
+            required
+            id="from"
+            formControlName="from"
+            aria-describedby="range-help range-errors"
+            [attr.aria-invalid]="form.touched && form.invalid"
+          />
+        </div>
+        <div>
+          <label for="to">To</label>
+          <input
+            class="form-control"
+            type="date"
+            required
+            id="to"
+            formControlName="to"
+            aria-describedby="range-help range-errors"
+            [attr.aria-invalid]="form.touched && form.invalid"
+          />
+        </div>
+      </div>
+      <p id="range-help">Includes both dates, from midnight to the end of the day (UTC).</p>
+      <div id="range-errors" role="alert">
+        @if (form.hasError('reversed')) {
+          The end date must be on or after the start date.
+        } @else if (form.hasError('invalidYear')) {
+          Enter a valid four-digit year.
+        } @else if (form.touched && form.invalid) {
+          Select both dates to continue.
+        }
+      </div>
+      <button class="export" type="submit">
+        <i class="bi bi-download" aria-hidden="true"></i>
+        {{ busy() ? 'Preparing PDF…' : 'Download PDF' }}
+      </button>
+    </fieldset>
+    @if (error()) {
+      <p role="alert" class="text-danger mt-3">{{ error() }}</p>
+    } @else if (downloaded()) {
+      <p role="status" class="success mt-3">Download started · {{ downloaded() }}</p>
+    }
+  </form>
+  <section class="sheet contents" aria-labelledby="contents">
+    <div class="file"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></div>
+    <h2 id="contents">Inside the report</h2>
+    <p>Payment date, sponsor, child or need category, amount in JOD and gateway reference.</p>
+    <p>For administrators and case officers only. Keep downloaded reports private.</p>
+  </section>
+</div>
