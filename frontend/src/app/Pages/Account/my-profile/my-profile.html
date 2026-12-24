@@ -44,13 +44,16 @@
                 id="phoneNumber"
                 class="form-control"
                 formControlName="phoneNumber"
+                type="tel"
+                inputmode="tel"
+                maxlength="16"
                 autocomplete="tel"
                 [class.is-invalid]="
                   profileForm.controls.phoneNumber.touched &&
                   profileForm.controls.phoneNumber.invalid
                 "
               />
-              <div class="invalid-feedback">Enter your phone number (up to 20 characters).</div>
+              <div class="invalid-feedback">{{ phoneError }}</div>
             </div>
           </div>
 

@@ -1,5 +1,5 @@
-import { Component, inject, input, computed, linkedSignal } from '@angular/core';
-import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PreviewCatalog } from '../../Core/Services/preview-catalog';
 import { Reveal } from '../../Shared/Directive/reveal';
 

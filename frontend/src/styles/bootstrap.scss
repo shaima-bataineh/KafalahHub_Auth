@@ -2,6 +2,8 @@
 @import 'bootstrap/scss/functions';
 $input-focus-border-color: #16a34a;
 $input-focus-box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.18);
+$form-select-focus-border-color: #16a34a;
+$form-select-focus-box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.18);
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
 @import 'bootstrap/scss/maps';
@@ -25,3 +27,4 @@ $input-focus-box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.18);
 @import 'bootstrap/scss/utilities/api';
 @import 'bootstrap/scss/carousel';
 @import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/spinners';

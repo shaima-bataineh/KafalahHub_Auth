@@ -8,4 +8,4 @@ import { Reveal } from '../../../Shared/Directive/reveal';
   templateUrl: './hero.html',
   styleUrl: './hero.css',
 })
-export class Hero {}
+export class Hero { }

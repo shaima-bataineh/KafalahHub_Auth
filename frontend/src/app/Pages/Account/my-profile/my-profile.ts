@@ -8,6 +8,7 @@ import { passwordsMatch } from '../../../Core/Validators/passwords-match';
 import { UserRole } from '../../../Models/auth';
 import { UserProfile } from '../../../Models/user';
 import { PasswordInput } from '../../../Shared/Components/password-input/password-input';
+import { PHONE_ERROR, phoneValidators } from '../../../Core/Validators/phone';
 
 type Notice = { kind: 'success' | 'danger'; text: string } | null;
 
@@ -28,6 +29,7 @@ export class MyProfile {
   protected readonly savingProfile = signal(false);
   protected readonly savingPassword = signal(false);
 
+  protected readonly phoneError = PHONE_ERROR;
   protected readonly initials = computed(() => initialsOf(this.profile()?.fullName ?? ''));
   protected readonly roleLabel = computed(() => {
     const role = this.profile()?.role as UserRole | undefined;
@@ -36,7 +38,7 @@ export class MyProfile {
 
   protected readonly profileForm = this.fb.group({
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
-    phoneNumber: ['', [Validators.required, Validators.maxLength(20)]],
+    phoneNumber: ['', phoneValidators],
   });
 
   protected readonly passwordForm = this.fb.group(

@@ -10,11 +10,10 @@ import { Router, RouterLink } from '@angular/router';
 import { Registration } from '../../Core/Services/registration';
 import { apiErrorMessage } from '../../Core/Utils/api-error';
 import { passwordsMatch } from '../../Core/Validators/passwords-match';
+import { phoneValidators } from '../../Core/Validators/phone';
 import { Brand } from '../../Shared/Components/brand/brand';
 import { PasswordInput } from '../../Shared/Components/password-input/password-input';
 
-/** Digits with an optional leading + (the API does the full phone check). */
-const PHONE_PATTERN = /^\+?[0-9\s-]{8,16}$/;
 
 @Component({
   selector: 'app-register',
@@ -41,7 +40,7 @@ export class Register {
     account: this.fb.group({
       fullName: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
+      phoneNumber: ['', phoneValidators],
     }),
     security: this.fb.group(
       {

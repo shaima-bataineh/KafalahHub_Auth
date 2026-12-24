@@ -1,6 +1,6 @@
-import { Component, inject, linkedSignal, computed } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { PreviewCatalog } from '../../Core/Services/preview-catalog';
 import { ChildCard } from '../../Shared/Components/child-card/child-card';
 import { Pagination } from '../../Shared/Components/pagination/pagination';

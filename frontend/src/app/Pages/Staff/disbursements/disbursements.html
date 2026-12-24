@@ -1,1 +1,172 @@
-<h1 class="page-title">Disbursements</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <h1 class="h3 mb-0">Disbursements</h1>
+
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    @if (isCaseOfficer()) {
+      <button type="button" class="add-disbursement-btn" (click)="openDialog()">
+        Add Disbursement
+      </button>
+    }
+
+    <div class="d-flex align-items-center gap-2">
+      <label for="statusFilter" class="form-label mb-0 text-muted small fw-semibold">Status:</label>
+
+      <select id="statusFilter" class="form-select form-select-sm" style="width: auto; min-width: 160px;"
+        [(ngModel)]="status" (ngModelChange)="filterByStatus($event)">
+        <option value="">All</option>
+        <option value="Requested">Requested</option>
+        <option value="Approved">Approved</option>
+        <option value="Paid">Paid</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (actionError()) {
+<div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+  <span>{{ actionError() }}</span>
+  <button type="button" class="btn-close" aria-label="Close" (click)="actionError.set('')"></button>
+</div>
+}
+
+@if (loading()) {
+<div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
+  <div class="spinner-border text-success" aria-hidden="true"></div>
+  <span>Loading disbursements...</span>
+</div>
+} @else if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+} @else {
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Beneficiary</th>
+        <th scope="col">Category</th>
+        <th scope="col">Amount</th>
+        <th scope="col">Status</th>
+        <th scope="col">Requested By</th>
+        <th scope="col" class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+      <tr role="button" (click)="goToDetails(item.id)">
+        <td>{{ item.beneficiaryName }}</td>
+        <td>{{ item.needCategoryName }}</td>
+        <td>{{ item.amount| currency :'JOD' }}</td>
+        <td>
+          <span [class]="'badge rounded-pill ' + getStatusBadgeClass(item.status)">
+            {{ item.status }}
+          </span>
+        </td>
+        <td>{{ item.requestedByName }}</td>
+        <td class="text-end" (click)="$event.stopPropagation()">
+          @if(isAdmin()&& item.status === 'Requested')
+          {
+          <div class="d-inline-flex gap-2">
+            <button type="button" class="btn btn-success btn-sm" [disabled]="item.status !== 'Requested'"
+              (click)="confirmApproveDisbursement(item.id, approveDialog)">
+              Approve
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm" [disabled]="item.status !== 'Requested'"
+              (click)="confirmRejectDisbursement(item.id, rejectDialog)">
+              Reject
+            </button>
+          </div>}
+          @else{
+          @if (item.status === 'Approved')
+          { <div class="d-inline-flex gap-2">
+            <button type="button" class="btn btn-primary btn-sm" (click)="confirmMarkAsPaid(item.id, payDialog)">
+              Mark as Paid
+            </button>
+
+          </div>}
+          @if (item.status === 'Requested')
+          { <div class="d-inline-flex gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="openUpdateDiloge(item.id)">
+              Edit
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm"
+              (click)="confirmDeleteDisbursement(item.id, deleteDialog)">
+              Delete
+            </button>
+          </div>}
+
+          }
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="6" class="text-center text-muted py-4">
+          No disbursements found.
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+
+</div>
+}
+
+<app-pagination-controls label="Disbursements" [totalCount]="totalCount()" [currentPage]="currentPage()"
+  [totalPages]="totalPage()" [loading]="loading()" (previous)="previousPage()" (next)="nextPage()" />
+
+<!-- <div class="card mt-4 p-3 shadow-sm">
+  <app-disbursment-form />
+</div> -->
+
+
+<ng-template #approveDialog>
+  <h2 mat-dialog-title>Approve Disbursement</h2>
+  <mat-dialog-content>
+    <p class="mb-3">Are you sure you want to approve this disbursement? Choose the funding source:</p>
+    <label for="fundingSourceSelect" class="form-label fw-semibold">Funding Source</label>
+    <select id="fundingSourceSelect" class="form-select" [(ngModel)]="selectedFundingSource">
+      <option value="Sponsorship">Sponsorship</option>
+      <option value="NeedCategory">Need Category</option>
+    </select>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true">Approve</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #rejectDialog>
+  <h2 mat-dialog-title>Reject Disbursement</h2>
+  <mat-dialog-content>
+    <p class="mb-3">Please provide a reason for rejecting this disbursement:</p>
+    <label for="rejectReasonInput" class="form-label fw-semibold">Rejection Reason</label>
+    <textarea id="rejectReasonInput" class="form-control" rows="3" maxlength="500"
+      placeholder="Enter rejection reason..." [(ngModel)]="rejectReason"></textarea>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true" [disabled]="!rejectReason.trim()">Reject</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #payDialog>
+  <h2 mat-dialog-title>Mark as Paid</h2>
+  <mat-dialog-content>
+    <p class="mb-0">Are you sure you want to mark this disbursement as paid?</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true">Confirm Payment</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #deleteDialog>
+  <h2 mat-dialog-title>Delete Disbursement</h2>
+  <mat-dialog-content>
+    <p class="mb-0">Are you sure you want to delete this disbursement request? This action cannot be undone.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true">Delete</button>
+  </mat-dialog-actions>
+
+</ng-template>
