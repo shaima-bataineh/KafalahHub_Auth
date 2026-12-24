@@ -493,3 +493,4 @@ dist/
 # Local secrets
 appsettings.Development.json
 
+backend/KafalaHub.API/wwwroot/uploads/

@@ -1,4 +1,6 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Service;
 using KafalaHub.infra.Service;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +16,7 @@ namespace KafalaHub.API.Controllers
     {
         [HttpGet]
         [AllowAnonymous]
-       public async Task<ActionResult<List<NeedCategoryResponseDto>>> GetAll()
+        public async Task<ActionResult<List<NeedCategoryResponseDto>>> GetAll()
         {
             var categories = await categoryService.GetAllAsync();
             return Ok(categories);
@@ -37,7 +39,7 @@ namespace KafalaHub.API.Controllers
         );
         }
         [HttpPut("{id:int}")]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> Update(int id, UpdateNeedCategoryDto dto)
         {
             await categoryService.UpdateAsync(id, dto);
@@ -45,11 +47,26 @@ namespace KafalaHub.API.Controllers
         }
 
         [HttpDelete("{id:int}")]
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> Delete(int id)
         {
             await categoryService.DeleteAsync(id);
             return NoContent();
         }
+        [HttpPut("{id:int}/image")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<NeedCategoryResponseDto>> SetImage(int id, IFormFile image)
+        {
+            if (image is null) throw new InvalidFileException("Image file is required.");
+
+            await using var stream = image.OpenReadStream();
+            var file = new FileUploadDto(stream, image.FileName, image.ContentType, image.Length);
+            return Ok(await categoryService.SetImageAsync(id, file));
+        }
+
+        [HttpDelete("{id:int}/image")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<NeedCategoryResponseDto>> RemoveImage(int id)
+            => Ok(await categoryService.RemoveImageAsync(id));
     }
 }
