@@ -1,6 +1,8 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NeedCategoryService } from '../../Core/Services/need-category';
+import { NeedCategory } from '../../Models/need-category';
 import { PreviewCatalog } from '../../Core/Services/preview-catalog';
 import { Reveal } from '../../Shared/Directive/reveal';
 import { Hero } from './hero/hero';
@@ -14,11 +16,12 @@ const SLIDE_INTERVAL_MS = 4000;
   styleUrl: './home.css',
 })
 export class Home {
-  private readonly catalog = inject(PreviewCatalog);
+  private readonly needCategoryService = inject(NeedCategoryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
 
-  protected readonly causes = this.catalog.categories.slice(0, 3);
+  protected readonly causes = signal<NeedCategory[]>([]);
+  private readonly catalog = inject(PreviewCatalog);
   protected readonly slides = this.catalog.testimonialSlides;
   protected readonly stars = [1, 2, 3, 4, 5];
   protected readonly current = signal(0);
@@ -32,6 +35,15 @@ export class Home {
       }, SLIDE_INTERVAL_MS);
       this.destroyRef.onDestroy(() => clearInterval(id));
     }
+
+    this.needCategoryService.getAll().subscribe({
+  next: (data) => {
+    this.causes.set(data.slice(0, 3));
+  },
+  error: (err) => {
+    console.error('Error loading need categories:', err);
+  }
+});
   }
 
   protected go(index: number) {

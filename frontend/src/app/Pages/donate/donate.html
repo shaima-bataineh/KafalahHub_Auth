@@ -1,14 +1,19 @@
 <section class="container inner-page">
   <div class="row gy-4 gx-lg-5 align-items-center">
     <div class="col-lg-6" appReveal="zoom-in">
+      @if (selected(); as selectedCategory) {
       <img
-        [src]="'images/' + selected().name.toLowerCase() + '.webp'"
+        [src]="'images/' + selectedCategory.name.toLowerCase() + '.webp'"
         alt=""
         width="800"
         height="520"
       />
-      <h2 class="mt-4 h4">{{ selected().name }}</h2>
-      <p class="section-sub" aria-live="polite">{{ selected().description }}</p>
+      
+      <h2 class="mt-4 h4">{{ selectedCategory.name }}</h2>
+      <p class="section-sub" aria-live="polite">{{ selectedCategory.description }}</p>
+      }@else{
+        <p>Loading categories...</p>
+      }
     </div>
     <div class="col-lg-6" appReveal revealDelay="120">
       <div class="panel p-4 p-sm-5">
@@ -17,7 +22,7 @@
         <fieldset>
           <legend class="fs-6 fw-bold">Choose a cause</legend>
           <div class="d-flex flex-wrap gap-2">
-            @for (cause of categories; track cause.id) {
+            @for (cause of categories(); track cause.id) {
               <button
                 class="btn btn-outline-success rounded-pill"
                 [class.active]="selectedId() === cause.id"
