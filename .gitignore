@@ -492,10 +492,6 @@ dist/
 
 # Local secrets
 appsettings.Development.json
-<<<<<<< HEAD
+
 # Uploaded runtime files
 backend/KafalaHub.API/wwwroot/uploads/
-=======
-
-backend/KafalaHub.API/wwwroot/uploads/
->>>>>>> origin/main
