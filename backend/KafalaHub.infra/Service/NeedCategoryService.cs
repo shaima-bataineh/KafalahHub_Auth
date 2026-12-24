@@ -5,12 +5,14 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
-
+using KafalaHub.Core.Storage;
+using KafalaHub.Core.Storage;
+using KafalaHub.Core.DTOs.Disbursement;
 namespace KafalaHub.infra.Service
 {
     public class NeedCategoryService(INeedCategoryRepository needCategoryRepository,
         IValidator<CreateNeedCategoryDto> validator,
-        IValidator<UpdateNeedCategoryDto> updatevalidator) : INeedCategoryService
+        IValidator<UpdateNeedCategoryDto> updatevalidator, IFileStorageService fileStorage) : INeedCategoryService
     {
         public async Task<List<NeedCategoryResponseDto>> GetAllAsync()
         {
@@ -78,11 +80,11 @@ namespace KafalaHub.infra.Service
             await needCategoryRepository.UpdateAsync(category);
 
             return category.ToDto();
-           /* return new NeedCategoryResponseDto(
-                category.Id,
-                category.Name,
-                category.Description);
-           */
+            /* return new NeedCategoryResponseDto(
+                 category.Id,
+                 category.Name,
+                 category.Description);
+            */
         }
 
         public async Task<NeedCategoryResponseDto> DeleteAsync(int id)
@@ -97,6 +99,7 @@ namespace KafalaHub.infra.Service
                     "Cannot delete this category because it is being used by other records.");
 
             await needCategoryRepository.DeleteAsync(id);
+            fileStorage.DeleteFile(category.ImageUrl);
 
             return category.ToDto();
         }
@@ -106,12 +109,36 @@ namespace KafalaHub.infra.Service
              category.Description
              );
         */
+        public async Task<NeedCategoryResponseDto> SetImageAsync(int id, FileUploadDto file)
+        {
+            var category = await needCategoryRepository.GetByIdAsync(id)
+                ?? throw new NotFoundException("Category not found.");
 
+            var oldUrl = category.ImageUrl;
+            category.ImageUrl = await fileStorage.SaveCategoryImageAsync(file);
+            await needCategoryRepository.UpdateAsync(category);
+            fileStorage.DeleteFile(oldUrl);   // remove the replaced file
+
+            return category.ToDto();
+        }
+
+        public async Task<NeedCategoryResponseDto> RemoveImageAsync(int id)
+        {
+            var category = await needCategoryRepository.GetByIdAsync(id)
+                ?? throw new NotFoundException("Category not found.");
+
+            var oldUrl = category.ImageUrl;
+            category.ImageUrl = null;
+            await needCategoryRepository.UpdateAsync(category);
+            fileStorage.DeleteFile(oldUrl);
+
+            return category.ToDto();
+        }
 
 
 
 
     }
 
- 
-    }
+
+}

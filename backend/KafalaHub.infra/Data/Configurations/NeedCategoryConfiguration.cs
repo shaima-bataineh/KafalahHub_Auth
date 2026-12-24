@@ -19,6 +19,7 @@ namespace KafalaHub.infra.Data.Configurations
 
             builder.Property(nc => nc.Description)
                    .HasMaxLength(500);
+            builder.Property(nc => nc.ImageUrl).HasMaxLength(300);
         }
     }
 }

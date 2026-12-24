@@ -84,7 +84,7 @@
       ></a>
     </div>
     <div class="row g-4">
-      @for (cause of causes; track cause.id) {
+      @for (cause of causes(); track cause.id) {
         <div class="col-md-4" appReveal [revealDelay]="$index * 100">
           <a class="cause-card panel" routerLink="/donate" [queryParams]="{ category: cause.id }">
             <div class="cause-img">
