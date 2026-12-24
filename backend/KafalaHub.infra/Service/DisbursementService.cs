@@ -218,10 +218,7 @@ namespace KafalaHub.infra.Service
             if (disbursement.Status != DisbursementStatus.Requested)
                 throw new ArgumentException(
                     $"Cannot update a disbursement in '{disbursement.Status}' status. Only Requested disbursements can be updated.");
-            if (dto.Invoice is not null)
-            {
-                disbursement.InvoiceUrl = await fileStorageService.SaveInvoiceAsync(dto.Invoice);
-            }
+
             if (!await disbursementRepository.BeneficiaryExistsAsync(dto.BeneficiaryId))
                 throw new NotFoundException($"Beneficiary {dto.BeneficiaryId} was not found.");
 
