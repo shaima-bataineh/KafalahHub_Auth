@@ -1,15 +1,16 @@
 export interface NeedCategory {
-    id:number;
-    name:string;
-    description: string | null;
+  id: number;
+  name: string;
+  description: string | null;
 }
 
-export interface CreateNeedCategoryRequest{
-    name: string;
-    description: string | null;
+export interface CreateNeedCategoryRequest {
+  name: string;
+  description: string | null;
 }
 
-export interface UpdateNeedCategoryRequest{
-    name: string;
-    description: string | null;
+export interface UpdateNeedCategoryRequest {
+  name: string;
+  description: string | null;
 }
+

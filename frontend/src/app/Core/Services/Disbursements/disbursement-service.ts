@@ -7,7 +7,6 @@ import {
   BeneficiaryLookupDto,
   CreateDisbursementDto,
   DisbursementDto,
-  NeedCategoryDto,
   RejectDisbursementDto,
   UpdateDisbursementDto,
 } from '../../../Models/disbursement';
@@ -80,7 +79,7 @@ export class DisbursementService {
     return this.http.get<BeneficiaryLookupDto[]>(`${environment.apiUrl}/Beneficiaries/lookup`);
   }
 
-  getNeedCategories() {
-    return this.http.get<NeedCategoryDto[]>(`${environment.apiUrl}/NeedCategories`);
-  }
+  // getNeedCategories() {
+  //   return this.http.get<NeedCategoryDto[]>(`${environment.apiUrl}/NeedCategories`);
+  // }
 }

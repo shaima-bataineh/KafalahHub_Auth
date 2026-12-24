@@ -33,7 +33,7 @@ export abstract class Pagination<T> implements OnInit {
           this.totalCount.set(data.totalCount);
           this.totalPage.set(data.totalPages);
           console.log(data + "sssssssssss");
-        },  
+        },
         error: (error) => {
           console.error('Failed to load items:', error);
           this.error.set('Failed to load items');

@@ -15,6 +15,12 @@ export const sponsorRoutes: Routes = [
       import('./my-sponsorships/my-sponsorships').then((m) => m.MySponsorships),
   },
   {
+    path: 'sponsorships/:id',
+    title: 'My sponsorships | KafalaHub',
+    loadComponent: () =>
+      import('../sponsership-payments/sponsership-payments').then((m) => m.SponsershipPayments),
+  },
+  {
     path: 'children',
     title: 'Browse children | KafalaHub',
     loadComponent: () =>

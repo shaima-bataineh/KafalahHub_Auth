@@ -42,5 +42,11 @@ export const staffRoutes: Routes = [
     loadComponent: () =>
       import('./donations-reports/donations-reports').then((m) => m.DonationsReports),
   },
+  {
+    path: 'donations-staff',
+    title: 'Donations |  KafalaHub',
+    loadComponent: () =>
+      import('./Donations/donations-staff/donations-staff').then((m) => m.DonationsStaff),
+  },
   profileRoute,
 ];

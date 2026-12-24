@@ -68,9 +68,3 @@ export interface BeneficiaryLookupDto {
   id: number;
   fullName: string;
 }
-
-export interface NeedCategoryDto {
-  id: number;
-  name: string;
-  description: string | null;
-}
