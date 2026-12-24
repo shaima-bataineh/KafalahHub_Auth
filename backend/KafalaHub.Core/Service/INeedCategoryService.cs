@@ -1,4 +1,5 @@
 ﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Disbursement;
 
 namespace KafalaHub.Core.Service
 {
@@ -10,6 +11,8 @@ namespace KafalaHub.Core.Service
         Task<NeedCategoryResponseDto> UpdateAsync(
             int id, UpdateNeedCategoryDto dto);
         Task<NeedCategoryResponseDto> DeleteAsync(int id);
+        Task<NeedCategoryResponseDto> SetImageAsync(int id, FileUploadDto file);
+        Task<NeedCategoryResponseDto> RemoveImageAsync(int id);
 
     }
 }

@@ -259,6 +259,10 @@ namespace KafalaHub.infra.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -357,7 +361,7 @@ namespace KafalaHub.infra.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("KafalaHub.Core.Entities.Role", b =>
+            modelBuilder.Entity("KafalaHub.Core.Entities.Roles", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -624,7 +628,7 @@ namespace KafalaHub.infra.Migrations
 
             modelBuilder.Entity("KafalaHub.Core.Entities.User", b =>
                 {
-                    b.HasOne("KafalaHub.Core.Entities.Role", "Role")
+                    b.HasOne("KafalaHub.Core.Entities.Roles", "Role")
                         .WithMany("Users")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -647,7 +651,7 @@ namespace KafalaHub.infra.Migrations
                     b.Navigation("BeneficiaryNeeds");
                 });
 
-            modelBuilder.Entity("KafalaHub.Core.Entities.Role", b =>
+            modelBuilder.Entity("KafalaHub.Core.Entities.Roles", b =>
                 {
                     b.Navigation("Users");
                 });
