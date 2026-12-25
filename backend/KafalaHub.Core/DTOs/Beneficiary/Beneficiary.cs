@@ -122,3 +122,19 @@ namespace KafalaHub.Core.DTOs.Beneficiary
     //lookup
     public record BeneficiaryLookupResponse(int Id, string FullName);
 }
+
+// need to update info of beneficiary
+// Request to update beneficiary information
+public record UpdateBeneficiaryRequest(
+    string? FullName,
+    string? FirstName,
+    DateOnly? DateOfBirth,
+    Gender? Gender,
+    string? City,
+    string? GuardianName,
+    string? GuardianPhone,
+    string? SchoolGrade,
+    string? Story,
+    decimal? MonthlyNeed,
+    List<int>? NeedCategoryIds
+);

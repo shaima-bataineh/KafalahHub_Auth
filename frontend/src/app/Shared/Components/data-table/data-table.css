@@ -1,0 +1,41 @@
+.table-responsive {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+table {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+thead {
+  background-color: #f8fafc;
+}
+
+th {
+  color: #475569;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 16px 20px;
+  white-space: nowrap;
+}
+
+td {
+  color: #334155;
+  padding: 16px 20px;
+  vertical-align: middle;
+}
+
+tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+tbody tr:last-child {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background-color: #f8fafc;
+}

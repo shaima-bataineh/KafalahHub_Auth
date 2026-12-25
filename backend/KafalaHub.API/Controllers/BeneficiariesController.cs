@@ -90,11 +90,11 @@ namespace KafalaHub.API.Controllers
 
         //10
         [HttpGet]
-        [Authorize(Roles ="Admin,CaseOfficer")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
         public async Task<ActionResult<List<BeneficiaryListResponse>>> GetAllBeneficiaries(
-            [FromQuery] BeneficiaryStatus? status, CancellationToken ct =default)
+            [FromQuery] BeneficiaryStatus? status, CancellationToken ct = default)
         {
-            var result = await beneficiaryService.GetAllBeneficiariesAsync(status,ct);
+            var result = await beneficiaryService.GetAllBeneficiariesAsync(status, ct);
             return Ok(result);
         }
         //get/api/Beneficiaries/lookup
@@ -114,7 +114,7 @@ namespace KafalaHub.API.Controllers
         // FR-10: Update beneficiary status
         [HttpPut("{id:int}/status")]
         [Authorize(Roles = "Admin,CaseOfficer")]
-        public async Task<IActionResult> UpdateBeneficiaryStatus(int id,[FromBody] UpdateBeneficiaryStatusRequest request,
+        public async Task<IActionResult> UpdateBeneficiaryStatus(int id, [FromBody] UpdateBeneficiaryStatusRequest request,
             CancellationToken ct)
         {
             await beneficiaryService.UpdateBeneficiaryStatusAsync(
@@ -157,21 +157,83 @@ namespace KafalaHub.API.Controllers
 
             return Ok(result);
         }
-    }
 
-    public class CreateBeneficiaryFormRequest
-    {
-        public string FullName { get; set; } = "";
-        public string FirstName { get; set; } = "";
-        public DateOnly DateOfBirth { get; set; }
-        public Gender Gender { get; set; }
-        public string City { get; set; } = "";
-        public string GuardianName { get; set; } = "";
-        public string GuardianPhone { get; set; } = "";
-        public string SchoolGrade { get; set; } = "";
-        public string Story { get; set; } = "";
-        public decimal MonthlyNeed { get; set; }
-        public List<int> NeedCategoryIds { get; set; } = new();
-        public IFormFile? Photo { get; set; }
+        // PATCH /api/Beneficiaries/{id}
+        [HttpPatch("{id:int}")]
+        [Authorize(Roles = "Admin,CaseOfficer")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UpdateBeneficiary(
+            int id,
+            [FromForm] UpdateBeneficiaryFormRequest request,
+            CancellationToken ct)
+        {
+            var beneficiaryRequest = new UpdateBeneficiaryRequest(
+                request.FullName,
+                request.FirstName,
+                request.DateOfBirth,
+                request.Gender,
+                request.City,
+                request.GuardianName,
+                request.GuardianPhone,
+                request.SchoolGrade,
+                request.Story,
+                request.MonthlyNeed,
+                request.NeedCategoryIds
+            );
+
+            FileUploadDto? photo = null;
+
+            if (request.Photo is not null)
+            {
+                photo = new FileUploadDto(
+                    request.Photo.OpenReadStream(),
+                    request.Photo.FileName,
+                    request.Photo.ContentType,
+                    request.Photo.Length
+                );
+            }
+
+            await beneficiaryService.UpdateBeneficiaryAsync(
+                id,
+                beneficiaryRequest,
+                photo,
+                ct
+            );
+
+            return NoContent();
+        }
     }
+        public class CreateBeneficiaryFormRequest
+        {
+            public string FullName { get; set; } = "";
+            public string FirstName { get; set; } = "";
+            public DateOnly DateOfBirth { get; set; }
+            public Gender Gender { get; set; }
+            public string City { get; set; } = "";
+            public string GuardianName { get; set; } = "";
+            public string GuardianPhone { get; set; } = "";
+            public string SchoolGrade { get; set; } = "";
+            public string Story { get; set; } = "";
+            public decimal MonthlyNeed { get; set; }
+            public List<int> NeedCategoryIds { get; set; } = new();
+            public IFormFile? Photo { get; set; }
+        }
+
+        public class UpdateBeneficiaryFormRequest
+        {
+            public string? FullName { get; set; }
+            public string? FirstName { get; set; }
+            public DateOnly? DateOfBirth { get; set; }
+            public Gender? Gender { get; set; }
+            public string? City { get; set; }
+            public string? GuardianName { get; set; }
+            public string? GuardianPhone { get; set; }
+            public string? SchoolGrade { get; set; }
+            public string? Story { get; set; }
+            public decimal? MonthlyNeed { get; set; }
+            public List<int>? NeedCategoryIds { get; set; }
+            public IFormFile? Photo { get; set; }
+        }
+
+    
 }

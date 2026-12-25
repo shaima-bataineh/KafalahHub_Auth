@@ -1,10 +1,14 @@
 <a class="panel" [routerLink]="['/children', child().id]">
   @if (child().photoUrl; as photo) {
-    <img [src]="photo" width="800" height="520" alt="" loading="lazy" />
+    <img [src]="apiBaseUrl+photo" width="800" height="520" alt="" loading="lazy" />
   }
   <div class="p-4 d-flex flex-column flex-grow-1">
     <h2 class="h4">{{ child().firstName }}, {{ child().age }}</h2>
     <span class="city"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ child().city }}</span>
+    <span class=" rounded-pill bg-success-subtle text-success align-self-start mt-2 px-3 py-2 fw-medium">
+  <i class=" bi-check-circle-fill me-1"></i>
+  {{ child().status }}
+</span>
     <p class="my-3">{{ child().story }}</p>
     <span class="mt-auto fw-bold"
       >View profile <i class="bi bi-arrow-right" aria-hidden="true"></i
