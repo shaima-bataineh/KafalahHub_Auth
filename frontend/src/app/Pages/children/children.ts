@@ -1,4 +1,4 @@
-import { Component, inject, linkedSignal, computed } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest, switchMap } from 'rxjs';

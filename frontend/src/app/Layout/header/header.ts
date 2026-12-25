@@ -1,12 +1,12 @@
-import { Component, computed, inject, signal, DOCUMENT } from '@angular/core';
+import { Component, computed, DOCUMENT, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../Core/Services/auth';
 import { Profile } from '../../Core/Services/profile';
 import { homeRouteFor } from '../../Core/Utils/home-route';
+import { roleLabelOf } from '../../Core/Utils/role-label';
 import { Brand } from '../../Shared/Components/brand/brand';
 import { UserBadge } from '../../Shared/Components/user-badge/user-badge';
 import { DismissOutside } from '../../Shared/Directive/dismiss-outside';
-import { roleLabelOf } from '../../Core/Utils/role-label';
 @Component({
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive, Brand, DismissOutside, UserBadge],
@@ -25,7 +25,7 @@ export class Header {
   protected readonly scrolled = signal(false);
   protected readonly homeRouteFor = homeRouteFor;
   protected readonly roleLabelOf = roleLabelOf;
-    /** A home-page link is active only when the URL fragment matches exactly. */
+  /** A home-page link is active only when the URL fragment matches exactly. */
   protected readonly sectionMatch: IsActiveMatchOptions = {
     paths: 'exact',
     queryParams: 'ignored',

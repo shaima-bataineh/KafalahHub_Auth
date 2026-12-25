@@ -34,6 +34,13 @@ export const staffRoutes: Routes = [
     path: 'disbursements',
     title: 'Disbursements | KafalaHub',
     loadComponent: () => import('./disbursements/disbursements').then((m) => m.Disbursements),
+
+  },
+  {
+    path: 'disbursements/:id',
+    title: 'Disbursements:id | KafalaHub',
+    loadComponent: () => import('./disbursement-details/disbursement-details').then((m) => m.DisbursementDetails),
+
   },
   {
     path: 'donations-reports',
