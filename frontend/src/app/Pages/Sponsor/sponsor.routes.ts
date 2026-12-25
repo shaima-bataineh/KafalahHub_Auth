@@ -15,6 +15,18 @@ export const sponsorRoutes: Routes = [
       import('./my-sponsorships/my-sponsorships').then((m) => m.MySponsorships),
   },
   {
+    path: 'payment/success',
+    title: 'Payment Success | KafalaHub',
+    loadComponent: () =>
+      import('./payment-success/payment-success').then((m) => m.PaymentSuccess),
+  },
+  {
+    path: 'payment/cancel',
+    title: 'Payment Cancelled | KafalaHub',
+    loadComponent: () =>
+      import('./payment-cancel/payment-cancel').then((m) => m.PaymentCancel),
+  },
+  {
     path: 'sponsorships/:id',
     title: 'My sponsorships | KafalaHub',
     loadComponent: () =>
@@ -30,6 +42,11 @@ export const sponsorRoutes: Routes = [
     path: 'donations',
     title: 'My donations | KafalaHub',
     loadComponent: () => import('./my-donations/my-donations').then((m) => m.MyDonations),
+  },
+  {
+    path: 'donate',
+    title: 'Donate | KafalaHub',
+    loadComponent: () => import('../donate/donate').then((m) => m.Donate),
   },
   profileRoute,
 ];

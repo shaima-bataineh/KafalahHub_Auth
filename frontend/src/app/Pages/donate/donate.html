@@ -2,17 +2,12 @@
   <div class="row gy-4 gx-lg-5 align-items-center">
     <div class="col-lg-6" appReveal="zoom-in">
       @if (selected(); as selectedCategory) {
-      <img
-        [src]="'images/' + selectedCategory.name.toLowerCase() + '.webp'"
-        alt=""
-        width="800"
-        height="520"
-      />
-      
+      <img [src]="'images/' + selectedCategory.name.toLowerCase() + '.webp'" alt="" width="800" height="520" />
+
       <h2 class="mt-4 h4">{{ selectedCategory.name }}</h2>
       <p class="section-sub" aria-live="polite">{{ selectedCategory.description }}</p>
       }@else{
-        <p>Loading categories...</p>
+      <p>Loading categories...</p>
       }
     </div>
     <div class="col-lg-6" appReveal revealDelay="120">
@@ -23,35 +18,45 @@
           <legend class="fs-6 fw-bold">Choose a cause</legend>
           <div class="d-flex flex-wrap gap-2">
             @for (cause of categories(); track cause.id) {
-              <button
-                class="btn btn-outline-success rounded-pill"
-                [class.active]="selectedId() === cause.id"
-                [attr.aria-pressed]="selectedId() === cause.id"
-                type="button"
-                (click)="selectedId.set(cause.id)"
-              >
-                {{ cause.name }}
-              </button>
+            <button class="btn btn-outline-success rounded-pill" [class.active]="selectedId() === cause.id"
+              [attr.aria-pressed]="selectedId() === cause.id" type="button" (click)="selectedId.set(cause.id)">
+              {{ cause.name }}
+            </button>
             }
           </div>
         </fieldset>
         <label class="form-label fw-bold mt-4" for="amount">Amount</label>
         <div class="input-group">
-          <input
-            id="amount"
-            type="number"
-            [formControl]="amount"
-            min="0.01"
-            step="0.01"
-            class="form-control"
-            aria-describedby="currency"
-            placeholder="0.00"
-          />
+          <input id="amount" type="number" [formControl]="amount" min="10" step="0.01" class="form-control"
+            aria-describedby="currency" placeholder="10.00" />
           <span class="input-group-text" id="currency">JOD</span>
         </div>
-        <button type="button" class="btn-hw-primary w-100 mt-4" disabled>Continue to PayPal</button>
-        <p class="text-secondary text-center mt-3 mb-0">Preview only. Payments are disabled.</p>
+        @if (amount.invalid && amount.touched) {
+          @if (amount.hasError('required')) {
+            <small class="text-danger d-block mt-1">Amount is required.</small>
+          } @else if (amount.hasError('min')) {
+            <small class="text-danger d-block mt-1">Minimum donation amount is 10 JOD.</small>
+          }
+        }
+        @if (paymentError()) {
+          <div class="alert alert-danger mt-3 mb-0 py-2 small" role="alert">
+            {{ paymentError() }}
+          </div>
+        }
+        <button
+          type="button"
+          class="btn-hw-primary w-100 mt-4"
+          [disabled]="paymentLoading()"
+          (click)="payNow()"
+        >
+          @if (paymentLoading()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Redirecting to PayPal...
+          } @else {
+            Continue to PayPal
+          }
+        </button>
       </div>
     </div>
   </div>
-</section>
+</section>  

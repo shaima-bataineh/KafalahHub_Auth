@@ -1,6 +1,10 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Auth } from '../../Core/Services/auth';
 import { NeedCategoryService } from '../../Core/Services/need-category';
+import { PaymentService } from '../../Core/Services/Payments/payment-service';
+import { apiErrorMessage } from '../../Core/Utils/api-error';
 import { NeedCategory } from '../../Models/need-category';
 import { Reveal } from '../../Shared/Directive/reveal';
 
@@ -37,8 +41,53 @@ export class Donate {
       },
     });
   }
-  protected readonly amount = new FormControl<number | null>(null, [
+  readonly amount = new FormControl<number | null>(null, [
     Validators.required,
-    Validators.min(0.01),
+    Validators.min(10),
   ]);
+
+
+
+  private readonly paymentService = inject(PaymentService);
+  private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
+  protected readonly paymentLoading = signal(false);
+  protected readonly paymentError = signal('');
+
+  payNow() {
+    const session = this.auth.snapshot();
+    if (!session) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/donate' } });
+      return;
+    }
+
+    if (session.role !== 'Sponsor') {
+      this.paymentError.set('Only Sponsor accounts can make donations.');
+      return;
+    }
+
+    this.amount.markAsTouched();
+    const needCategoryId = this.selectedId();
+    const amountValue = this.amount.value;
+
+    if (!needCategoryId || this.amount.invalid || amountValue === null) {
+      return;
+    }
+
+    this.paymentError.set('');
+    this.paymentLoading.set(true);
+
+    this.paymentService
+      .createCategoryDonation({ needCategoryId, amount: amountValue })
+      .subscribe({
+        next: (response) => {
+          window.location.href = response.approvalUrl;
+        },
+        error: (error) => {
+          this.paymentLoading.set(false);
+          this.paymentError.set(apiErrorMessage(error));
+        },
+      });
+   }
 }

@@ -46,6 +46,7 @@ const SPONSOR_MENU: MenuGroup[] = [
       { label: 'Dashboard', path: 'dashboard', icon: 'grid-1x2' },
       { label: 'My sponsorships', path: 'sponsorships', icon: 'link-45deg' },
       { label: 'Browse children', path: 'children', icon: 'heart' },
+      { label: 'Donate', path: 'donate', icon: 'gift' },
       { label: 'My donations', path: 'donations', icon: 'cash-coin' },
     ],
   },
