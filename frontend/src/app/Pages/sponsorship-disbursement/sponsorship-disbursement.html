@@ -1,0 +1,159 @@
+<div class="mb-3">
+  <a routerLink="../.." class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    Back to Sponsorships
+  </a>
+</div>
+
+<div class="mb-4">
+  <h1 class="h3 mb-1">Child Disbursements</h1>
+  <p class="text-muted mb-0 small">
+    Paid support delivered to this child from your sponsorship and need categories.
+  </p>
+</div>
+
+@if (loading()) {
+  <div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
+    <div class="spinner-border text-success" aria-hidden="true"></div>
+    <span>Loading disbursements...</span>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger" role="alert">{{ error() }}</div>
+} @else if (disbursement(); as data) {
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card border-success-subtle bg-success-subtle shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="text-success-emphasis small fw-semibold">Grand Total Paid</span>
+            <i class="bi bi-wallet2 text-success fs-5" aria-hidden="true"></i>
+          </div>
+          <div class="h4 fw-bold text-success mb-0">{{ data.grandTotal | jod }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="text-muted small fw-semibold">From Sponsorship</span>
+            <i class="bi bi-heart text-primary fs-5" aria-hidden="true"></i>
+          </div>
+          <div class="h4 fw-bold mb-1">{{ data.totalFromSponsorship | jod }}</div>
+          <span class="text-muted small">
+            {{ data.sponsorshipDisbursements.length }} disbursement(s)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="text-muted small fw-semibold">From Need Categories</span>
+            <i class="bi bi-grid text-secondary fs-5" aria-hidden="true"></i>
+          </div>
+          <div class="h4 fw-bold mb-1">{{ data.totalFromCategories | jod }}</div>
+          <span class="text-muted small">
+            {{ data.categoryDisbursements.length }} disbursement(s)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sponsorship Disbursements -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">
+        <i class="bi bi-heart me-1 text-primary" aria-hidden="true"></i>
+        Sponsorship Disbursements
+      </span>
+      <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+        {{ data.sponsorshipDisbursements.length }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Purpose</th>
+            <th scope="col">Funding Source</th>
+            <th scope="col">Paid Date</th>
+            <th scope="col" class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of data.sponsorshipDisbursements; track item.id) {
+            <tr>
+              <td class="fw-medium">{{ item.purpose }}</td>
+              <td>
+                <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+                  {{ item.fundingSource }}
+                </span>
+              </td>
+              <td class="text-muted">{{ item.paidAt | date: 'mediumDate' }}</td>
+              <td class="text-end fw-semibold text-success">{{ item.amount | jod }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No sponsorship disbursements recorded yet.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Category Disbursements -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">
+        <i class="bi bi-grid me-1 text-secondary" aria-hidden="true"></i>
+        Category Disbursements
+      </span>
+      <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
+        {{ data.categoryDisbursements.length }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Purpose</th>
+            <th scope="col">Funding Source</th>
+            <th scope="col">Paid Date</th>
+            <th scope="col" class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of data.categoryDisbursements; track item.id) {
+            <tr>
+              <td class="fw-medium">{{ item.purpose }}</td>
+              <td>
+                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
+                  {{ item.fundingSource }}
+                </span>
+              </td>
+              <td class="text-muted">{{ item.paidAt | date: 'mediumDate' }}</td>
+              <td class="text-end fw-semibold text-success">{{ item.amount | jod }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No category disbursements recorded yet.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

@@ -93,9 +93,20 @@
           </div>
 
           <!-- End Sponsorship Button -->
+
           @if (item.status === 'Active' || item.status === 'Paused') {
           <button type="button" class="btn btn-outline-danger btn-sm mt-3 w-100" (click)="endSponsorship(item.id)">
             End Sponsorship
+          </button>
+          <button [disabled]="paymentLoading()" type="button" class="btn btn-outline-primary btn-sm mt-2 w-100"
+            (click)="payNow(item.id)">
+            @if (payingId() === item.id) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Redirecting to PayPal...
+            } @else {
+            <i class="bi bi-credit-card me-1" aria-hidden="true"></i>
+            Pay Now
+            }
           </button>
           }
           <button type="button" class="btn btn-outline-success btn-sm mt-2 w-100"
@@ -103,7 +114,13 @@
             <i class="bi bi-receipt me-1" aria-hidden="true"></i>
             View All Payments
           </button>
-
+          @if (item.status === 'Active') {
+          <button type="button" class="btn btn-outline-secondary btn-sm mt-2 w-100"
+            (click)="goToDisbresmentsBenfincay(item.beneficiaryId)">
+            <i class="bi bi-wallet2 me-1" aria-hidden="true"></i>
+            View Child Disbursements
+          </button>
+          }
         </div>
 
       </div>

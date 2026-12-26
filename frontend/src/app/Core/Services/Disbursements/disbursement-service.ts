@@ -5,6 +5,7 @@ import {
   ApproveDisbursementDto,
   BeneficiaryFinancialSummaryDto,
   BeneficiaryLookupDto,
+  ChildDisbursementsForSponsorDto,
   CreateDisbursementDto,
   DisbursementDto,
   RejectDisbursementDto,
@@ -36,6 +37,9 @@ export class DisbursementService {
     return this.http.get<BeneficiaryFinancialSummaryDto>(`${this.baseUrl}/financial-summary`, {
       params: { beneficiaryId, needCategoryId },
     });
+  }
+  getDisbursementBenifiById(id: number) {
+    return this.http.get<ChildDisbursementsForSponsorDto>(`${this.baseUrl}/beneficiary/${id}/sponsor/paid`);
   }
 
   approveDisbursement(id: number, dto: ApproveDisbursementDto) {
