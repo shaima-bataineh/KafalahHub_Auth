@@ -1,1 +1,124 @@
-<h1 class="page-title">Sponsorship requests</h1>
+<div class="requests-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Sponsorship Requests</h2>
+      <p>Review and manage pending sponsorship requests.</p>
+    </div>
+
+    <div class="requests-count">
+      <span>{{ requests.value()?.length ?? 0 }}</span>
+      <small>Requested Requests</small>
+    </div>
+  </div>
+
+  @if (requests.isLoading()) {
+    <div class="state-message">
+      <p>Loading sponsorship requests...</p>
+    </div>
+  } @else if (requests.error()) {
+    <div class="state-message error">
+      <p>Failed to load sponsorship requests.</p>
+    </div>
+  } @else if (requests.value()?.length === 0) {
+    <div class="state-message empty">
+      <h3>No Sponsorship Requests</h3>
+      <p>There are currently no sponsorship requests to review.</p>
+    </div>
+  } @else {
+    <div class="requests-grid">
+
+      @for (request of requests.value(); track request.id) {
+        <div class="request-card">
+
+          <div class="card-header">
+            <span class="request-id">Request #{{ request.id }}</span>
+            <span class="status-badge">Requested</span>
+          </div>
+
+          <div class="beneficiary-info">
+
+            <div class="beneficiary-photo">
+              @if (request.beneficiaryPhoto) {
+                <img
+                  [src]="request.beneficiaryPhoto"
+                  [alt]="request.beneficiaryName"
+                />
+              } @else {
+                <div class="photo-placeholder">
+                  {{ request.beneficiaryName.charAt(0) }}
+                </div>
+              }
+            </div>
+
+            <div>
+              <h3>{{ request.beneficiaryName }}</h3>
+              <p>Beneficiary ID: {{ request.beneficiaryId }}</p>
+            </div>
+
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="info-section">
+            <h4>Sponsor Information</h4>
+
+            <div class="info-row">
+              <span>Sponsor Name</span>
+              <strong>{{ request.sponsorName }}</strong>
+            </div>
+
+            <div class="info-row">
+              <span>Email Address</span>
+              <strong>{{ request.sponsorEmail }}</strong>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="amount-section">
+
+            <div class="amount-box">
+              <span>Monthly Offer</span>
+              <strong>{{ request.monthlyAmount }} JOD</strong>
+            </div>
+
+            <div class="amount-box">
+              <span>Monthly Need</span>
+              <strong>{{ request.monthlyNeed }} JOD</strong>
+            </div>
+
+          </div>
+
+          <div class="request-date">
+            <span>Request Date</span>
+            <strong>{{ request.requestedAt | date:'mediumDate' }}</strong>
+          </div>
+
+          <div class="card-actions">
+
+            <button
+              type="button"
+              class="approve-btn"
+              (click)="approveRequest(request.id)"
+            >
+              Approve
+            </button>
+
+            <button
+              type="button"
+              class="reject-btn"
+              (click)="rejectRequest(request.id)"
+            >
+              Reject
+            </button>
+
+          </div>
+
+        </div>
+      }
+
+    </div>
+  }
+
+</div>
