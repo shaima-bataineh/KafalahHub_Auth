@@ -16,7 +16,13 @@ const STAFF_MENU: MenuGroup[] = [
       { label: 'Sponsorships', path: 'sponsorships', icon: 'link-45deg' },
       { label: 'Sponsorship requests', path: 'sponsorship-requests', icon: 'inbox' },
       { label: 'Disbursements', path: 'disbursements', icon: 'cash-coin' },
-      { label: 'Donations & reports', path: 'donations-reports', icon: 'bar-chart-line' },
+    ],
+  },
+  {
+    heading: 'Donations & Reports',
+    items: [
+      { label: 'Donations', path: 'donations-staff', icon: 'cash-stack' },
+      { label: 'Reports', path: 'donations-reports', icon: 'bar-chart-line' },
     ],
   },
   {

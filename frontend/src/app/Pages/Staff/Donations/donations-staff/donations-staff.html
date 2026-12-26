@@ -1,0 +1,110 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <h1 class="h3 mb-0">Donations</h1>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-sm-6 col-lg-2">
+        <label for="statusFilter" class="form-label mb-1 text-muted small fw-semibold">Status</label>
+        <select id="statusFilter" class="form-select form-select-sm" [(ngModel)]="status"
+          (ngModelChange)="applyFilters()">
+          <option value="">All</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+          <option value="Failed">Failed</option>
+        </select>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <label for="categoryFilter" class="form-label mb-1 text-muted small fw-semibold">Need Category</label>
+        <select id="categoryFilter" class="form-select form-select-sm" [(ngModel)]="needCategoryId"
+          (ngModelChange)="applyFilters()">
+          <option [ngValue]="null">All Categories</option>
+          @for (cat of needCategories(); track cat.id) {
+          <option [ngValue]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <label for="fromDateFilter" class="form-label mb-1 text-muted small fw-semibold">From Date</label>
+        <input id="fromDateFilter" type="date" class="form-control form-control-sm" [(ngModel)]="fromDate"
+          (ngModelChange)="applyFilters()" />
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <label for="toDateFilter" class="form-label mb-1 text-muted small fw-semibold">To Date</label>
+        <input id="toDateFilter" type="date" class="form-control form-control-sm" [(ngModel)]="toDate"
+          (ngModelChange)="applyFilters()" />
+      </div>
+
+      <div class="col-lg-1 d-grid">
+        <button type="button" class="btn btn-outline-secondary btn-sm" /* [disabled]="!hasActiveFilters()" */
+          (click)="clearFilters()">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    @if (dateError()) {
+    <div class="alert alert-danger py-2 px-3 mt-3 mb-0 small" role="alert">
+      {{ dateError() }}
+    </div>
+    }
+  </div>
+</div>
+
+@if (loading()) {
+<div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
+  <div class="spinner-border text-success" aria-hidden="true"></div>
+  <span>Loading donations...</span>
+</div>
+} @else if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+} @else {
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th scope="col">Sponsor</th>
+        <th scope="col">Type</th>
+        <th scope="col">Target</th>
+        <th scope="col">Amount</th>
+        <th scope="col">Status</th>
+        <th scope="col">Date</th>
+        <th scope="col">Reference</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+      <tr>
+        <td>
+          <div class="fw-semibold">{{ item.sponsorName }}</div>
+          <div class="text-muted small">{{ item.sponsorEmail }}</div>
+        </td>
+        <td>{{ item.type === 'NeedCategory' ? 'Need Category' : item.type }}</td>
+        <td>{{ item.beneficiaryFullName || item.needCategoryName || '—' }}</td>
+        <td>{{ item.amount | currency: (item.currency || 'JOD') }}</td>
+        <td>
+          <span [class]="'badge rounded-pill' ">
+            {{ item.status }}
+          </span>
+        </td>
+        <td>{{ (item.paidAt || item.createdAt) | date: 'mediumDate' }}</td>
+        <td class="text-muted small">{{ item.gatewayReference || '—' }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">
+          No donations found.
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}
+
+<app-pagination-controls label="Donations" [totalCount]="totalCount()" [currentPage]="currentPage()"
+  [totalPages]="totalPage()" [loading]="loading()" (previous)="previousPage()" (next)="nextPage()" />

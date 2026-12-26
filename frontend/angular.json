@@ -28,7 +28,7 @@
             "styles": [
               "src/styles/material-theme.scss",
               "src/styles/bootstrap.scss",
-              "src/styles/icons.scss",
+              "node_modules/bootstrap-icons/font/bootstrap-icons.min.css",
               "src/styles.css"
             ],
             "stylePreprocessorOptions": {

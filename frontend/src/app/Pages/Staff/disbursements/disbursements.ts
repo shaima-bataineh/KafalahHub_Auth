@@ -18,6 +18,7 @@ import { DisbursementDto, DisbursementFundingSource } from '../../../Models/disb
 import { PaginationControls } from '../../../Shared/Components/pagination-controls/pagination-controls';
 import { Pagination } from '../../../Shared/Directive/pagination';
 import { DisbursmentForm } from './disbursment-form/disbursment-form';
+import { NeedCategoryService } from '../../../Core/Services/need-category';
 @Component({
   imports: [
     PaginationControls,
@@ -36,6 +37,7 @@ import { DisbursmentForm } from './disbursment-form/disbursment-form';
 export class Disbursements extends Pagination<DisbursementDto> {
 
   private disbursementService = inject(DisbursementService)
+  private needCategoryService = inject(NeedCategoryService);
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);

@@ -7,7 +7,6 @@ import { apiErrorMessage } from '../../../../Core/Utils/api-error';
 import {
   BeneficiaryLookupDto,
   CreateDisbursementDto,
-  NeedCategoryDto,
   UpdateDisbursementDto,
 } from '../../../../Models/disbursement';
 
@@ -16,6 +15,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { NeedCategoryService } from '../../../../Core/Services/need-category';
+import { NeedCategory } from '../../../../Models/need-category';
 
 @Component({
   imports: [ReactiveFormsModule,
@@ -33,10 +34,10 @@ export class DisbursmentForm implements OnInit {
   private disbursementService = inject(DisbursementService);
   // TODO: بدّل استدعاءات الـ lookup هون بعد ما شذى تنشئ ملفات BeneficiariesService و NeedCategoriesService
   // private benService = inject(BeneficiariesService);
-  // private needCategoryService = inject(NeedCategoriesService);
+  private needCategoryService = inject(NeedCategoryService);
 
   beneficiaries = signal<BeneficiaryLookupDto[]>([]);
-  needCategories = signal<NeedCategoryDto[]>([]);
+  needCategories = signal<NeedCategory[]>([]);
   submitting = signal(false);
   submitError = signal('');
 
@@ -94,7 +95,7 @@ export class DisbursmentForm implements OnInit {
   }
 
   loadNeedCategories() {
-    this.disbursementService.getNeedCategories().subscribe({
+    this.needCategoryService.getAll().subscribe({
       next: (response) => {
         this.needCategories.set(response);
         console.log(response);
