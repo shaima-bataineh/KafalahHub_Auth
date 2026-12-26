@@ -25,6 +25,13 @@
     </div>
   </header>
 
+  @if (paymentError()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center mb-3" role="alert">
+    <span>{{ paymentError() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="paymentError.set('')"></button>
+  </div>
+  }
+
   <!-- Error -->
   @if (sponsorships.error(); as error) {
   <div class="alert alert-danger d-flex justify-content-between align-items-center">

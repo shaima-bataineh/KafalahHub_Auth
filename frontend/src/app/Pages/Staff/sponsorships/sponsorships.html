@@ -1,1 +1,128 @@
-<h1 class="page-title">Sponsorships</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <h1 class="h3 mb-0">Sponsorships</h1>
+
+  <div class="d-flex align-items-center gap-2">
+    <label for="statusFilter" class="form-label mb-0 text-muted small fw-semibold">Status:</label>
+
+    <select
+      id="statusFilter"
+      class="form-select form-select-sm"
+      style="width: auto; min-width: 160px;"
+      [(ngModel)]="status"
+      (ngModelChange)="filterByStatus($event)"
+    >
+      <option value="">All</option>
+      <option value="Active">Active</option>
+      <option value="Requested">Requested</option>
+      <option value="Paused">Paused</option>
+      <option value="Ended">Ended</option>
+      <option value="Rejected">Rejected</option>
+    </select>
+  </div>
+</div>
+
+@if (actionError()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ actionError() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="actionError.set('')"></button>
+  </div>
+}
+
+@if (loading()) {
+  <div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
+    <div class="spinner-border text-success" aria-hidden="true"></div>
+    <span>Loading sponsorships...</span>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+} @else {
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Beneficiary</th>
+          <th scope="col">Sponsor</th>
+          <th scope="col">Monthly Amount</th>
+          <th scope="col">Status</th>
+          <th scope="col">Next Due Date</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items(); track item.id) {
+          <tr>
+            <td class="fw-semibold">{{ item.beneficiaryFullName }}</td>
+            <td>
+              <div class="fw-semibold">{{ item.sponsorName }}</div>
+              <div class="text-muted small">{{ item.sponsorEmail }}</div>
+            </td>
+            <td>{{ item.monthlyAmount | currency: 'JOD' }}</td>
+            <td>
+              <span [class]="'badge rounded-pill ' + getStatusBadgeClass(item.status)">
+                {{ item.status }}
+              </span>
+            </td>
+            <td>
+              @if (item.nextDueDate) {
+                {{ item.nextDueDate | date: 'mediumDate' }}
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-success btn-sm"
+                  (click)="goToPayments(item.id)"
+                >
+                  <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+                  Payments
+                </button>
+
+                @if (isCaseOfficer() && (item.status === 'Active' || item.status === 'Paused')) {
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    (click)="confirmEndSponsorship(item.id, endDialog)"
+                  >
+                    End
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No sponsorships found.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-pagination-controls
+  label="Sponsorships"
+  [totalCount]="totalCount()"
+  [currentPage]="currentPage()"
+  [totalPages]="totalPage()"
+  [loading]="loading()"
+  (previous)="previousPage()"
+  (next)="nextPage()"
+/>
+
+<ng-template #endDialog>
+  <h2 mat-dialog-title>End Sponsorship</h2>
+  <mat-dialog-content>
+    <p class="mb-0">
+      Are you sure you want to end this sponsorship? The child's status will return to Waiting.
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">Cancel</button>
+    <button matButton [mat-dialog-close]="true">End Sponsorship</button>
+  </mat-dialog-actions>
+</ng-template>

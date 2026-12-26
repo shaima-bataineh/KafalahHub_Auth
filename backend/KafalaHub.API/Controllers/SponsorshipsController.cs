@@ -1,4 +1,5 @@
-﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Disbursement;
 using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Service;
@@ -26,6 +27,21 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
             message = "Sponsorship request created successfully."
         });
     }
+
+
+    [HttpGet]
+    [Authorize(Roles = "Admin,CaseOfficer")]
+    public async Task<ActionResult<PagedResultDto<StaffSponsorshipDto>>> GetAllSponsorships(
+        [FromQuery] SponsorshipStatus? status,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var sponsorships = await sponsorshipService.GetAllSponsorshipsAsync(status, pageNumber, pageSize);
+        return Ok(sponsorships);
+    }
+
+
+
     [HttpGet("my-sponsorships")]
     [Authorize(Roles = "Sponsor")]
     public async Task<IActionResult> GetMySponsorships(
@@ -75,7 +91,7 @@ public class SponsorshipsController(ISponsorshipService sponsorshipService) : Co
 
         var isCaseOfficer = User.IsInRole("CaseOfficer");
 
-        await sponsorshipService.EndSponsorshipAsync( userId,sponsorshipId,isCaseOfficer
+        await sponsorshipService.EndSponsorshipAsync(userId, sponsorshipId, isCaseOfficer
         );
 
         return Ok(new

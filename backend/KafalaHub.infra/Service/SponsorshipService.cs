@@ -1,6 +1,7 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Hangfire;
 using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs.Disbursement;
 using KafalaHub.Core.DTOs.Sponsorship;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
@@ -258,6 +259,41 @@ public async Task PauseOverdueSponsorshipsAsync()
 
         return requests.Select(s => new SponsorshipRequestDto(s.Id,s.BeneficiaryId, s.Beneficiary.FullName,s.Beneficiary.PhotoUrl,s.SponsorId,s.Sponsor.FullName,
             s.Sponsor.Email,s.MonthlyAmount, s.Beneficiary.MonthlyNeed,s.RequestedAt)).ToList();
+    }
+
+    private const int MaxPageSize = 50;
+
+    public async Task<PagedResultDto<StaffSponsorshipDto>> GetAllSponsorshipsAsync(
+        SponsorshipStatus? status,
+        int pageNumber,
+        int pageSize)
+    {
+        if (status.HasValue && !Enum.IsDefined(status.Value))
+            throw new ArgumentException("Invalid sponsorship status value.");
+
+        var normalizedPageNumber = pageNumber < 1 ? 1 : pageNumber;
+        var normalizedPageSize = pageSize < 1 ? 10 : Math.Min(pageSize, MaxPageSize);
+
+        var (items, totalCount) = await sponsorshipRepository.GetAllSponsorshipsAsync(
+            status,
+            normalizedPageNumber,
+            normalizedPageSize);
+
+        var totalPages = totalCount == 0
+            ? 0
+            : (int)Math.Ceiling(totalCount / (double)normalizedPageSize);
+
+        var mappedItems = items.Select(s => s.ToStaffDto()).ToList();
+
+        return new PagedResultDto<StaffSponsorshipDto>(
+            Items: mappedItems,
+            PageNumber: normalizedPageNumber,
+            PageSize: normalizedPageSize,
+            TotalCount: totalCount,
+            TotalPages: totalPages,
+            HasPreviousPage: normalizedPageNumber > 1,
+            HasNextPage: normalizedPageNumber < totalPages
+        );
     }
     public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
     {

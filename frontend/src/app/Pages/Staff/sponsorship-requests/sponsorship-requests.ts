@@ -1,6 +1,6 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { SponsorshipService } from '../../../Core/Services/sponsorship';
 
 @Component({
