@@ -35,5 +35,13 @@ export class NeedCategoryService {
   delete(id: number) {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+  setImage(id: number, file: File) {
+    const body = new FormData();
+    body.append('image', file);
+    return this.http.put<NeedCategory>(`${this.baseUrl}/${id}/image`, body);
+  }
+  removeImage(id: number) {
+    return this.http.delete<NeedCategory>(`${this.baseUrl}/${id}/image`);
+  }
 
 }
