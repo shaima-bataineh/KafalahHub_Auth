@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { profileRoute } from '../Account/profile.route';
+import { sponsershipPaymentsRoute } from '../sponsership-payments/sponsership-payments.route';
 // Pages shared by the admin and the case officer.
 export const staffRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -24,6 +25,7 @@ export const staffRoutes: Routes = [
     title: 'Sponsorships | KafalaHub',
     loadComponent: () => import('./sponsorships/sponsorships').then((m) => m.Sponsorships),
   },
+  sponsershipPaymentsRoute,
   {
     path: 'sponsorship-requests',
     title: 'Sponsorship requests | KafalaHub',

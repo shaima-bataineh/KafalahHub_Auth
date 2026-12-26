@@ -68,3 +68,19 @@ export interface BeneficiaryLookupDto {
   id: number;
   fullName: string;
 }
+
+export interface SponsorDisbursementItemDto {
+  id: number;
+  amount: number;
+  purpose: string;
+  paidAt: string;
+  fundingSource: DisbursementFundingSource | string;
+}
+
+export interface ChildDisbursementsForSponsorDto {
+  totalFromSponsorship: number;
+  totalFromCategories: number;
+  grandTotal: number;
+  sponsorshipDisbursements: SponsorDisbursementItemDto[];
+  categoryDisbursements: SponsorDisbursementItemDto[];
+}

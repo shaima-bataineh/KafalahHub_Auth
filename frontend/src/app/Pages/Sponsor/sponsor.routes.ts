@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { profileRoute } from '../Account/profile.route';
+import { sponsershipPaymentsRoute } from '../sponsership-payments/sponsership-payments.route';
+import { sponsorshipDisbursementRoute } from '../sponsorship-disbursement/sponsorship-disbursement.route';
 export const sponsorRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
@@ -26,12 +28,8 @@ export const sponsorRoutes: Routes = [
     loadComponent: () =>
       import('./payment-cancel/payment-cancel').then((m) => m.PaymentCancel),
   },
-  {
-    path: 'sponsorships/:id',
-    title: 'My sponsorships | KafalaHub',
-    loadComponent: () =>
-      import('../sponsership-payments/sponsership-payments').then((m) => m.SponsershipPayments),
-  },
+  sponsershipPaymentsRoute,
+  sponsorshipDisbursementRoute,
   {
     path: 'children',
     title: 'Browse children | KafalaHub',

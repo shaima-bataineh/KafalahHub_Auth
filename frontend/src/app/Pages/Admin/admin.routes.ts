@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { sponsorshipDisbursementRoute } from '../sponsorship-disbursement/sponsorship-disbursement.route';
 import { staffRoutes } from '../Staff/staff.routes';
 
 // The admin sees every staff page, plus the pages only the admin manages.
@@ -19,6 +20,7 @@ export const adminRoutes: Routes = [
 },
 
   ...staffRoutes,
+  sponsorshipDisbursementRoute,
   {
     path: 'users',
     title: 'User management | KafalaHub',
