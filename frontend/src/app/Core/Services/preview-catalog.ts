@@ -1,11 +1,27 @@
 import { Injectable } from '@angular/core';
-import { NeedCategory, PublicChildDetails } from '../../Models/beneficiary';
 import { Testimonial } from '../../Models/testimonial';
 
+
+interface PreviewNeedCategory {
+  id: number;
+  name: string;
+  description: string;
+}
+
+interface PreviewChildDetails {
+  id: number;
+  firstName: string;
+  age: number;
+  city: string;
+  photoUrl: string;
+  story: string;
+  monthlyNeed: number;
+  needs: PreviewNeedCategory[];
+}
 // Local template fixtures. Never mix these IDs with server IDs or payment requests.
 @Injectable({ providedIn: 'root' })
 export class PreviewCatalog {
-  readonly categories: NeedCategory[] = [
+  readonly categories: PreviewNeedCategory[] = [
     { id: 1, name: 'Education', description: 'Help cover school fees, textbooks, and tutoring.' },
     { id: 2, name: 'Health', description: 'Support checkups, dental care, and medicine.' },
     { id: 3, name: 'Food', description: 'Provide healthy meals and monthly food parcels.' },
@@ -69,7 +85,7 @@ export class PreviewCatalog {
     ],
   ];
 
-  readonly children: PublicChildDetails[] = [
+  readonly children: PreviewChildDetails[] = [
     {
       id: 1,
       firstName: 'Mira',

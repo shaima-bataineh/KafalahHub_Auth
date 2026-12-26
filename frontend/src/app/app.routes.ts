@@ -48,7 +48,6 @@ export const routes: Routes = [
       {
         path: 'donate',
         title: 'Donate | KafalaHub',
-        canActivate: [roleGuard('Sponsor')],
         loadComponent: () => import('./Pages/donate/donate').then((m) => m.Donate),
       },
       {

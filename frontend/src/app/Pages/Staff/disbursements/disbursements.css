@@ -1,0 +1,23 @@
+.add-disbursement-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.9rem;
+  background-color: #eaf8f1;
+  color: #09694f;
+  border: 1px solid #89c9b5;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.add-disbursement-btn:hover {
+  background-color: #d6f2e4;
+  border-color: #087858;
+  color: #07543f;
+}

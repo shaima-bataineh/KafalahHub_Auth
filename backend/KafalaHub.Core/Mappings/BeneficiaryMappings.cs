@@ -2,6 +2,7 @@
 using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
+using KafalaHub.Core.Validators;
 using System.Net.NetworkInformation;
 
 namespace KafalaHub.Core.Mappings
@@ -208,5 +209,46 @@ namespace KafalaHub.Core.Mappings
                     .ToList()
             );
         }
+
+
+        // Update existing Beneficiary from Update Request
+        public static void UpdateFrom(
+    this Beneficiary beneficiary,
+    UpdateBeneficiaryRequest request)
+        {
+            if (request.FullName is not null)
+                beneficiary.FullName = request.FullName;
+
+            if (request.FirstName is not null)
+                beneficiary.FirstName = request.FirstName;
+
+            if (request.DateOfBirth.HasValue)
+                beneficiary.DateOfBirth = request.DateOfBirth.Value;
+
+            if (request.Gender.HasValue)
+                beneficiary.Gender = request.Gender.Value;
+
+            if (request.City is not null)
+                beneficiary.City = request.City;
+
+            if (request.GuardianName is not null)
+                beneficiary.GuardianName = request.GuardianName;
+
+            if (!string.IsNullOrWhiteSpace(request.GuardianPhone))
+            {
+                beneficiary.GuardianPhone =
+                    PhoneRules.Normalize(request.GuardianPhone);
+            }
+
+            if (request.SchoolGrade is not null)
+                beneficiary.SchoolGrade = request.SchoolGrade;
+
+            if (request.Story is not null)
+                beneficiary.Story = request.Story;
+
+            if (request.MonthlyNeed.HasValue)
+                beneficiary.MonthlyNeed = request.MonthlyNeed.Value;
+        }
+
     }
 }

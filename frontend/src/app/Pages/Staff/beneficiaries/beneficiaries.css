@@ -17,8 +17,13 @@ td {
   border-color: #e8ecf3;
 }
 thead th {
-  background: #f8faff;
-  font-size: 0.86rem;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 18px 1rem;
+  border-bottom: 2px solid #dbe3ed;
+  font-size: 0.9rem;
 }
 a {
   color: #127043;

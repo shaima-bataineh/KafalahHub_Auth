@@ -13,6 +13,9 @@ namespace KafalaHub.Core.Service
             CreateBeneficiaryRequest request,
             FileUploadDto? photo,
             CancellationToken ct = default);// create new deneficiary
+
+        //new 
+        Task UpdateBeneficiaryAsync(int id,UpdateBeneficiaryRequest request,FileUploadDto? photo,CancellationToken ct = default);
         Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id);
 
         // Public details for Visitors and Sponsors

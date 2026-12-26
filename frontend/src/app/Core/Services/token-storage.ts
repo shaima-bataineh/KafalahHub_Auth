@@ -28,4 +28,5 @@ export class TokenStorage {
     if (!this.isBrowser) return;
     localStorage.removeItem(STORAGE_KEY);
   }
+
 }

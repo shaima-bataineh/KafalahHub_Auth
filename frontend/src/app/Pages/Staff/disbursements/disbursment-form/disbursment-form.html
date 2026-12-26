@@ -1,0 +1,110 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit Disbursement' : 'Add New Disbursement' }}</h2>
+
+<mat-dialog-content class="mat-typography">
+  @if (submitError()) {
+    <div class="alert alert-danger" role="alert">{{ submitError() }}</div>
+  }
+
+  <form id="disbursementForm" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="mb-3">
+      <mat-form-field class="w-100">
+        <mat-label>Select a Beneficiary</mat-label>
+        <mat-select formControlName="BeneficiaryId">
+          @for (item of beneficiaries(); track item.id) {
+            <mat-option [value]="item.id">{{ item.fullName }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.BeneficiaryId.invalid && form.controls.BeneficiaryId.touched) {
+          <mat-error>Please select a beneficiary.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="mb-3">
+      <mat-form-field class="w-100">
+        <mat-label>Select a Need Category</mat-label>
+        <mat-select formControlName="NeedCategoryId">
+          @for (cat of needCategories(); track cat.id) {
+            <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.NeedCategoryId.invalid && form.controls.NeedCategoryId.touched) {
+          <mat-error>Please select a need category.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="amount">Amount (JOD)</label>
+      <input
+        id="amount"
+        type="number"
+        min="1"
+        step="0.01"
+        class="form-control"
+        formControlName="Amount"
+      />
+
+      @if (form.controls.Amount.invalid && form.controls.Amount.touched) {
+        @if (form.controls.Amount.hasError('required')) {
+          <small class="text-danger d-block">Amount is required.</small>
+        }
+        @if (form.controls.Amount.hasError('min')) {
+          <small class="text-danger d-block">Amount must be at least 1 JOD.</small>
+        }
+      }
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="description">Description</label>
+      <textarea
+        id="description"
+        rows="3"
+        class="form-control"
+        formControlName="Description"
+        placeholder="Enter disbursement description..."
+      ></textarea>
+
+      @if (form.controls.Description.invalid && form.controls.Description.touched) {
+        @if (form.controls.Description.hasError('required')) {
+          <small class="text-danger d-block">Description is required.</small>
+        }
+        @if (form.controls.Description.hasError('minlength')) {
+          <small class="text-danger d-block">Description must be at least 10 characters.</small>
+        }
+        @if (form.controls.Description.hasError('maxlength')) {
+          <small class="text-danger d-block">Description cannot exceed 1000 characters.</small>
+        }
+      }
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="invoice">
+        Invoice {{ isEdit ? '(Optional)' : '(Required)' }}
+      </label>
+      <input
+        id="invoice"
+        type="file"
+        class="form-control"
+        accept=".jpg,.jpeg,.png,.webp,.pdf"
+        (change)="onFileSelected($event)"
+      />
+      <small class="text-muted d-block">Allowed: JPG, PNG, WEBP, PDF (max 5 MB).</small>
+
+      @if (!isEdit && form.controls.Invoice.invalid && form.controls.Invoice.touched) {
+        <small class="text-danger d-block">Invoice file is required.</small>
+      }
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" mat-dialog-close [disabled]="submitting()">Cancel</button>
+  <button matButton cdkFocusInitial type="submit" form="disbursementForm" [disabled]="submitting()">
+    @if (submitting()) {
+      Saving...
+    } @else {
+      {{ isEdit ? 'Save Changes' : 'Add Disbursement' }}
+    }
+  </button>
+</mat-dialog-actions>

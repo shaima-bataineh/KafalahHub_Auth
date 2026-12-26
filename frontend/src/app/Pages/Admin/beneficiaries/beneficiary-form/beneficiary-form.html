@@ -1,0 +1,355 @@
+<div class="container-fluid py-4">
+
+  <!-- Page Header -->
+  <div class="mb-4">
+    <button
+      type="button"
+      class="back-link btn btn-link p-0 mb-3"
+      (click)="goBack()"
+    >
+      <i class="bi bi-arrow-left me-2"></i>
+      Back to Beneficiaries
+    </button>
+
+    <h2 class="mb-1">Add New Beneficiary</h2>
+    <p class="text-muted mb-0">
+      Add a child's information and support needs.
+    </p>
+  </div>
+
+  <form [formGroup]="beneficiaryForm" (ngSubmit)="onSubmit()">
+
+    <!-- Child Information -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <h5 class="form-section-title mb-4">
+          Child Information
+        </h5>
+
+        <div class="row g-3">
+
+          <!-- Full Name -->
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="fullName"
+              placeholder="Enter full name"
+              [class.is-invalid]="beneficiaryForm.controls.fullName.invalid && beneficiaryForm.controls.fullName.touched"
+            />
+
+            @if (beneficiaryForm.controls.fullName.invalid && beneficiaryForm.controls.fullName.touched) {
+              <div class="invalid-feedback">
+                Full name is required.
+              </div>
+            }
+          </div>
+
+          <!-- First Name -->
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="firstName"
+              placeholder="Enter first name"
+              [class.is-invalid]="beneficiaryForm.controls.firstName.invalid && beneficiaryForm.controls.firstName.touched"
+            />
+
+            @if (beneficiaryForm.controls.firstName.invalid && beneficiaryForm.controls.firstName.touched) {
+              <div class="invalid-feedback">
+                First name is required.
+              </div>
+            }
+          </div>
+
+          <!-- Date of Birth -->
+          <div class="col-md-6">
+            <label class="form-label">Date of Birth</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="dateOfBirth"
+              [class.is-invalid]="beneficiaryForm.controls.dateOfBirth.invalid && beneficiaryForm.controls.dateOfBirth.touched"
+            />
+
+            @if (beneficiaryForm.controls.dateOfBirth.invalid && beneficiaryForm.controls.dateOfBirth.touched) {
+              <div class="invalid-feedback">
+                Date of birth is required.
+              </div>
+            }
+          </div>
+
+          <!-- Gender -->
+          <div class="col-md-6">
+            <label class="form-label">Gender</label>
+            <select
+              class="form-select"
+              formControlName="gender"
+              [class.is-invalid]="beneficiaryForm.controls.gender.invalid && beneficiaryForm.controls.gender.touched"
+            >
+              <option [ngValue]="null" disabled>Select gender</option>
+              <option [ngValue]="0">Male</option>
+              <option [ngValue]="1">Female</option>
+            </select>
+
+            @if (beneficiaryForm.controls.gender.invalid && beneficiaryForm.controls.gender.touched) {
+              <div class="invalid-feedback">
+                Please select a gender.
+              </div>
+            }
+          </div>
+
+          <!-- City -->
+          <div class="col-md-6">
+            <label class="form-label">City</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="city"
+              placeholder="Enter city"
+              [class.is-invalid]="beneficiaryForm.controls.city.invalid && beneficiaryForm.controls.city.touched"
+            />
+
+            @if (beneficiaryForm.controls.city.invalid && beneficiaryForm.controls.city.touched) {
+              <div class="invalid-feedback">
+                City is required.
+              </div>
+            }
+          </div>
+
+          <!-- School Grade -->
+          <div class="col-md-6">
+            <label class="form-label">School Grade</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="schoolGrade"
+              placeholder="e.g. 3rd Grade"
+              [class.is-invalid]="beneficiaryForm.controls.schoolGrade.invalid && beneficiaryForm.controls.schoolGrade.touched"
+            />
+
+            @if (beneficiaryForm.controls.schoolGrade.invalid && beneficiaryForm.controls.schoolGrade.touched) {
+              <div class="invalid-feedback">
+                School grade is required.
+              </div>
+            }
+          </div>
+
+          <!-- Story -->
+          <div class="col-12">
+            <label class="form-label">Child's Story</label>
+            <textarea
+              class="form-control"
+              rows="4"
+              formControlName="story"
+              placeholder="Write the child's story..."
+              [class.is-invalid]="beneficiaryForm.controls.story.invalid && beneficiaryForm.controls.story.touched"
+            ></textarea>
+
+            @if (beneficiaryForm.controls.story.invalid && beneficiaryForm.controls.story.touched) {
+              <div class="invalid-feedback">
+                Child's story is required.
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Guardian Information -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <h5 class="form-section-title mb-4">
+          Guardian Information
+        </h5>
+
+        <div class="row g-3">
+
+          <!-- Guardian Name -->
+          <div class="col-md-6">
+            <label class="form-label">Guardian Name</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="guardianName"
+              placeholder="Enter guardian name"
+              [class.is-invalid]="beneficiaryForm.controls.guardianName.invalid && beneficiaryForm.controls.guardianName.touched"
+            />
+
+            @if (beneficiaryForm.controls.guardianName.invalid && beneficiaryForm.controls.guardianName.touched) {
+              <div class="invalid-feedback">
+                Guardian name is required.
+              </div>
+            }
+          </div>
+
+          <!-- Guardian Phone -->
+          <div class="col-md-6">
+            <label class="form-label">Guardian Phone</label>
+            <input
+              type="tel"
+              class="form-control"
+              formControlName="guardianPhone"
+              placeholder="Enter guardian phone"
+              [class.is-invalid]="beneficiaryForm.controls.guardianPhone.invalid && beneficiaryForm.controls.guardianPhone.touched"
+            />
+
+            @if (beneficiaryForm.controls.guardianPhone.invalid && beneficiaryForm.controls.guardianPhone.touched) {
+              <div class="invalid-feedback">
+                Guardian phone is required.
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Needs & Support -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <h5 class="form-section-title mb-4">
+          Needs & Support
+        </h5>
+
+        <div class="row g-3">
+
+          <!-- Monthly Need -->
+          <div class="col-md-6">
+            <label class="form-label">Monthly Need (JOD)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="monthlyNeed"
+              placeholder="Enter monthly amount"
+              min="1"
+              [class.is-invalid]="beneficiaryForm.controls.monthlyNeed.invalid && beneficiaryForm.controls.monthlyNeed.touched"
+            />
+
+            @if (beneficiaryForm.controls.monthlyNeed.touched && beneficiaryForm.controls.monthlyNeed.hasError('required')) {
+              <div class="invalid-feedback">
+                Monthly need is required.
+              </div>
+            }
+
+            @if (beneficiaryForm.controls.monthlyNeed.touched && beneficiaryForm.controls.monthlyNeed.hasError('min')) {
+              <div class="invalid-feedback">
+                Monthly need must be greater than zero.
+              </div>
+            }
+          </div>
+
+          <!-- Need Categories -->
+          <div class="col-12">
+            <label class="form-label">Need Categories</label>
+
+            <div class="row g-3">
+              @for (category of categories(); track category.id) {
+                <div class="col-md-6 col-lg-4">
+                  <label class="category-option d-flex align-items-center gap-2">
+                    <input
+                      type="checkbox"
+                      [checked]="beneficiaryForm.controls.needCategoryIds.value?.includes(category.id)"
+                      (change)="toggleCategory(category.id, $event)"
+                    />
+
+                    <span>{{ category.name }}</span>
+                  </label>
+                </div>
+              }
+            </div>
+
+            @if (beneficiaryForm.controls.needCategoryIds.invalid && beneficiaryForm.controls.needCategoryIds.touched) {
+              <div class="text-danger small mt-2">
+                Please select at least one need category.
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Child Photo -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <h5 class="form-section-title mb-4">
+          Child Photo
+        </h5>
+
+        <label class="photo-upload-area">
+
+          @if (photoPreview()) {
+            <img
+              [src]="photoPreview()"
+              alt="Child photo preview"
+              class="photo-preview"
+            />
+
+            <span class="photo-upload-text">
+              Click to change photo
+            </span>
+          } @else {
+            <span class="upload-icon">↑</span>
+
+            <span class="fw-semibold">
+              Choose a photo
+            </span>
+
+            <span class="text-muted small">
+              Click here to browse your files
+            </span>
+          }
+
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="onPhotoSelected($event)"
+          />
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Form Actions -->
+    <div class="d-flex justify-content-end gap-2 mb-4">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        (click)="goBack()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="btn-submit-beneficiary"
+        [disabled]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Creating...
+        } @else {
+          Create Beneficiary
+        }
+      </button>
+
+    </div>
+
+  </form>
+</div>

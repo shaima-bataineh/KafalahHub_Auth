@@ -3,9 +3,11 @@
     <div>
       <span class="eyebrow">Monthly sponsorship</span>
       <h1 class="section-title mt-3">Children waiting for a sponsor</h1>
-      <p class="section-sub mb-0">These example profiles use fictional names and stories.</p>
-    </div>
-    <div>
+          <p class="section-sub mb-0">
+            Meet the children waiting for your support.
+          </p>   
+         </div>
+    <!-- <div>
       <label class="form-label fw-bold" for="city">City</label>
       <select class="form-select" id="city" [formControl]="city">
         <option value="">All cities</option>
@@ -13,14 +15,18 @@
           <option [value]="cityName">{{ cityName }}</option>
         }
       </select>
-    </div>
+    </div> -->
   </div>
   <div class="row g-4 mb-4">
-    @for (child of visible(); track child.id) {
-      <div class="col-md-6 col-lg-4" appReveal [revealDelay]="($index % 3) * 100">
-        <app-child-card [child]="child" />
-      </div>
-    }
-  </div>
+  @for (child of visible(); track child.id) {
+    <div class="col-md-6 col-lg-4" appReveal [revealDelay]="($index % 3) * 100">
+      <app-child-card [child]="child" />
+    </div>
+  } @empty {
+    <div class="col-12 text-center py-5">
+      <p class="text-muted">No children are currently waiting for sponsorship.</p>
+    </div>
+  }
+</div>
   <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="page.set($event)" />
 </section>
