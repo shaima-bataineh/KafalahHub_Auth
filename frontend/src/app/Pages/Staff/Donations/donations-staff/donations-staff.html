@@ -40,7 +40,7 @@
       </div>
 
       <div class="col-lg-1 d-grid">
-        <button type="button" class="btn btn-outline-secondary btn-sm" /* [disabled]="!hasActiveFilters()" */
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="!hasActiveFilters()"
           (click)="clearFilters()">
           Clear
         </button>
