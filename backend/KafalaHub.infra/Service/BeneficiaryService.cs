@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
@@ -15,6 +16,7 @@ namespace KafalaHub.infra.Service
         INeedCategoryRepository needCategoryRepository,
         IValidator<CreateBeneficiaryRequest> validator,
         IValidator<GetWaitingBeneficiariesRequest> waitingBeneficiariesValidator,
+        IValidator<UpdateBeneficiaryRequest> updateValidator,
         IFileStorageService fileStorageService
         ) : IBeneficiaryService
     {
@@ -56,6 +58,64 @@ namespace KafalaHub.infra.Service
             return beneficiary.ToDto();
 
              }
+
+        //update beneficiary info
+        public async Task UpdateBeneficiaryAsync(int id,UpdateBeneficiaryRequest request,FileUploadDto? photo,CancellationToken ct = default)
+        {
+            await updateValidator.ValidateAndThrowAsync(request, ct);
+            // 1. Get existng beneficiary
+            var beneficiary = await beneficiaryRepository.GetByIdAsync(id);
+
+            if (beneficiary == null)
+            {
+                throw new NotFoundException(
+                    $"Beneficiary with ID {id} not found.");
+            }
+
+            // 2. Update basic information
+            beneficiary.UpdateFrom(request);
+
+            // 3. Update need categories only if provided
+            if (request.NeedCategoryIds is not null)
+            {
+                var categoryIds = request.NeedCategoryIds
+                    .Distinct()
+                    .ToList();
+
+                var categories = await needCategoryRepository.GetByIdsAsync(
+                    categoryIds
+                );
+
+                if (categories.Count != categoryIds.Count)
+                {
+                    throw new NotFoundException(
+                        "One or more selected need categories were not found.");
+                }
+
+                beneficiary.BeneficiaryNeeds.Clear();
+
+                foreach (var category in categories)
+                {
+                    beneficiary.BeneficiaryNeeds.Add(new BeneficiaryNeed
+                    {
+                        BeneficiaryId = beneficiary.Id,
+                        NeedCategoryId = category.Id
+                    });
+                }
+            }
+
+            // 4. Update photo only if provided
+            if (photo is not null)
+            {
+                beneficiary.PhotoUrl =
+                    await fileStorageService.SaveBeneficiaryPhotoAsync(
+                        photo, ct
+                    );
+            }
+
+            // 5. Save changes
+            await beneficiaryRepository.SaveChangesAsync(ct);
+        }
         // 11 fr
         public async Task<PublicBeneficiaryDetailsResponse> GetPublicDetailsByIdAsync(int id)
         {

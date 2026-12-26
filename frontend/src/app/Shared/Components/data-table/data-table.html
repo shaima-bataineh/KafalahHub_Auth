@@ -1,0 +1,50 @@
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        @for (column of columns(); track column.key) {
+          <th>{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (item of data(); track $index) {
+        <tr>
+          @for (column of columns(); track column.key) {
+            <td>
+  @if (column.key === 'status') {
+    <span
+      class="badge rounded-pill"
+      [class.bg-success-subtle]="item[column.key] === 'Waiting'"
+      [class.text-success]="item[column.key] === 'Waiting'"
+      [class.bg-primary-subtle]="item[column.key] === 'Sponsored'"
+      [class.text-primary]="item[column.key] === 'Sponsored'"
+      [class.bg-secondary-subtle]="item[column.key] === 'Inactive'"
+      [class.text-secondary]="item[column.key] === 'Inactive'"
+    >
+      {{ item[column.key] }}
+    </span>
+  } @else if (column.key === 'fullName' && detailsRoute()) {
+  <a
+    [routerLink]="[detailsRoute(), item.id]"
+    class="fw-semibold text-decoration-none"
+  >
+    {{ item[column.key] }}
+  </a>
+} @else {
+  {{ item[column.key] }}
+}
+</td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="columns().length" class="text-center">
+            No data found.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -14,6 +14,12 @@ export const staffRoutes: Routes = [
     loadComponent: () => import('./beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
   },
   {
+  path: 'beneficiaries/:id',
+  title: 'Beneficiary Details | KafalaHub',
+  loadComponent: () =>
+    import('../child-details/child-details').then((m) => m.ChildDetails),
+},
+  {
     path: 'sponsorships',
     title: 'Sponsorships | KafalaHub',
     loadComponent: () => import('./sponsorships/sponsorships').then((m) => m.Sponsorships),
