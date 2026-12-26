@@ -2,12 +2,27 @@
   <div class="row gy-4 gx-lg-5 align-items-center">
     <div class="col-lg-6" appReveal="zoom-in">
       @if (selected(); as selectedCategory) {
-      <img [src]="'images/' + selectedCategory.name.toLowerCase() + '.webp'" alt="" width="800" height="520" />
+        <img
+          [src]="selectedCategory | categoryImage"
+          appImageFallback
+          alt=""
+          width="800"
+          height="520"
+        />
 
-      <h2 class="mt-4 h4">{{ selectedCategory.name }}</h2>
-      <p class="section-sub" aria-live="polite">{{ selectedCategory.description }}</p>
-      }@else{
-      <p>Loading categories...</p>
+        <h2 class="mt-4 h4">{{ selectedCategory.name }}</h2>
+        <p class="section-sub" aria-live="polite">{{ selectedCategory.description }}</p>
+      } @else if (loadError()) {
+        <div class="alert alert-danger" role="alert">
+          We could not load the categories.
+          <button type="button" class="btn btn-link p-0 align-baseline" (click)="loadCategories()">
+            Try again
+          </button>
+        </div>
+      } @else if (loading()) {
+        <p>Loading categories...</p>
+      } @else {
+        <p>No categories are available right now.</p>
       }
     </div>
     <div class="col-lg-6" appReveal revealDelay="120">
@@ -18,17 +33,30 @@
           <legend class="fs-6 fw-bold">Choose a cause</legend>
           <div class="d-flex flex-wrap gap-2">
             @for (cause of categories(); track cause.id) {
-            <button class="btn btn-outline-success rounded-pill" [class.active]="selectedId() === cause.id"
-              [attr.aria-pressed]="selectedId() === cause.id" type="button" (click)="selectedId.set(cause.id)">
-              {{ cause.name }}
-            </button>
+              <button
+                class="btn btn-outline-success rounded-pill"
+                [class.active]="selectedId() === cause.id"
+                [attr.aria-pressed]="selectedId() === cause.id"
+                type="button"
+                (click)="selectCategory(cause.id)"
+              >
+                {{ cause.name }}
+              </button>
             }
           </div>
         </fieldset>
         <label class="form-label fw-bold mt-4" for="amount">Amount</label>
         <div class="input-group">
-          <input id="amount" type="number" [formControl]="amount" min="10" step="0.01" class="form-control"
-            aria-describedby="currency" placeholder="10.00" />
+          <input
+            id="amount"
+            type="number"
+            [formControl]="amount"
+            min="10"
+            step="0.01"
+            class="form-control"
+            aria-describedby="currency"
+            placeholder="10.00"
+          />
           <span class="input-group-text" id="currency">JOD</span>
         </div>
         @if (amount.invalid && amount.touched) {
@@ -59,4 +87,4 @@
       </div>
     </div>
   </div>
-</section>  
+</section>

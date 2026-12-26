@@ -84,26 +84,42 @@
       ></a>
     </div>
     <div class="row g-4">
-      @for (cause of causes(); track cause.id) {
-        <div class="col-md-4" appReveal [revealDelay]="$index * 100">
-          <a class="cause-card panel" routerLink="/donate" [queryParams]="{ category: cause.id }">
-            <div class="cause-img">
-              <img
-                [src]="'images/' + cause.name.toLowerCase() + '.webp'"
-                alt=""
-                width="800"
-                height="520"
-                loading="lazy"
-              />
-            </div>
-            <div class="p-4">
-              <h3 class="h4 d-flex align-items-center justify-content-between">
-                {{ cause.name }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-              </h3>
-              <p class="mb-0">{{ cause.description }}</p>
-            </div>
-          </a>
+      @if (causesError()) {
+        <div class="col-12">
+          <div class="alert alert-danger mb-0" role="alert">
+            We could not load the causes right now.
+            <button type="button" class="btn btn-link p-0 align-baseline" (click)="loadCauses()">
+              Try again
+            </button>
+          </div>
         </div>
+      } @else if (!loadingCauses() && causes().length === 0) {
+        <div class="col-12">
+          <p class="text-muted mb-0">No causes are available right now.</p>
+        </div>
+      } @else {
+        @for (cause of causes(); track cause.id) {
+          <div class="col-md-4" appReveal [revealDelay]="$index * 100">
+            <a class="cause-card panel" routerLink="/donate" [queryParams]="{ category: cause.id }">
+              <div class="cause-img">
+                <img
+                  [src]="cause | categoryImage"
+                  appImageFallback
+                  alt=""
+                  width="800"
+                  height="520"
+                  loading="lazy"
+                />
+              </div>
+              <div class="p-4">
+                <h3 class="h4 d-flex align-items-center justify-content-between">
+                  {{ cause.name }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </h3>
+                <p class="mb-0">{{ cause.description }}</p>
+              </div>
+            </a>
+          </div>
+        }
       }
     </div>
   </div>
