@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { SponsorSponsorship } from '../../Models/sponsor-sponsorship';
+import { SponsorshipRequest } from '../../Models/sponsorship-request';
 
 @Injectable({ providedIn: 'root' })
 export class SponsorshipService {
@@ -20,6 +21,27 @@ export class SponsorshipService {
   return this.http.put(
     `${this.url}/${sponsorshipId}/end`,
     {},
+  );
+}
+getSponsorshipRequests() {
+  return this.http.get<SponsorshipRequest[]>(
+    `${this.url}/requests`
+  );
+}
+
+approveSponsorship(sponsorshipId: number) {
+  return this.http.put(
+    `${this.url}/${sponsorshipId}/approve`,
+    {}
+  );
+}
+
+rejectSponsorship(sponsorshipId: number, reason: string) {
+  return this.http.put(
+    `${this.url}/${sponsorshipId}/reject`,
+    {
+      reason: reason
+    }
   );
 }
 }

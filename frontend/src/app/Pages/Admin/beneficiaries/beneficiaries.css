@@ -1,0 +1,22 @@
+.btn-add-beneficiary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 20px;
+  background-color: #198754;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-add-beneficiary:hover {
+  background-color: #157347;
+}
+
+.plus-icon {
+  font-size: 22px;
+  line-height: 1;
+}

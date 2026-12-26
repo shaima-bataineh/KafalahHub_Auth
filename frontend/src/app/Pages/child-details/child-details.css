@@ -1,13 +1,1 @@
-img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
-}
-li {
-  background: var(--clr-primary-light);
-  padding: 4px 14px;
-  border-radius: 12px;
-  color: var(--clr-primary-dark);
-  font-weight: 700;
-}
+
