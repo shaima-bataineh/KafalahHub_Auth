@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +22,9 @@ namespace KafalaHub.infra.Repository
 
         public async Task<User?> GetByIdAsync(int id) =>
             await db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == id);
+
+        public async Task<bool> ExistsAsync(int id) =>
+            await db.Users.AnyAsync(u => u.Id == id);
 
         public async Task UpdateAsync(User user)
         {

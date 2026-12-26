@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.DTOs;
+using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
@@ -50,18 +50,6 @@ namespace KafalaHub.infra.Repository
                 .ToListAsync();
 
             return (items, totalCount);
-        }
-
-        public async Task<Sponsorship?> GetSponsorshipByIdAsync(int sponsorshipId)
-        {
-            return await db.Sponsorships
-         .FirstOrDefaultAsync(s => s.Id == sponsorshipId);
-        }
-
-        public async Task<bool> NeedCategoryExistsAsync(int needCategoryId)
-        {
-            return await db.NeedCategories
-                    .AnyAsync(c => c.Id == needCategoryId);
         }
 
         public async Task UpdateAsync(Donation donation)

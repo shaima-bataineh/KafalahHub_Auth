@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Hangfire;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.DTOs.Disbursement;
@@ -11,7 +11,13 @@ using KafalaHub.Core.Service;
 
 namespace KafalaHub.infra.Service
 {
-    public class DonationService(IDonationRepository donationRepository, IValidator<DonationQueryDto> donationQueryValidator, IValidator<StaffDonationQueryDto> staffDonationQueryValidator, IPdfService pdfService, INotificationService notificationService) : IDonationService
+    public class DonationService(
+        IDonationRepository donationRepository,
+        ISponsorshipRepository sponsorshipRepository,
+        IValidator<DonationQueryDto> donationQueryValidator,
+        IValidator<StaffDonationQueryDto> staffDonationQueryValidator,
+        IPdfService pdfService,
+        INotificationService notificationService) : IDonationService
     {
         private const int MaxPageSize = 50;
         public async Task<PagedResultDto<SponsorDonationHistoryItemDto>> GetMyDonationsAsync(int sponsorId, DonationQueryDto query)
@@ -99,7 +105,7 @@ namespace KafalaHub.infra.Service
 
             await donationQueryValidator.ValidateAndThrowAsync(query);
 
-            var sponsorship = await donationRepository.GetSponsorshipByIdAsync(sponsorshipId)
+            var sponsorship = await sponsorshipRepository.GetByIdAsync(sponsorshipId)
                 ?? throw new NotFoundException($"Sponsorship {sponsorshipId} was not found.");
 
             var isStaff = string.Equals(currentUserRole, "Admin", StringComparison.OrdinalIgnoreCase)

@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using KafalaHub.Core.DTOs.Disbursement;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Exceptions;
@@ -9,12 +9,17 @@ using KafalaHub.Core.Storage;
 
 namespace KafalaHub.infra.Service
 {
-    public class DisbursementService(IDisbursementRepository disbursementRepository,
-    IFileStorageService fileStorageService,
-    IValidator<CreateDisbursementDto> createValidator, IValidator<UpdateDisbursementDto> updateValidator,
-
-    IValidator<ApproveDisbursementDto> approveValidator,
-    IValidator<RejectDisbursementDto> rejectValidator) : IDisbursementService
+    public class DisbursementService(
+        IDisbursementRepository disbursementRepository,
+        IUserRepository userRepository,
+        IBeneficiaryRepository beneficiaryRepository,
+        INeedCategoryRepository needCategoryRepository,
+        ISponsorshipRepository sponsorshipRepository,
+        IFileStorageService fileStorageService,
+        IValidator<CreateDisbursementDto> createValidator,
+        IValidator<UpdateDisbursementDto> updateValidator,
+        IValidator<ApproveDisbursementDto> approveValidator,
+        IValidator<RejectDisbursementDto> rejectValidator) : IDisbursementService
     {
         public async Task<DisbursementResponseDto> RequestDisbursementAsync(CreateDisbursementDto dto, int requestedById)
         {
@@ -23,12 +28,12 @@ namespace KafalaHub.infra.Service
             if (requestedById <= 0)
                 throw new ArgumentException("RequestedById must be greater than zero.");
 
-            if (!await disbursementRepository.UserExistsAsync(requestedById))
+            if (!await userRepository.ExistsAsync(requestedById))
                 throw new NotFoundException($"User {requestedById} was not found.");
-            if (!await disbursementRepository.BeneficiaryExistsAsync(dto.BeneficiaryId))
+            if (!await beneficiaryRepository.ExistsAsync(dto.BeneficiaryId))
                 throw new NotFoundException($"Beneficiary {dto.BeneficiaryId} was not found.");
 
-            if (!await disbursementRepository.NeedCategoryExistsAsync(dto.NeedCategoryId))
+            if (!await needCategoryRepository.ExistsAsync(dto.NeedCategoryId))
                 throw new NotFoundException($"Need category {dto.NeedCategoryId} was not found.");
 
             var invoiceUrl = await fileStorageService.SaveInvoiceAsync(dto.Invoice);
@@ -95,7 +100,7 @@ namespace KafalaHub.infra.Service
             if (adminId <= 0)
                 throw new ArgumentException("AdminId must be greater than zero.");
 
-            if (!await disbursementRepository.UserExistsAsync(adminId))
+            if (!await userRepository.ExistsAsync(adminId))
                 throw new NotFoundException($"Admin user {adminId} was not found.");
 
             var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
@@ -136,7 +141,7 @@ namespace KafalaHub.infra.Service
             if (adminId <= 0)
                 throw new ArgumentException("AdminId must be greater than zero.");
 
-            if (!await disbursementRepository.UserExistsAsync(adminId))
+            if (!await userRepository.ExistsAsync(adminId))
                 throw new NotFoundException($"Admin user {adminId} was not found.");
 
             var disbursement = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId)
@@ -178,10 +183,10 @@ namespace KafalaHub.infra.Service
             if (needCategoryId <= 0)
                 throw new ArgumentException("NeedCategoryId must be greater than zero.");
 
-            if (!await disbursementRepository.BeneficiaryExistsAsync(beneficiaryId))
+            if (!await beneficiaryRepository.ExistsAsync(beneficiaryId))
                 throw new NotFoundException($"Beneficiary {beneficiaryId} was not found.");
 
-            if (!await disbursementRepository.NeedCategoryExistsAsync(needCategoryId))
+            if (!await needCategoryRepository.ExistsAsync(needCategoryId))
                 throw new NotFoundException($"Need category {needCategoryId} was not found.");
 
             return await disbursementRepository.GetFinancialSummaryDataAsync(beneficiaryId, needCategoryId);
@@ -195,10 +200,10 @@ namespace KafalaHub.infra.Service
             if (sponsorId <= 0)
                 throw new ArgumentException("SponsorId must be greater than zero.");
 
-            if (!await disbursementRepository.BeneficiaryExistsAsync(beneficiaryId))
+            if (!await beneficiaryRepository.ExistsAsync(beneficiaryId))
                 throw new NotFoundException($"Beneficiary {beneficiaryId} was not found.");
 
-            var isSponsor = await disbursementRepository.IsSponsorOfBeneficiaryAsync(sponsorId, beneficiaryId);
+            var isSponsor = await sponsorshipRepository.IsSponsorOfBeneficiaryAsync(sponsorId, beneficiaryId);
             if (!isSponsor)
                 throw new ForbiddenException("You can only view disbursements for children you actively sponsor.");
 
@@ -219,10 +224,10 @@ namespace KafalaHub.infra.Service
                 throw new ArgumentException(
                     $"Cannot update a disbursement in '{disbursement.Status}' status. Only Requested disbursements can be updated.");
 
-            if (!await disbursementRepository.BeneficiaryExistsAsync(dto.BeneficiaryId))
+            if (!await beneficiaryRepository.ExistsAsync(dto.BeneficiaryId))
                 throw new NotFoundException($"Beneficiary {dto.BeneficiaryId} was not found.");
 
-            if (!await disbursementRepository.NeedCategoryExistsAsync(dto.NeedCategoryId))
+            if (!await needCategoryRepository.ExistsAsync(dto.NeedCategoryId))
                 throw new NotFoundException($"Need category {dto.NeedCategoryId} was not found.");
 
             if (dto.Invoice is not null)
