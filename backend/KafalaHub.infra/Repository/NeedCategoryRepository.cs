@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +15,11 @@ namespace KafalaHub.infra.Repository
         public async Task<NeedCategory?> GetByIdAsync(int id)
         {
             return await db.NeedCategories.FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await db.NeedCategories.AnyAsync(c => c.Id == id);
         }
         // Retrieves the selected need categories when creating a beneficiary.
         public async Task<List<NeedCategory>> GetByIdsAsync(List<int> ids)

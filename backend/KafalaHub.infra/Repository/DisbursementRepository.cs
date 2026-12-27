@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.DTOs.Disbursement;
+using KafalaHub.Core.DTOs.Disbursement;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
@@ -43,34 +43,12 @@ namespace KafalaHub.infra.Repository
                 .ToListAsync();
         }
 
-        public async Task<bool> UserExistsAsync(int userId)
-        {
-            return await db.Users.AnyAsync(u => u.Id == userId);
-        }
-        public async Task<bool> BeneficiaryExistsAsync(int beneficiaryId)
-        {
-            return await db.Beneficiaries.AnyAsync(b => b.Id == beneficiaryId);
-        }
-
-        public async Task<bool> NeedCategoryExistsAsync(int needCategoryId)
-        {
-            return await db.NeedCategories.AnyAsync(c => c.Id == needCategoryId);
-        }
-
-
         public async Task UpdateAsync(Disbursement disbursement)
         {
             if (db.Entry(disbursement).State == EntityState.Detached)
                 db.Disbursements.Update(disbursement);
 
             await db.SaveChangesAsync();
-        }
-        public async Task<bool> IsSponsorOfBeneficiaryAsync(int sponsorId, int beneficiaryId)
-        {
-            return await db.Sponsorships.AnyAsync(s =>
-                s.SponsorId == sponsorId &&
-                s.BeneficiaryId == beneficiaryId &&
-                (s.Status == SponsorshipStatus.Active || s.Status == SponsorshipStatus.Paused));
         }
 
         public async Task<BeneficiaryFinancialSummaryDto> GetFinancialSummaryDataAsync(int beneficiaryId, int needCategoryId)

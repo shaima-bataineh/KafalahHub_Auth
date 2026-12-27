@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Entities;
 
 namespace KafalaHub.Core.Repository
 {
@@ -6,6 +6,7 @@ namespace KafalaHub.Core.Repository
     {
         Task<List<NeedCategory>> GetAllAsync();
         Task<NeedCategory?> GetByIdAsync(int id);
+        Task<bool> ExistsAsync(int id);
         Task<List<NeedCategory>> GetByIdsAsync(List<int> ids);// Retrieves multiple need categories by their IDs in a single query.
 
         Task<NeedCategory> CreateAsync(NeedCategory category);

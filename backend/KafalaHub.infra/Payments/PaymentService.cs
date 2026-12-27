@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Hangfire;
 using KafalaHub.Core.DTOs;
 using KafalaHub.Core.Entities;
@@ -14,8 +14,14 @@ using System.Globalization;
 
 namespace KafalaHub.infra.Payments
 {
-    public class PaymentService(IDonationRepository donationRepository, IPaymentGateway paymentGateway, IConfiguration configuration, IValidator<CreateCategoryDonationDto> donationValidator, INotificationService notificationService,
-    IEmailService emailService, ILogger<PaymentService> logger) : IPaymentService
+    public class PaymentService(
+        IDonationRepository donationRepository,
+        ISponsorshipRepository sponsorshipRepository,
+        INeedCategoryRepository needCategoryRepository,
+        IPaymentGateway paymentGateway,
+        IConfiguration configuration,
+        IValidator<CreateCategoryDonationDto> donationValidator,
+        INotificationService notificationService) : IPaymentService
     {
         private const decimal MinCategoryDonation = 10m;
 
@@ -28,7 +34,7 @@ namespace KafalaHub.infra.Payments
             await donationValidator.ValidateAndThrowAsync(dto);
 
 
-            var categoryExists = await donationRepository.NeedCategoryExistsAsync(dto.NeedCategoryId);
+            var categoryExists = await needCategoryRepository.ExistsAsync(dto.NeedCategoryId);
             if (!categoryExists)
                 throw new NotFoundException($"Need category {dto.NeedCategoryId} was not found.");
             // if the   MonthlyAmount  stored in data base in Doller$   if Not should be convert it using carrency rate  
@@ -74,7 +80,7 @@ namespace KafalaHub.infra.Payments
 
             if (sponsorId <= 0)
                 throw new ArgumentException("SponsorId must be greater than zero.");
-            var sponsorship = await donationRepository.GetSponsorshipByIdAsync(sponsorshipId)
+            var sponsorship = await sponsorshipRepository.GetByIdAsync(sponsorshipId)
 ?? throw new NotFoundException($"Sponsorship {sponsorshipId} was not found.");
             if (sponsorship.SponsorId != sponsorId)
                 throw new ForbiddenException("You can only pay for your own sponsorships.");

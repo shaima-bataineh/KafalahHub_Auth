@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.DTOs.Beneficiary;
+using KafalaHub.Core.DTOs.Beneficiary;
 using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
@@ -46,6 +46,11 @@ namespace KafalaHub.infra.Repository
             return await db.Beneficiaries
                 .Include(b => b.BeneficiaryNeeds) // Include beneficiary needs to load related need category IDs for the response mapping.
                 .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await db.Beneficiaries.AnyAsync(b => b.Id == id);
         }
         public async Task<Beneficiary?> GetDetailsByIdAsync(int id)
         {

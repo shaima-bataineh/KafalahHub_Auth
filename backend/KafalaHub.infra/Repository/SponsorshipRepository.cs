@@ -16,6 +16,19 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Sponsorships.Include(s => s.Beneficiary).Include(s => s.Sponsor).FirstOrDefaultAsync(s => s.Id == sponsorshipId);
     }
+
+    public async Task<Sponsorship?> GetByIdAsync(int id)
+    {
+        return await context.Sponsorships.FirstOrDefaultAsync(s => s.Id == id);
+    }
+
+    public async Task<bool> IsSponsorOfBeneficiaryAsync(int sponsorId, int beneficiaryId)
+    {
+        return await context.Sponsorships.AnyAsync(s =>
+            s.SponsorId == sponsorId &&
+            s.BeneficiaryId == beneficiaryId &&
+            (s.Status == SponsorshipStatus.Active || s.Status == SponsorshipStatus.Paused));
+    }
     public async Task<List<Sponsorship>> GetSponsorshipsDueOnAsync(DateTime dueDate)
     {
         var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
