@@ -125,7 +125,7 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     }
     public async Task<Beneficiary?> GetBeneficiaryForUpdateAsync(int beneficiaryId)
     {
-        return await context.Beneficiaries.FromSqlInterpolated($"SELECT * FROM \"Beneficiaries\" WHERE \"Id\" = {beneficiaryId} FOR UPDATE").AsTracking().SingleOrDefaultAsync();ٍٍ
+        return await context.Beneficiaries.FromSqlInterpolated($"SELECT * FROM \"Beneficiaries\" WHERE \"Id\" = {beneficiaryId} FOR UPDATE").AsTracking().SingleOrDefaultAsync();
     }
     public async Task SaveChangesAsync()
     {
