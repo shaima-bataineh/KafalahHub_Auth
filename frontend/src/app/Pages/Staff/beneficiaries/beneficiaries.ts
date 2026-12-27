@@ -1,5 +1,5 @@
 import { Component, inject, computed, signal, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink,Router } from '@angular/router';
 import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BeneficiaryService } from '../../../Core/Services/beneficiary';
@@ -48,7 +48,7 @@ private loadBeneficiaries(): void {
 
 protected onStatusChange(status: string): void {
   this.selectedStatus.set(
-    status === '' ? null : Number(status) as BeneficiaryStatus
+    status === '' ? null : status as BeneficiaryStatus
   );
 
   this.loadBeneficiaries();

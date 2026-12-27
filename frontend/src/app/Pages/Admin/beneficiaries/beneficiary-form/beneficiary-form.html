@@ -11,10 +11,15 @@
       Back to Beneficiaries
     </button>
 
-    <h2 class="mb-1">Add New Beneficiary</h2>
-    <p class="text-muted mb-0">
-      Add a child's information and support needs.
-    </p>
+    <h2 class="mb-1">
+  {{ isEditMode() ? 'Edit Beneficiary' : 'Add New Beneficiary' }}
+</h2>
+
+<p class="text-muted mb-0">
+  {{ isEditMode()
+      ? 'Update the child’s information and support needs.'
+      : 'Add a child’s information and support needs.' }}
+</p>
   </div>
 
   <form [formGroup]="beneficiaryForm" (ngSubmit)="onSubmit()">
@@ -343,9 +348,9 @@
       >
         @if (isSubmitting()) {
           <span class="spinner-border spinner-border-sm me-2"></span>
-          Creating...
+          {{ isEditMode() ? 'Saving...' : 'Creating...' }}
         } @else {
-          Create Beneficiary
+          {{ isEditMode() ? 'Save Changes' : 'Create Beneficiary' }}
         }
       </button>
 

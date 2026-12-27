@@ -3,13 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { SponsorSponsorship } from '../../Models/sponsor-sponsorship';
 import { SponsorshipRequest } from '../../Models/sponsorship-request';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SponsorshipService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/Sponsorships`;
-
-  getMySponsorships(status?: string) {
+  
+  getMySponsorships(status?: string): Observable<SponsorSponsorship[]> {
     return this.http.get<SponsorSponsorship[]>(
       `${this.url}/my-sponsorships`,
       {

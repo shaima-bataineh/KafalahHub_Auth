@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute,Router } from '@angular/router';
+import { map } from 'rxjs';
 import { BeneficiaryService } from '../../../../Core/Services/beneficiary';
 import { NeedCategoryService } from '../../../../Core/Services/need-category';
 import { NeedCategory } from '../../../../Models/need-category';
@@ -16,7 +17,13 @@ export class BeneficiaryForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly beneficiaryService = inject(BeneficiaryService);
   private readonly needCategoryService = inject(NeedCategoryService);
+
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  // change true--> editmode or false--> create
+  protected readonly isEditMode = signal(false);
+  protected readonly beneficiaryId = signal<number | null>(null);
 
   protected readonly categories = signal<NeedCategory[]>([]);
   protected selectedPhoto: File | null = null;
@@ -40,8 +47,16 @@ export class BeneficiaryForm implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadCategories();
+  this.loadCategories();
+
+  const id = this.route.snapshot.paramMap.get('id');
+
+  if (id) {
+    this.beneficiaryId.set(Number(id));
+    this.isEditMode.set(true);
+    this.loadBeneficiary(Number(id));
   }
+}
 
   private loadCategories(): void {
     this.needCategoryService.getAll().subscribe({
@@ -50,6 +65,29 @@ export class BeneficiaryForm implements OnInit {
     });
   }
 
+  private loadBeneficiary(id: number): void {
+  this.beneficiaryService.getById(id).subscribe({
+    next: (data) => {
+      this.beneficiaryForm.patchValue({
+        fullName: data.fullName,
+        firstName: data.firstName,
+        dateOfBirth: data.dateOfBirth,
+        gender: data.gender,
+        city: data.city,
+        guardianName: data.guardianName,
+        guardianPhone: data.guardianPhone,
+        schoolGrade: data.schoolGrade,
+        story: data.story,
+        monthlyNeed: data.monthlyNeed,
+        needCategoryIds: data.needCategoryIds,
+      });
+    },
+    error: (err) => {
+      console.error('Error loading beneficiary:', err);
+      this.errorMessage.set('Failed to load beneficiary data.');
+    },
+  });
+}
   // back to page beneficiary table 
   goBack(): void {
   this.router.navigate(['/admin/beneficiaries']);
@@ -119,18 +157,48 @@ onSubmit(): void {
   this.isSubmitting.set(true);
   this.errorMessage.set('');
 
-  this.beneficiaryService.create(request, this.selectedPhoto ?? undefined)
-    .subscribe({
-      next: () => {
-        this.router.navigate(['/admin/beneficiaries']);
-      },
-      error: (err) => {
-        console.error('Error creating beneficiary:', err);
-        this.errorMessage.set(
-          err.error?.message || 'Failed to create beneficiary. Please try again.'
-        );
-        this.isSubmitting.set(false);
-      },
+  const photo = this.selectedPhoto ?? undefined;
+
+const request$ = this.isEditMode()
+  ? this.beneficiaryService.update(
+      this.beneficiaryId()!,
+      request,
+      photo
+    )
+  : this.beneficiaryService.create(request, photo).pipe(
+      map(() => undefined)
+    );
+request$.subscribe({
+ next: () => {
+  if (this.isEditMode()) {
+    const rolePath = this.router.url.startsWith('/admin')
+      ? '/admin'
+      : '/staff';
+
+    this.router.navigate([
+      `${rolePath}/beneficiaries`,
+      this.beneficiaryId(),
+    ], {
+      queryParams: { updated: true },
     });
+
+  } else {
+    const rolePath = this.router.url.startsWith('/admin')
+      ? '/admin'
+      : '/staff';
+
+    this.router.navigate([`${rolePath}/beneficiaries`]);
+  }
+},
+  error: (err) => {
+    console.error('Error saving beneficiary:', err);
+
+    this.errorMessage.set(
+      err.error?.message || 'Failed to save beneficiary. Please try again.'
+    );
+
+    this.isSubmitting.set(false);
+  },
+});
 }
 }
