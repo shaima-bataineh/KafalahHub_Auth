@@ -1,4 +1,4 @@
-﻿using KafalaHub.Core.Entities;
+using KafalaHub.Core.Entities;
 using KafalaHub.Core.Enums;
 using KafalaHub.Core.Repository;
 using KafalaHub.infra.Data;
@@ -40,6 +40,34 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
         }
 
         return await query.ToListAsync();
+    }
+
+    public async Task<(List<Sponsorship> Items, int TotalCount)> GetAllSponsorshipsAsync(
+        SponsorshipStatus? status,
+        int pageNumber,
+        int pageSize)
+    {
+        var query = context.Sponsorships
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (status.HasValue)
+        {
+            query = query.Where(s => s.Status == status.Value);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Include(s => s.Beneficiary)
+            .Include(s => s.Sponsor)
+            .OrderByDescending(s => s.RequestedAt)
+            .ThenByDescending(s => s.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
     }
     public async Task<List<Sponsorship>> GetOverdueSponsorshipsAsync(DateTime overdueDate)
     {

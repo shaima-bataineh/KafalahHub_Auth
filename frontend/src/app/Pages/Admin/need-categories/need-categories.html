@@ -1,205 +1,247 @@
-
 <div class="container">
-
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0">Need Categories</h2>
 
-    <button
-    type="button"
-      class="btn btn-add-category"
-      (click)="openAddForm()">
+    <button type="button" class="btn btn-add-category" (click)="openAddForm()">
       <span class="me-1">+</span>
       Add Category
     </button>
   </div>
 
-  @if(successMessage){
+  @if (successMessage) {
     <div class="alert alert-success" role="alert">
-      {{successMessage}}
+      {{ successMessage }}
+    </div>
+  }
+  @if (pageError) {
+    <div class="alert alert-danger" role="alert">
+      {{ pageError }}
     </div>
   }
   <!--Category form -->
- @if (showForm) {
-  <div class="need-category-modal">
-    <div class="need-category-modal__dialog">
+  @if (showForm) {
+    <div class="need-category-modal">
+      <div class="need-category-modal__dialog">
+        <div class="need-category-modal__header">
+          <h3>
+            {{ editingCategoryId !== null ? 'Edit Category' : 'Add New Category' }}
+          </h3>
 
-      <div class="need-category-modal__header">
-        <h3>
-          {{ editingCategoryId !== null ? 'Edit Category' : 'Add New Category' }}
-        </h3>
-
-        <button
-          type="button"
-          class="btn-close"
-          aria-label="Close"
-          (click)="closeForm()">
-        </button>
-      </div>
-
-      <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
-
-        <div class="need-category-modal__body">
-
-          <div class="mb-3">
-            <label for="name" class="form-label">Category Name</label>
-
-            <input
-              type="text"
-              id="name"
-              name="name"
-              [(ngModel)]="category.name"
-              class="form-control"
-              placeholder="Enter category name"
-              autocomplete="off"
-              required
-              maxlength="100"
-              #nameInput="ngModel"
-              (ngModelChange)="duplicateError = ''"
-            />
-
-            @if (nameInput.invalid && nameInput.touched) {
-              <small class="text-danger">Name is required.</small>
-            }
-
-            @if (duplicateError) {
-              <small class="text-danger">{{ duplicateError }}</small>
-            }
-          </div>
-
-          <div class="mb-3">
-            <label for="description" class="form-label">Description</label>
-
-            <textarea
-              id="description"
-              name="description"
-              [(ngModel)]="category.description"
-              class="form-control"
-              placeholder="Enter description"
-              maxlength="500"
-              rows="4">
-            </textarea>
-          </div>
-
+          <button type="button" class="btn-close" aria-label="Close" (click)="closeForm()"></button>
         </div>
 
-        <div class="need-category-modal__footer">
-          <button
-            type="submit"
-            class="btn btn-add-category"
-            [disabled]="categoryForm.invalid">
-            {{ editingCategoryId !== null ? 'Update' : 'Create' }}
-          </button>
+        <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
+          <div class="need-category-modal__body">
+            <div class="mb-3">
+              <label for="name" class="form-label">Category Name</label>
+
+              <input
+                type="text"
+                id="name"
+                name="name"
+                [(ngModel)]="category.name"
+                class="form-control"
+                placeholder="Enter category name"
+                autocomplete="off"
+                required
+                maxlength="100"
+                #nameInput="ngModel"
+                (ngModelChange)="duplicateError = ''"
+              />
+
+              @if (nameInput.invalid && nameInput.touched) {
+                <small class="text-danger">Name is required.</small>
+              }
+
+              @if (duplicateError) {
+                <small class="text-danger">{{ duplicateError }}</small>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+
+              <textarea
+                id="description"
+                name="description"
+                [(ngModel)]="category.description"
+                class="form-control"
+                placeholder="Enter description"
+                maxlength="500"
+                rows="4"
+              >
+              </textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="image" class="form-label">Image</label>
+
+              <div class="category-image-preview">
+                @if (previewUrl) {
+                  <img [src]="previewUrl" alt="Selected image preview" />
+                } @else if (editingImageUrl && !removeCurrentImage) {
+                  <img
+                    [src]="{ name: category.name, imageUrl: editingImageUrl } | categoryImage"
+                    appImageFallback
+                    alt="Current category image"
+                  />
+                } @else {
+                  <img src="images/category-default.svg" alt="Default category image" />
+                }
+              </div>
+
+              <input
+                type="file"
+                id="image"
+                name="image"
+                class="form-control mt-2"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="onFileSelected($event)"
+                #fileInput
+              />
+
+              <div class="d-flex gap-2 mt-2">
+                @if (previewUrl) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="clearSelectedImage(); fileInput.value = ''"
+                  >
+                    Clear selection
+                  </button>
+                }
+                @if (editingImageUrl && !removeCurrentImage && !previewUrl) {
+                  <button
+                    type="button"
+                    class="btn btn-delete-category btn-sm"
+                    (click)="markImageForRemoval()"
+                  >
+                    Remove image
+                  </button>
+                }
+              </div>
+
+              @if (removeCurrentImage) {
+                <small class="text-muted d-block">The image will be removed when you save.</small>
+              }
+
+              <small class="text-muted d-block">
+                Landscape picture, about 800 × 520. JPG, PNG or WEBP, up to 5 MB. If you don't add
+                an image, a default image is shown on the website.
+              </small>
+
+              @if (imageError) {
+                <small class="text-danger d-block">{{ imageError }}</small>
+              }
+            </div>
+
+            @if (saveError) {
+              <div class="alert alert-danger mb-0">{{ saveError }}</div>
+            }
+          </div>
+
+          <div class="need-category-modal__footer">
+            <button
+              type="submit"
+              class="btn btn-add-category"
+              [disabled]="categoryForm.invalid || saving"
+            >
+              {{ saving ? 'Saving...' : editingCategoryId !== null ? 'Update' : 'Create' }}
+            </button>
+
+            <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+  @if (showDeleteModal) {
+    <div class="need-category-modal">
+      <div class="need-category-modal__dialog delete-dialog">
+        <div class="need-category-modal__header">
+          <h3>Delete Category</h3>
 
           <button
             type="button"
-            class="btn btn-secondary"
-            (click)="closeForm()">
-            Cancel
-          </button>
+            class="btn-close"
+            aria-label="Close"
+            (click)="closeDeleteModal()"
+          ></button>
         </div>
 
-      </form>
-    </div>
-  </div>
-}
-@if (showDeleteModal) {
-  <div class="need-category-modal">
-    <div class="need-category-modal__dialog delete-dialog">
+        <div class="need-category-modal__body">
+          <p>
+            Are you sure you want to delete
+            <strong>{{ deletingCategoryName }}</strong>?
+          </p>
 
-      <div class="need-category-modal__header">
-        <h3>Delete Category</h3>
+          <p class="text-muted mb-0">This action cannot be undone.</p>
 
-        <button
-          type="button"
-          class="btn-close"
-          aria-label="Close"
-          (click)="closeDeleteModal()">
-        </button>
-      </div>
-
-      <div class="need-category-modal__body">
-        <p>
-          Are you sure you want to delete
-          <strong>{{ deletingCategoryName }}</strong>?
-        </p>
-
-        <p class="text-muted mb-0">
-          This action cannot be undone.
-        </p>
-
-        @if (deleteError) {
-          <div class="alert alert-danger mt-3 mb-0">
-            {{ deleteError }}
-          </div>
-        }
-      </div>
-
-      <div class="need-category-modal__footer">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="closeDeleteModal()">
-          Cancel
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-delete-category"
-          (click)="deleteCategory()">
-          Delete
-        </button>
-      </div>
-
-    </div>
-  </div>
-}
-    <!--category table-->
-    <div class="table-responsive categories-table-wrapper">
-    <table class="table categories-table align-middle mb-0">
-        <thead>
-            <tr>
-                <th scope="col">ID</th>
-                 <th scope="col">Category Name</th>
-                <th scope="col">Description</th>
-                <th scope="col" class="text-center">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @for (category of categories(); track category.id){
-                <tr>
-                    <td>{{category.id}}</td>
-                    <td class="category-name">
-                      {{category.name}}</td>
-                   
-            <td class="category-description">
-              {{ category.description|| '__' }}
-            </td>
-          
-           <td class="text-center">
-            <div class="d-flex justify-content-center gap-2">
-            <button
-              class="btn btn-edit-category btn-sm me-2" 
-              (click)="editCategory(category)">
-              Edit
-            </button>
-
-            <button
-              class="btn btn-delete-category btn-sm" 
-              (click)="openDeleteModal(category)">
-              Delete
-            </button>
+          @if (deleteError) {
+            <div class="alert alert-danger mt-3 mb-0">
+              {{ deleteError }}
             </div>
-          </td>
-            </tr>
-            }@empty {
-                <tr>
-                    <td colspan="4" class="text-center py-4">
-                        No need categories found.
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+          }
+        </div>
+
+        <div class="need-category-modal__footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">
+            Cancel
+          </button>
+
+          <button type="button" class="btn btn-delete-category" (click)="deleteCategory()">
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
-    <!-- <p>Categories count: {{ categories().length }}</p> -->
-   
+  }
+  <!--category table-->
+  <div class="table-responsive categories-table-wrapper">
+    <table class="table categories-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Image</th>
+          <th scope="col">Category Name</th>
+          <th scope="col">Description</th>
+          <th scope="col" class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of categories(); track category.id) {
+          <tr>
+            <td>{{ category.id }}</td>
+            <td class="category-thumb">
+              <img [src]="category | categoryImage" appImageFallback [alt]="category.name" />
+            </td>
+            <td class="category-name">
+              {{ category.name }}
+            </td>
+
+            <td class="category-description">
+              {{ category.description || '__' }}
+            </td>
+
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-edit-category btn-sm me-2" (click)="editCategory(category)">
+                  Edit
+                </button>
+
+                <button class="btn btn-delete-category btn-sm" (click)="openDeleteModal(category)">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center py-4">No need categories found.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <!-- <p>Categories count: {{ categories().length }}</p> -->
+</div>

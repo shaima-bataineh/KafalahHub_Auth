@@ -77,6 +77,10 @@ export class DonationsStaff extends Pagination<StaffDonationListItemDto> impleme
     this.loadItem();
   }
 
+  hasActiveFilters(): boolean {
+    return Boolean(this.status || this.needCategoryId || this.fromDate || this.toDate);
+  }
+
   clearFilters() {
     this.status = '';
     this.needCategoryId = null;

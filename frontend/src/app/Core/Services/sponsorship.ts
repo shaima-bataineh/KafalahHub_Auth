@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { SponsorSponsorship } from '../../Models/sponsor-sponsorship';
+import { PaginatedResponse } from '../../Models/PaginatedResponse';
+import { SponsorSponsorship, StaffSponsorship } from '../../Models/sponsor-sponsorship';
 import { SponsorshipRequest } from '../../Models/sponsorship-request';
 import { Observable } from 'rxjs';
 
@@ -11,6 +12,17 @@ export class SponsorshipService {
   private readonly url = `${environment.apiUrl}/Sponsorships`;
   
   getMySponsorships(status?: string): Observable<SponsorSponsorship[]> {
+
+  getAllSponsorships(pageNumber: number = 1, pageSize: number = 10, status?: string) {
+    const params: Record<string, string | number> = { pageNumber, pageSize };
+    if (status) {
+      params['status'] = status;
+    }
+
+    return this.http.get<PaginatedResponse<StaffSponsorship>>(this.url, { params });
+  }
+
+  getMySponsorships(status?: string) {
     return this.http.get<SponsorSponsorship[]>(
       `${this.url}/my-sponsorships`,
       {

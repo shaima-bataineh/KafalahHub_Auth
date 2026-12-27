@@ -2,6 +2,8 @@ export interface NeedCategory {
   id: number;
   name: string;
   description: string | null;
+  imageUrl: string | null;
+
 }
 
 export interface CreateNeedCategoryRequest {

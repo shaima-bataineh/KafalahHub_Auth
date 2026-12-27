@@ -22,8 +22,9 @@ export class MySponsorships {
 
 
   protected readonly selectedStatus = signal('');
-  payingId = signal<number | null>(null)
+  payingId = signal<number | null>(null);
   paymentLoading = signal<boolean>(false);
+  paymentError = signal('');
   goToPaymentsDonation(id: number) {
     this.router.navigate([id, 'payments'], { relativeTo: this.route });
   }
@@ -32,6 +33,7 @@ export class MySponsorships {
     this.router.navigate([beneficiaryId, 'disbursements'], { relativeTo: this.route });
   }
   payNow(id: number) {
+    this.paymentError.set('');
     this.payingId.set(id);
     this.paymentLoading.set(true);
     this.paymentService.paySponsorship(id).subscribe({
@@ -41,9 +43,9 @@ export class MySponsorships {
       error: (error) => {
         this.payingId.set(null);
         this.paymentLoading.set(false);
+        this.paymentError.set(this.errorMessage(error));
       },
     });
-
   }
 
 
