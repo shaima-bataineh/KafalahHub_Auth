@@ -1,6 +1,7 @@
 ﻿using Hangfire;
 using KafalaHub.Core.DTOs.Notifications;
 using KafalaHub.Core.Entities;
+using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace KafalaHub.infra.Service
 {
     public class NotificationService(
-     INotificationRepository notificationRepository, ISponsorshipRepository sponsorshipRepository,IEmailService emailService,ILogger<NotificationService> logger) : INotificationService
+     INotificationRepository notificationRepository, ISponsorshipRepository sponsorshipRepository, IEmailService emailService, ILogger<NotificationService> logger) : INotificationService
     {
         public async Task CreateNotificationAsync(Notification notification)
         {
@@ -56,7 +57,7 @@ namespace KafalaHub.infra.Service
 
                 await notificationRepository.SaveChangesAsync();
 
-             
+
                 var emailBody = $@"
             <h2>Payment Due</h2>
             <p>Hello {sponsorship.Sponsor.FullName},</p>
@@ -80,9 +81,9 @@ namespace KafalaHub.infra.Service
         {
             var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 
-            var reminderDate = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,jordanTimeZone).Date.AddDays(3);
+            var reminderDate = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, jordanTimeZone).Date.AddDays(3);
 
-            var sponsorships =await sponsorshipRepository.GetSponsorshipsDueOnAsync(reminderDate);
+            var sponsorships = await sponsorshipRepository.GetSponsorshipsDueOnAsync(reminderDate);
 
             foreach (var sponsorship in sponsorships)
             {
@@ -113,7 +114,7 @@ namespace KafalaHub.infra.Service
             <p>Thank you for supporting our mission.</p>";
 
 
-                BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( sponsorship.Sponsor.Email, "Upcoming Sponsorship Payment",emailBody),
+                BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync(sponsorship.Sponsor.Email, "Upcoming Sponsorship Payment", emailBody),
                 TimeSpan.FromSeconds(sponsorships.IndexOf(sponsorship) * 11)
 
                 );
@@ -122,6 +123,18 @@ namespace KafalaHub.infra.Service
         public async Task<int> GetUnreadCountAsync(int userId)
         {
             return await notificationRepository.GetUnreadCountAsync(userId);
+        }
+        public async Task MarkAsReadAsync(int notificationId, int userId)
+        {
+            var found = await notificationRepository.MarkAsReadAsync(notificationId, userId);
+
+            if (!found)
+                throw new NotFoundException($"Notification {notificationId} was not found.");
+        }
+
+        public async Task MarkAllAsReadAsync(int userId)
+        {
+            await notificationRepository.MarkAllAsReadAsync(userId);
         }
     }
 }
