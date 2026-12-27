@@ -11,15 +11,8 @@ export const adminRoutes: Routes = [
     loadComponent: () =>
       import('./beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
   },
-  {
-  path: 'beneficiaries/create',
-  title: 'Add Beneficiary | KafalaHub',
-  loadComponent: () =>
-    import('./beneficiaries/beneficiary-form/beneficiary-form')
-      .then((m) => m.BeneficiaryForm),
-},
 
-  ...staffRoutes,
+...staffRoutes,
   sponsorshipDisbursementRoute,
   {
     path: 'users',

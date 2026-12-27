@@ -1,16 +1,14 @@
 import { Component,inject, OnInit, signal,computed } from '@angular/core';
-import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { FormControl,ReactiveFormsModule } from '@angular/forms';
 import { BeneficiaryService } from '../../../Core/Services/beneficiary';
 import { Beneficiary } from '../../../Models/beneficiary';
 import { DataTable, TableColumn } from '../../../Shared/Components/data-table/data-table';
 import { BeneficiaryStatus } from '../../../Models/beneficiary-enums';
-import { FormBuilder, Validators } from '@angular/forms';
-import { NeedCategoryService } from '../../../Core/Services/need-category';
-import { NeedCategory } from '../../../Models/need-category';
+
 @Component({
-  imports: [DataTable,ReactiveFormsModule],
+  imports: [DataTable,ReactiveFormsModule, RouterLink],
   selector: 'app-beneficiaries',
   styleUrl: './beneficiaries.css',
   templateUrl: './beneficiaries.html',
@@ -18,7 +16,6 @@ import { NeedCategory } from '../../../Models/need-category';
 export class Beneficiaries implements OnInit {
 
   columns: TableColumn[] = [
-  { key: 'id', label: 'ID' },
   { key: 'fullName', label: 'Full Name' },
   { key: 'city', label: 'City' },
   { key: 'gender', label: 'Gender' },
@@ -30,13 +27,6 @@ export class Beneficiaries implements OnInit {
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
 
-  // create route 
-  private readonly router = inject(Router);
-
-goToCreate(): void {
-  this.router.navigate(['/admin/beneficiaries/create']);
-}
-
   ngOnInit(): void {
       console.log('Beneficiaries component loaded');
 
@@ -46,7 +36,8 @@ goToCreate(): void {
   private readonly beneficiaryService =inject(BeneficiaryService);
 
   beneficiaries = signal<Beneficiary[]>([]);
-
+// status change filter
+  protected readonly selectedStatus = signal<BeneficiaryStatus | null>(null);
   protected readonly filtered = computed(() => {
   const term = this.query().trim().toLowerCase();
 
@@ -68,19 +59,12 @@ goToCreate(): void {
 
   };
   
-  onStatusChange(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value;
+  onStatusChange(status: string): void {
+  this.selectedStatus.set(
+    status === '' ? null : status as BeneficiaryStatus
+  );
 
-  if (value === '') {
-    this.loadBeneficiaries();
-    return;
-  }
-
-  const status = Number(value);
-
-  if (status in BeneficiaryStatus) {
-    this.loadBeneficiaries(status as BeneficiaryStatus);
-  }
+  this.loadBeneficiaries(this.selectedStatus() ?? undefined);
 }
 
  }
