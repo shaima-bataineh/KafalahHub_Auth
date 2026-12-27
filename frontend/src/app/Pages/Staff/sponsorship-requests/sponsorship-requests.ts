@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { SponsorshipService } from '../../../Core/Services/sponsorship';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [DatePipe],
@@ -28,10 +29,10 @@ export class SponsorshipRequests {
         alert('Sponsorship request approved successfully.');
         this.requests.reload();
       },
-      error: (error) => {
-        alert('Failed to approve sponsorship request.');
-        console.error(error);
-      },
+     error: (error: HttpErrorResponse) => {
+  alert(error.error?.detail || 'Failed to approve sponsorship request.');
+  console.error(error);
+},
     });
   }
 
@@ -50,10 +51,10 @@ export class SponsorshipRequests {
         alert('Sponsorship request rejected successfully.');
         this.requests.reload();
       },
-      error: (error) => {
-        alert('Failed to reject sponsorship request.');
-        console.error(error);
-      },
+     error: (error: HttpErrorResponse) => {
+  alert(error.error?.detail || 'Failed to reject sponsorship request.');
+  console.error(error);
+},
     });
   }
 }
