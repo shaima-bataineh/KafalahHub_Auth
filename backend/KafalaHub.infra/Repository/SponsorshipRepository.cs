@@ -118,6 +118,11 @@ public class SponsorshipRepository(AppDbContext context):ISponsorshipRepository
     {
         return await context.Sponsorships .FirstOrDefaultAsync(s => s.SponsorId == sponsorId && s.BeneficiaryId == beneficiaryId && s.Status == SponsorshipStatus.Requested);
     }
+
+    public async Task<List<Sponsorship>> GetPendingRequestsByBeneficiaryIdAsync(int beneficiaryId,int excludedSponsorshipId)
+    {
+        return await context.Sponsorships.Include(s => s.Sponsor).Where(s =>s.BeneficiaryId == beneficiaryId && s.Id != excludedSponsorshipId &&s.Status == SponsorshipStatus.Requested).ToListAsync();
+    }
     public async Task SaveChangesAsync()
     {
         await context.SaveChangesAsync();

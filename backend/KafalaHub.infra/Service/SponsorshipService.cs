@@ -9,12 +9,13 @@ using KafalaHub.Core.Exceptions;
 using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
+using KafalaHub.infra.Data;
 using Microsoft.Extensions.Logging;
 
 namespace KafalaHub.infra.Service;
 
 public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService,IEmailService emailService,
-    ILogger<SponsorshipService> logger) : ISponsorshipService
+    ILogger<SponsorshipService> logger,AppDbContext context) : ISponsorshipService
 {
 
 public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
@@ -102,18 +103,50 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
         var hasActiveSponsorship = await sponsorshipRepository.HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
 
         if (hasActiveSponsorship)
-            throw new ConflictException("Beneficiary already has an active sponsorship.");
+        throw new ConflictException("Beneficiary already has an active sponsorship.");
+
+        await using var transaction =await context.Database.BeginTransactionAsync();
+
+        var otherRequests =await sponsorshipRepository.GetPendingRequestsByBeneficiaryIdAsync(sponsorship.BeneficiaryId, sponsorship.Id);
 
         var decisionDate = DateTime.UtcNow;
 
+ 
         sponsorship.Status = SponsorshipStatus.Active;
         sponsorship.DecisionAt = decisionDate;
         sponsorship.StartDate = decisionDate;
         sponsorship.NextDueDate = decisionDate;
         sponsorship.Beneficiary.Status = BeneficiaryStatus.Sponsored;
 
+     
+        foreach (var request in otherRequests)
+        {
+            request.Status = SponsorshipStatus.Rejected;
+            request.DecisionAt = decisionDate;
+        }
+
         await sponsorshipRepository.SaveChangesAsync();
 
+        await transaction.CommitAsync();
+        foreach (var request in otherRequests)
+        {
+            await notificationService.CreateNotificationAsync(new Notification
+            {
+                UserId = request.SponsorId,
+                Title = "Sponsorship Request Rejected",
+                Message = "Your sponsorship request has been rejected because another sponsor's request for this beneficiary was approved.",
+                IsRead = false
+            });
+            var rejectionEmailBody = $@"
+        <h2>Sponsorship Request Rejected</h2>
+        <p>Hello {request.Sponsor.FullName},</p>
+        <p>Your sponsorship request has been rejected because another sponsor's request for this beneficiary was approved.</p>
+        <p>Thank you for your interest in supporting our mission.</p>";
+
+            BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync(request.Sponsor.Email,"Sponsorship Request Rejected",
+             rejectionEmailBody),TimeSpan.FromSeconds(otherRequests.IndexOf(request) * 11 + 11)
+            );
+        }
         // Create In-App Notification
         await notificationService.CreateNotificationAsync(new Notification
         {

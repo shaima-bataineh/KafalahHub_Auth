@@ -19,5 +19,7 @@ public interface ISponsorshipRepository
     Task<bool> HasActiveSponsorshipAsync(int beneficiaryId);
     Task<List<User>> GetCaseOfficersAsync();
     Task<Sponsorship?> GetPendingRequestAsync(int sponsorId, int beneficiaryId);
+
+    Task<List<Sponsorship>> GetPendingRequestsByBeneficiaryIdAsync(int beneficiaryId,int excludedSponsorshipId);
     Task SaveChangesAsync();
 }
