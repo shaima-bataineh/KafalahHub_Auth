@@ -35,5 +35,31 @@ public class NotificationsController(INotificationService notificationService) :
             unreadCount = count
         });
     }
+
+    [HttpPut("{id:int}/read")]
+    public async Task<IActionResult> MarkAsRead(int id)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        await notificationService.MarkAsReadAsync(id, userId);
+
+        return Ok(new
+        {
+            message = "Notification marked as read."
+        });
+    }
+
+    [HttpPut("read-all")]
+    public async Task<IActionResult> MarkAllAsRead()
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        await notificationService.MarkAllAsReadAsync(userId);
+
+        return Ok(new
+        {
+            message = "All notifications marked as read."
+        });
+    }
 }
 
