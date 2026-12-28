@@ -1,0 +1,101 @@
+<header class="page-head">
+  <h1>Background jobs</h1>
+  <p>
+    These jobs run by themselves on a schedule. Use Run now to start one immediately, for example
+    during the demo.
+  </p>
+</header>
+
+@if (loading()) {
+  <div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
+    <div class="spinner-border text-success" aria-hidden="true"></div>
+    <span>Loading jobs...</span>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
+  </div>
+} @else if (jobs().length === 0) {
+  <div class="alert alert-info" role="status">No recurring jobs are registered.</div>
+} @else {
+  <div class="row g-4">
+    @for (job of jobs(); track job.id) {
+      @let details = detailsOf(job);
+      <div class="col-12 col-xl-6">
+        <article class="job">
+          <div class="job-head">
+            <span class="job-icon" aria-hidden="true">
+              <i class="bi bi-{{ details.icon }}"></i>
+            </span>
+            <div class="job-title">
+              <h2 class="h5 mb-1">{{ details.title }}</h2>
+              <p class="job-desc">{{ details.description }}</p>
+            </div>
+            <span class="pill"><span class="pill-dot" aria-hidden="true"></span>Scheduled</span>
+          </div>
+
+          <dl class="facts">
+            <div class="fact">
+              <dt>Schedule</dt>
+              <dd>
+                {{ details.schedule }}
+                <code>{{ job.cron }}</code>
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>Last run</dt>
+              <dd>
+                @if (job.lastExecution) {
+                  {{ job.lastExecution | date: 'MMM d, h:mm a' }}
+                } @else {
+                  Never run yet
+                }
+              </dd>
+            </div>
+            <div class="fact">
+              <dt>Next run</dt>
+              <dd>
+                @if (job.nextExecution) {
+                  {{ job.nextExecution | date: 'MMM d, h:mm a' }}
+                } @else {
+                  Not scheduled
+                }
+              </dd>
+            </div>
+          </dl>
+
+          @if (results()[job.id]; as result) {
+            <div
+              class="alert mb-3 py-2"
+              [class.alert-success]="result.ok"
+              [class.alert-danger]="!result.ok"
+              [attr.role]="result.ok ? 'status' : 'alert'"
+            >
+              {{ result.text }}
+            </div>
+          }
+
+          <div class="job-footer">
+            <span class="job-hint">
+              <i class="bi bi-lightning-charge" aria-hidden="true"></i> Runs in the background
+            </span>
+            <button
+              type="button"
+              class="run-btn"
+              [disabled]="running() !== null"
+              (click)="runNow(job)"
+            >
+              @if (running() === job.id) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                Running...
+              } @else {
+                <i class="bi bi-play-fill" aria-hidden="true"></i> Run now
+              }
+            </button>
+          </div>
+        </article>
+      </div>
+    }
+  </div>
+}

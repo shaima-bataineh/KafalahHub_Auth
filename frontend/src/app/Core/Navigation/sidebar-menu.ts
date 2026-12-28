@@ -31,6 +31,7 @@ const STAFF_MENU: MenuGroup[] = [
     items: [
       { label: 'User management', path: 'users', icon: 'person-gear' },
       { label: 'Need categories', path: 'need-categories', icon: 'tags' },
+      { label: 'Background jobs', path: 'jobs', icon: 'arrow-repeat' },
     ],
   },
 ];
