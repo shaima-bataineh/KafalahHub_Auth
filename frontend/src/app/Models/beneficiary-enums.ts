@@ -7,9 +7,9 @@ export enum Gender {
 }
 
 export enum BeneficiaryStatus {
-  Waiting = 0,
-  Sponsored = 1,
-  Inactive = 2
+  Waiting = 'Waiting',
+  Sponsored = 'Sponsored',
+  Inactive = 'Inactive'
 }
 
 export enum SponsorshipStatus {

@@ -15,11 +15,16 @@ thead {
 }
 
 th {
-  color: #475569;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 16px 20px;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 20px 22px;
   white-space: nowrap;
+  background-color: #f8fafc;
+  letter-spacing: 0.2px;
+}
+thead tr {
+  border-bottom: 2px solid #e2e8f0;
 }
 
 td {

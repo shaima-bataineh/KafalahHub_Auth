@@ -28,9 +28,12 @@
   } @else if (column.key === 'fullName' && detailsRoute()) {
   <a
     [routerLink]="[detailsRoute(), item.id]"
-    class="fw-semibold text-decoration-none"
+    class="beneficiary-link"
   >
+    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+
     {{ item[column.key] }}
+    
   </a>
 } @else {
   {{ item[column.key] }}
