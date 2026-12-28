@@ -13,9 +13,9 @@ namespace KafalaHub.API.Controllers
     public class AuthController(IAuthService auth) : ControllerBase
     {
         [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterRequestDto request) 
+        public async Task<IActionResult> Register(RegisterRequestDto request)
         {
-            
+
             var user = await auth.RegisterAsync(request);
             return StatusCode(StatusCodes.Status201Created, user);
 
@@ -35,6 +35,19 @@ namespace KafalaHub.API.Controllers
         {
             await auth.LogoutAsync(request);
             return NoContent();
+        }
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequestDto request)
+        {
+            await auth.ForgotPasswordAsync(request);
+            return Ok(new { message = "if this email is registered, a rest link has been sent" });
+        }
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> RestPassword(ResetPasswordRequestDto request)
+        {
+            await auth.ResetPasswordAsync(request);
+            return Ok(new { message = "Your password has been changed." });
+
         }
 
     }

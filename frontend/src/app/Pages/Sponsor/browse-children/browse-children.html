@@ -1,1 +1,23 @@
-<h1 class="page-title">Browse children</h1>
+<div class="container py-4">
+  <h1 class="page-title mb-4">Browse Children</h1>
+
+  <div class="row g-4">
+    @for (child of visibleChildren(); track child.id) {
+      <div class="col-md-6 col-lg-4">
+        <app-child-card [child]="child" />
+        
+      </div>
+    } @empty {
+      <div class="col-12 text-center py-5">
+        <p class="text-muted">
+          No children are currently waiting for sponsorship.
+        </p>
+      </div>
+    }
+    <app-pagination
+  [page]="page()"
+  [totalPages]="totalPages()"
+  (pageChange)="page.set($event)"
+/>
+  </div>
+</div>

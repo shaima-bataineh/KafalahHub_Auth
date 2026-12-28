@@ -17,14 +17,16 @@
       </select>
     </div> -->
   </div>
-  <div class="row g-4 mb-4">
+  <div class="row g-4 mb-4 children-grid">
   @for (child of visible(); track child.id) {
-    <div class="col-md-6 col-lg-4" appReveal [revealDelay]="($index % 3) * 100">
+    <div class="col-md-6 col-lg-4">
       <app-child-card [child]="child" />
     </div>
   } @empty {
     <div class="col-12 text-center py-5">
-      <p class="text-muted">No children are currently waiting for sponsorship.</p>
+      <p class="text-muted">
+        No children are currently waiting for sponsorship.
+      </p>
     </div>
   }
 </div>

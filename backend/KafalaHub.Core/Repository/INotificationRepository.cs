@@ -12,6 +12,8 @@ namespace KafalaHub.Core.Repository
         Task<List<Notification>> GetNotificationsByUserIdAsync(int userId);
         Task<bool> ExistsPaymentReminderNotificationAsync(int sponsorshipId, DateTime dueDate);
         Task<int> GetUnreadCountAsync(int userId);
+        Task<bool> MarkAsReadAsync(int notificationId, int userId);
+        Task MarkAllAsReadAsync(int userId);
         Task SaveChangesAsync();
     }
 }
