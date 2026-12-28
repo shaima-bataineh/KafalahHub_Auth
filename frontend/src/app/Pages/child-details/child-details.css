@@ -106,3 +106,67 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.btn-hw-primary {
+  margin-top: 20px;
+  display: inline-flex;
+  margin-left: 0;
+}
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+  padding: 20px;
+}
+
+.sponsorship-modal {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+
+.btn-hw-primary.btn-cancel {
+  background: #6c757d;
+  border-color: #6c757d;
+  box-shadow: none;
+}
+
+.btn-hw-primary.btn-cancel:hover {
+  background: #5c636a;
+  border-color: #565e64;
+}
+
+
+.sponsorship-modal {
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  background: transparent;
+  border: none;
+  color: #6c757d;
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+  color: #212529;
+}
+
+.modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

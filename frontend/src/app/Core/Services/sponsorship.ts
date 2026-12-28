@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import { PaginatedResponse } from '../../Models/PaginatedResponse';
 import { SponsorSponsorship, StaffSponsorship } from '../../Models/sponsor-sponsorship';
 import { SponsorshipRequest } from '../../Models/sponsorship-request';
+import { CreateSponsorshipRequest } from '../../Models/create-sponsorship-request';
 
 @Injectable({ providedIn: 'root' })
 export class SponsorshipService {
@@ -52,6 +53,12 @@ rejectSponsorship(sponsorshipId: number, reason: string) {
     {
       reason: reason
     }
+  );
+}
+createSponsorshipRequest(request: CreateSponsorshipRequest) {
+  return this.http.post(
+    this.url,
+    request
   );
 }
 }
