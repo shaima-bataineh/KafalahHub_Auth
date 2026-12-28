@@ -57,6 +57,12 @@ export const routes: Routes = [
         loadComponent: () => import('./Pages/login/login').then((m) => m.Login),
       },
       {
+        path: 'reset-password',
+        title: 'Choose a new password | KafalaHub',
+        loadComponent: () =>
+          import('./Pages/reset-password/reset-password').then((m) => m.ResetPassword),
+      },
+      {
         path: '**',
         title: 'Page not found | KafalaHub',
         loadComponent: () => import('./Pages/not-found/not-found').then((m) => m.NotFound),

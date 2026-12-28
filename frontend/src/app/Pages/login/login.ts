@@ -6,12 +6,13 @@ import { Auth } from '../../Core/Services/auth';
 import { apiErrorMessage } from '../../Core/Utils/api-error';
 import { homeRouteFor } from '../../Core/Utils/home-route';
 import { UserRole } from '../../Models/auth';
+import { ForgotPasswordBox } from '../../Shared/Components/forgot-password-box/forgot-password-box';
 import { PasswordInput } from '../../Shared/Components/password-input/password-input';
 import { Reveal } from '../../Shared/Directive/reveal';
 
 @Component({
   selector: 'app-login',
-  imports: [Reveal, RouterLink, ReactiveFormsModule, PasswordInput],
+  imports: [Reveal, RouterLink, ReactiveFormsModule, PasswordInput, ForgotPasswordBox],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -31,6 +32,9 @@ export class Login {
   // Messages other pages send through the address (?registered=1, ?expired=1)
   protected readonly justRegistered = this.route.snapshot.queryParamMap.has('registered');
   protected readonly sessionExpired = this.route.snapshot.queryParamMap.has('expired');
+
+  // The forgot password box replaces the form (?forgot=1 opens it straight away)
+  protected readonly forgotOpen = signal(this.route.snapshot.queryParamMap.has('forgot'));
 
   protected submit(): void {
     if (this.form.invalid) {
