@@ -7,7 +7,7 @@ import { ChatMessage } from '../../../Models/ChatMessage';
 const WELCOME_MESSAGE: ChatMessage = {
   role: 'model',
   content:
-    'مرحباً بك في KafalaHub! 👋\nكيف بقدر أساعدك اليوم؟ يمكنك سؤالي بالعربي أو الإنجليزي عن كفالة الأيتام، التبرعات، أو الوصولات.',
+    'Welcome to KafalaHub! 👋\nHow can I help you today? Feel free to ask about child sponsorships, donations, or PDF receipts.',
 };
 
 @Component({
@@ -26,9 +26,9 @@ export class AiAssistant {
   protected readonly messages = signal<ChatMessage[]>([WELCOME_MESSAGE]);
 
   protected readonly quickQuestions = [
-    'كيف بقدر أكفل طفل؟',
+    'How can I sponsor a child?',
     'How do I make a one-off donation?',
-    'كيف أحمّل وصل التبرع PDF؟',
+    'How do I download a PDF receipt?',
   ];
 
   protected draft = '';
@@ -74,9 +74,9 @@ export class AiAssistant {
         error: (err) => {
           console.error('AI Assistant error:', err);
           if (err?.status === 429) {
-            this.error.set('أرسلت رسائل كثيرة خلال دقيقة، يرجى الانتظار قليلاً والمحاولة مرة أخرى.');
+            this.error.set('Too many messages sent. Please wait a moment and try again.');
           } else {
-            this.error.set('تعذّر الاتصال بالمساعد الذكي حالياً، حاول مرة أخرى.');
+            this.error.set('Unable to reach the AI assistant right now. Please try again shortly.');
           }
           this.scrollToBottom();
         },
