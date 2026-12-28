@@ -17,9 +17,11 @@ using KafalaHub.infra.Pdf;
 using KafalaHub.infra.Repository;
 using KafalaHub.infra.Security;
 using KafalaHub.infra.Service;
+using KafalaHub.infra.Service.AiAssistant;
 using KafalaHub.infra.Settings;
 using KafalaHub.infra.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -83,6 +85,16 @@ builder.Services.AddSwaggerGen(options =>
 
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("ai-chat", limiter =>
+    {
+        limiter.PermitLimit = 15;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
+});
 // register needcategory repo + service for FR-07
 builder.Services.AddScoped<INeedCategoryRepository, NeedCategoryRepository>();
 builder.Services.AddScoped<INeedCategoryService, NeedCategoryService>();
@@ -195,7 +207,17 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateSponsorshipRequestVal
 
 
 
+// AI Assistant
+builder.Services.Configure<AiSettings>(builder.Configuration.GetSection("Ai"));
 
+builder.Services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =>
+{
+    var ai = builder.Configuration.GetSection("Ai").Get<AiSettings>();
+
+    client.BaseAddress = new Uri(ai!.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.DefaultRequestHeaders.Add("x-goog-api-key", ai.ApiKey);
+});
 
 
 
@@ -259,7 +281,7 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
-
+app.UseRateLimiter();
 app.UseAuthentication();
 
 app.UseAuthorization();
