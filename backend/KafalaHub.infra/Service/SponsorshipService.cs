@@ -10,12 +10,13 @@ using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
 using KafalaHub.infra.Data;
+using KafalaHub.infra.Repository;
 using Microsoft.Extensions.Logging;
 
 namespace KafalaHub.infra.Service;
 
 public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService,IEmailService emailService,
-    ILogger<SponsorshipService> logger,AppDbContext context) : ISponsorshipService
+    ILogger<SponsorshipService> logger,IUnitOfWork unitOfWork) : ISponsorshipService
 {
 
 public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
@@ -101,43 +102,48 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
         if (sponsorship.Status != SponsorshipStatus.Requested)
             throw new ConflictException("Only requested sponsorships can be approved.");
 
-        // Start Transaction
-        await using var transaction =await context.Database.BeginTransactionAsync();
+        var otherRequests = new List<Sponsorship>();
 
-        // Lock Beneficiary Row
-        var beneficiary = await sponsorshipRepository.GetBeneficiaryForUpdateAsync(sponsorship.BeneficiaryId)
-            ?? throw new NotFoundException("Beneficiary not found.");
-
-        // Check Active Sponsorship after acquiring the lock
-        var hasActiveSponsorship =await sponsorshipRepository.HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
-
-        if (hasActiveSponsorship)
-        throw new ConflictException("Beneficiary already has an active sponsorship.");
-
-        // Get other pending requests
-        var otherRequests =await sponsorshipRepository.GetPendingRequestsByBeneficiaryIdAsync(sponsorship.BeneficiaryId,sponsorship.Id);
-
-        var decisionDate = DateTime.UtcNow;
-
-        // Approve selected request
-        sponsorship.Status = SponsorshipStatus.Active;
-        sponsorship.DecisionAt = decisionDate;
-        sponsorship.StartDate = decisionDate;
-        sponsorship.NextDueDate = decisionDate;
-
-        beneficiary.Status = BeneficiaryStatus.Sponsored;
-
-        // Reject other pending requests
-        foreach (var request in otherRequests)
+        await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            request.Status = SponsorshipStatus.Rejected;
-            request.DecisionAt = decisionDate;
-        }
+            // Lock Beneficiary Row
+            var beneficiary = await sponsorshipRepository
+                .GetBeneficiaryForUpdateAsync(sponsorship.BeneficiaryId)
+                ?? throw new NotFoundException("Beneficiary not found.");
 
-        await sponsorshipRepository.SaveChangesAsync();
+            // Check Active Sponsorship after acquiring the lock
+            var hasActiveSponsorship = await sponsorshipRepository
+                .HasActiveSponsorshipAsync(sponsorship.BeneficiaryId);
 
-        // Commit Transaction
-        await transaction.CommitAsync();
+            if (hasActiveSponsorship)
+                throw new ConflictException(
+                    "Beneficiary already has an active sponsorship.");
+
+            // Get other pending requests
+            otherRequests = await sponsorshipRepository
+                .GetPendingRequestsByBeneficiaryIdAsync(
+                    sponsorship.BeneficiaryId,
+                    sponsorship.Id);
+
+            var decisionDate = DateTime.UtcNow;
+
+            // Approve selected request
+            sponsorship.Status = SponsorshipStatus.Active;
+            sponsorship.DecisionAt = decisionDate;
+            sponsorship.StartDate = decisionDate;
+            sponsorship.NextDueDate = decisionDate;
+
+            beneficiary.Status = BeneficiaryStatus.Sponsored;
+
+            // Reject other pending requests
+            foreach (var request in otherRequests)
+            {
+                request.Status = SponsorshipStatus.Rejected;
+                request.DecisionAt = decisionDate;
+            }
+
+            await sponsorshipRepository.SaveChangesAsync();
+        });
 
         // Notify rejected sponsors
         foreach (var request in otherRequests)
@@ -151,12 +157,16 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
             });
 
             var rejectionEmailBody = $@"
-            <h2>Sponsorship Request Rejected</h2>
-            <p>Hello {request.Sponsor.FullName},</p>
-            <p>Your sponsorship request has been rejected because another sponsor's request for this beneficiary was approved.</p>
-            <p>Thank you for your interest in supporting our mission.</p>";
+        <h2>Sponsorship Request Rejected</h2>
+        <p>Hello {request.Sponsor.FullName},</p>
+        <p>Your sponsorship request has been rejected because another sponsor's request for this beneficiary was approved.</p>
+        <p>Thank you for your interest in supporting our mission.</p>";
 
-            BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( request.Sponsor.Email,"Sponsorship Request Rejected",rejectionEmailBody),
+            BackgroundJob.Schedule<IEmailService>(
+                service => service.SendEmailAsync(
+                    request.Sponsor.Email,
+                    "Sponsorship Request Rejected",
+                    rejectionEmailBody),
                 TimeSpan.FromSeconds(otherRequests.IndexOf(request) * 11 + 11)
             );
         }
@@ -172,12 +182,16 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
 
         // Send approval email
         var emailBody = $@"
-        <h2>Sponsorship Approved</h2>
-        <p>Hello {sponsorship.Sponsor.FullName},</p>
-        <p>Your sponsorship request has been approved successfully.</p>
-        <p>Thank you for supporting our mission.</p>";
+    <h2>Sponsorship Approved</h2>
+    <p>Hello {sponsorship.Sponsor.FullName},</p>
+    <p>Your sponsorship request has been approved successfully.</p>
+    <p>Thank you for supporting our mission.</p>";
 
-        BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync( sponsorship.Sponsor.Email,"Sponsorship Approved",emailBody),
+        BackgroundJob.Schedule<IEmailService>(
+            service => service.SendEmailAsync(
+                sponsorship.Sponsor.Email,
+                "Sponsorship Approved",
+                emailBody),
             TimeSpan.FromSeconds(otherRequests.Count * 11 + 11)
         );
     }
