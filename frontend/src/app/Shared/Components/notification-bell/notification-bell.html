@@ -1,0 +1,60 @@
+<div class="bell">
+  <button
+    type="button"
+    class="bell-btn"
+    title="Notifications"
+    [attr.aria-label]="
+      unreadCount() > 0 ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'
+    "
+    aria-haspopup="true"
+    aria-controls="notification-panel"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <i class="bi bi-bell" aria-hidden="true"></i>
+    @if (unreadCount() > 0) {
+      <span class="bell-badge">{{ badgeText() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="bell-panel" id="notification-panel" role="region" aria-label="Notifications">
+      <div class="bell-head">
+        <p class="bell-title">Notifications</p>
+        @if (unreadCount() > 0) {
+          <button type="button" class="bell-link" (click)="markAllAsRead()">
+            Mark all as read
+          </button>
+        }
+      </div>
+
+      @if (loading()) {
+        <p class="bell-state">Loading...</p>
+      } @else if (loadError()) {
+        <p class="bell-state">
+          Could not load notifications.
+          <button type="button" class="bell-link" (click)="loadItems()">Try again</button>
+        </p>
+      } @else if (items().length === 0) {
+        <p class="bell-state">No notifications yet.</p>
+      } @else {
+        <ul class="bell-list">
+          @for (item of items(); track item.id) {
+            <li>
+              <button
+                type="button"
+                class="bell-item"
+                [class.unread]="!item.isRead"
+                (click)="markAsRead(item)"
+              >
+                <span class="bell-item-title">{{ item.title }}</span>
+                <span class="bell-item-message">{{ item.message }}</span>
+                <span class="bell-item-time">{{ item.createdAt | date: 'MMM d, h:mm a' }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
