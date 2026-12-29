@@ -150,15 +150,10 @@
 <div class="modal-backdrop-custom">
   <div class="sponsorship-modal" role="dialog" aria-modal="true" aria-labelledby="sponsorshipModalTitle">
 
-<button
-  type="button"
-  class="modal-close"
-  aria-label="Close"
-  (click)="showSponsorshipModal.set(false)"
-  [disabled]="isSubmittingRequest()"
->
-  &times;
-</button>
+    <button type="button" class="modal-close" aria-label="Close" (click)="showSponsorshipModal.set(false)"
+      [disabled]="isSubmittingRequest()">
+      &times;
+    </button>
 
 
     <h2 id="sponsorshipModalTitle" class="h4 mb-3">
@@ -187,21 +182,17 @@
     </div>
 
     @if (requestError()) {
-    <p class="text-danger small">
-      Failed to submit request. Please try again.
-    </p>
+    <div class="alert alert-danger" role="alert">
+      {{ requestError() }}
+    </div>
     }
 
     <div class="d-flex gap-2 justify-content-end">
 
-<button
-  type="button"
-  class="btn-hw-primary btn-cancel"
-  (click)="showSponsorshipModal.set(false)"
-  [disabled]="isSubmittingRequest()"
->
-  Cancel
-</button>
+      <button type="button" class="btn-hw-primary btn-cancel" (click)="showSponsorshipModal.set(false)"
+        [disabled]="isSubmittingRequest()">
+        Cancel
+      </button>
 
       <button type="button" class="btn-hw-primary" (click)="requestSponsorship()" [disabled]="
               isSubmittingRequest() ||

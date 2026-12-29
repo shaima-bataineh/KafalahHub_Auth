@@ -11,6 +11,7 @@ import { BeneficiaryStatus } from '../../Models/beneficiary-enums';
 import { Auth } from '../../Core/Services/auth';
 import { SponsorshipService } from '../../Core/Services/sponsorship';
 import { FormsModule } from '@angular/forms';
+import { apiErrorMessage } from '../../Core/Utils/api-error';
 @Component({
   selector: 'app-child-details',
   standalone: true,
@@ -61,7 +62,7 @@ protected get isManagementPage(): boolean {
   // Sponsorship request
   protected readonly isSubmittingRequest = signal(false);
   protected readonly requestSuccess = signal(false);
-  protected readonly requestError = signal(false);
+  protected readonly requestError = signal('');
   protected readonly showSponsorshipModal = signal(false);
   protected readonly monthlyAmount = signal<number | null>(null);
   //img
@@ -172,7 +173,7 @@ protected requestSponsorship(): void {
 
   this.isSubmittingRequest.set(true);
   this.requestSuccess.set(false);
-  this.requestError.set(false);
+  this.requestError.set('');
 
   this.sponsorshipService.createSponsorshipRequest({
     beneficiaryId: Number(this.id()),
@@ -183,11 +184,11 @@ protected requestSponsorship(): void {
       this.showSponsorshipModal.set(false);
       this.requestSuccess.set(true);
     },
-    error: (err) => {
-      console.error('Error creating sponsorship request:', err);
-      this.isSubmittingRequest.set(false);
-      this.requestError.set(true);
-    }
+   error: (err) => {
+  console.error('Error creating sponsorship request:', err);
+  this.isSubmittingRequest.set(false);
+  this.requestError.set(apiErrorMessage(err));
+}
   });
 }
 
