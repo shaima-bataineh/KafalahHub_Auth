@@ -12,14 +12,15 @@ using KafalaHub.Core.Service;
 using KafalaHub.infra.Data;
 using KafalaHub.infra.Repository;
 using Microsoft.Extensions.Logging;
+using KafalaHub.Core.Constants;
 
 namespace KafalaHub.infra.Service;
 
-public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService,IEmailService emailService,
-    ILogger<SponsorshipService> logger,IUnitOfWork unitOfWork) : ISponsorshipService
+public class SponsorshipService(ISponsorshipRepository sponsorshipRepository, IValidator<CreateSponsorshipRequestDto> createValidator, INotificationService notificationService, IEmailService emailService,
+    ILogger<SponsorshipService> logger, IUnitOfWork unitOfWork, IAuditService auditService) : ISponsorshipService
 {
 
-public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
+    public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorshipRequestDto request)
     {
         await createValidator.ValidateAndThrowAsync(request);
 
@@ -145,6 +146,13 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
             await sponsorshipRepository.SaveChangesAsync();
         });
 
+        await auditService.LogAsync(AuditActions.SponsorshipApproved, AuditEntities.Sponsorship, sponsorship.Id,
+            $"Approved the request of {sponsorship.Sponsor.FullName} for beneficiary {sponsorship.BeneficiaryId}.");
+
+        foreach (var autoRejected in otherRequests)
+            await auditService.LogAsync(AuditActions.SponsorshipRejected, AuditEntities.Sponsorship, autoRejected.Id,
+                "Rejected automatically because another request was approved.");
+
         // Notify rejected sponsors
         foreach (var request in otherRequests)
         {
@@ -208,7 +216,7 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
         sponsorship.DecisionReason = reason;
 
         await sponsorshipRepository.SaveChangesAsync();
- 
+
         await notificationService.CreateNotificationAsync(new Notification
         {
             UserId = sponsorship.SponsorId,
@@ -226,13 +234,16 @@ public async Task CreateSponsorshipRequestAsync(int sponsorId, CreateSponsorship
         {(string.IsNullOrWhiteSpace(reason) ? "" : $"<p>Reason: {reason}</p>")}
         <p>Thank you for your interest in supporting our mission.</p>";
 
-        BackgroundJob.Schedule<IEmailService>( service => service.SendEmailAsync(sponsorship.Sponsor.Email,"Sponsorship Rejected",emailBody),
+        await auditService.LogAsync(AuditActions.SponsorshipRejected, AuditEntities.Sponsorship, sponsorship.Id,
+            string.IsNullOrWhiteSpace(reason) ? "Rejected without a reason." : $"Reason: {reason}");
+
+        BackgroundJob.Schedule<IEmailService>(service => service.SendEmailAsync(sponsorship.Sponsor.Email, "Sponsorship Rejected", emailBody),
       TimeSpan.FromSeconds(11)
   );
 
     }
 
-public async Task PauseOverdueSponsorshipsAsync()
+    public async Task PauseOverdueSponsorshipsAsync()
     {
         var jordanTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 
@@ -317,8 +328,8 @@ public async Task PauseOverdueSponsorshipsAsync()
     {
         var requests = await sponsorshipRepository.GetSponsorshipRequestsAsync();
 
-        return requests.Select(s => new SponsorshipRequestDto(s.Id,s.BeneficiaryId, s.Beneficiary.FullName,s.Beneficiary.PhotoUrl,s.SponsorId,s.Sponsor.FullName,
-            s.Sponsor.Email,s.MonthlyAmount, s.Beneficiary.MonthlyNeed,s.RequestedAt)).ToList();
+        return requests.Select(s => new SponsorshipRequestDto(s.Id, s.BeneficiaryId, s.Beneficiary.FullName, s.Beneficiary.PhotoUrl, s.SponsorId, s.Sponsor.FullName,
+            s.Sponsor.Email, s.MonthlyAmount, s.Beneficiary.MonthlyNeed, s.RequestedAt)).ToList();
     }
 
     private const int MaxPageSize = 50;
@@ -357,7 +368,7 @@ public async Task PauseOverdueSponsorshipsAsync()
     }
     public async Task<List<SponsorSponsorshipDto>> GetSponsorshipsBySponsorIdAsync(int sponsorId, SponsorshipStatus? status)
     {
-        var sponsorships = await sponsorshipRepository.GetSponsorshipsBySponsorIdAsync( sponsorId, status);
+        var sponsorships = await sponsorshipRepository.GetSponsorshipsBySponsorIdAsync(sponsorId, status);
 
         return sponsorships.Select(s => s.ToDto()).ToList();
     }
@@ -369,7 +380,7 @@ public async Task PauseOverdueSponsorshipsAsync()
         if (!isCaseOfficer && sponsorship.SponsorId != userId)
             throw new ForbiddenException("You are not allowed to end this sponsorship.");
 
-        if (sponsorship.Status != SponsorshipStatus.Active &&sponsorship.Status != SponsorshipStatus.Paused)
+        if (sponsorship.Status != SponsorshipStatus.Active && sponsorship.Status != SponsorshipStatus.Paused)
             throw new ConflictException("Only active or paused sponsorships can be ended.");
 
         sponsorship.Status = SponsorshipStatus.Ended;

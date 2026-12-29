@@ -12,13 +12,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-
+using KafalaHub.Core.Constants;
 namespace KafalaHub.infra.Service
 {
     public class UserService(
     IUserRepository users,
     IRoleRepository roles,
-    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher, IRefreshTokenRepository refreshTokens, IValidator<ChangePasswordRequestDto> changePasswordValidator) : IUserService
+    IValidator<AssignRoleRequestDto> assignRoleValidator, IValidator<UpdateProfileRequestDto> updateProfileValidator, IValidator<CreateUserRequestDto> createUserValidator, IPasswordHasher hasher, IRefreshTokenRepository refreshTokens, IValidator<ChangePasswordRequestDto> changePasswordValidator, IAuditService auditService) : IUserService
     {
         private const int DefaultPageSize = 10;
         private const int MaxPageSize = 50;
@@ -58,6 +58,9 @@ namespace KafalaHub.infra.Service
             user.Role = role;
             await users.UpdateAsync(user);
 
+            await auditService.LogAsync(AuditActions.RoleChanged, AuditEntities.User, user.Id,
+                $"Changed the role of {user.Email} to {role.Name}.");
+
             return user.ToListItemDto();
         }
 
@@ -69,6 +72,10 @@ namespace KafalaHub.infra.Service
             var user = await GetUserOrThrowAsync(userId);
             user.IsActive = request.IsActive;
             await users.UpdateAsync(user);
+
+            await auditService.LogAsync(
+                request.IsActive ? AuditActions.AccountActivated : AuditActions.AccountDeactivated,
+                AuditEntities.User, user.Id, user.Email);
 
             return user.ToListItemDto();
         }
@@ -129,7 +136,7 @@ namespace KafalaHub.infra.Service
             await users.AddAsync(user);
             return user.ToListItemDto();
         }
-        public async Task ChangePasswordAsync(int userId, ChangePasswordRequestDto request) 
+        public async Task ChangePasswordAsync(int userId, ChangePasswordRequestDto request)
         {
             await changePasswordValidator.ValidateAndThrowAsync(request);
 
