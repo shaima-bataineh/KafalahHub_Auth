@@ -1,0 +1,114 @@
+<div class="ai-widget">
+  @if (isOpen()) {
+    <section class="ai-panel card shadow-lg border-0" aria-label="KafalaHub AI Assistant">
+      <!-- Header -->
+      <header class="ai-header d-flex align-items-center justify-content-between px-3 py-2 text-white">
+        <div class="d-flex align-items-center gap-2">
+          <span class="ai-avatar d-inline-flex align-items-center justify-content-center rounded-circle">
+            <i class="bi bi-stars" aria-hidden="true"></i>
+          </span>
+          <div>
+            <div class="fw-semibold lh-sm">KafalaHub Assistant</div>
+            <div class="ai-subtitle">Ask about sponsorships &amp; donations</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-white p-1"
+            title="New conversation"
+            aria-label="Reset conversation"
+            (click)="clearChat()"
+          >
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-link text-white p-1"
+            title="Close"
+            aria-label="Close assistant"
+            (click)="toggle()"
+          >
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages -->
+      <div #messagesBox class="ai-messages p-3 d-flex flex-column gap-2">
+        @for (msg of messages(); track $index) {
+          <div
+            class="ai-bubble"
+            [class.ai-bubble-user]="msg.role === 'user'"
+            [class.ai-bubble-model]="msg.role === 'model'"
+            dir="auto"
+          >
+            {{ msg.content }}
+          </div>
+        }
+
+        @if (messages().length === 1 && !loading()) {
+          <div class="d-flex flex-wrap gap-2 mt-1">
+            @for (q of quickQuestions; track q) {
+              <button
+                type="button"
+                class="btn btn-outline-success btn-sm rounded-pill ai-chip"
+                (click)="send(q)"
+              >
+                {{ q }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (loading()) {
+          <div class="ai-bubble ai-bubble-model d-inline-flex align-items-center gap-2">
+            <span class="spinner-border spinner-border-sm text-success" aria-hidden="true"></span>
+            <span class="text-muted small">Thinking...</span>
+          </div>
+        }
+
+        @if (error()) {
+          <div class="alert alert-danger py-2 px-3 mb-0 small" role="alert" dir="auto">
+            {{ error() }}
+          </div>
+        }
+      </div>
+
+      <!-- Input -->
+      <form class="ai-input-bar border-top p-2 d-flex align-items-center gap-2 bg-white" (ngSubmit)="send()">
+        <input
+          type="text"
+          name="draft"
+          class="form-control form-control-sm border-0 bg-light rounded-pill px-3"
+          placeholder="Ask a question..."
+          maxlength="500"
+          dir="auto"
+          autocomplete="off"
+          [(ngModel)]="draft"
+          [disabled]="loading()"
+        />
+        <button
+          type="submit"
+          class="btn btn-success btn-sm rounded-circle ai-send-btn d-inline-flex align-items-center justify-content-center"
+          aria-label="Send message"
+          [disabled]="loading() || !draft.trim()"
+        >
+          <i class="bi bi-send-fill" aria-hidden="true"></i>
+        </button>
+      </form>
+    </section>
+  }
+
+  <!-- Floating Toggle Button -->
+  <button
+    type="button"
+    class="btn btn-success rounded-circle shadow-lg ai-fab d-inline-flex align-items-center justify-content-center"
+    [attr.aria-label]="isOpen() ? 'Close AI Assistant' : 'Open AI Assistant'"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle()"
+  >
+    <i class="bi fs-4" [class.bi-x-lg]="isOpen()" [class.bi-chat-dots-fill]="!isOpen()" aria-hidden="true"></i>
+  </button>
+</div>
