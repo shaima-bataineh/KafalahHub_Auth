@@ -8,6 +8,8 @@ import { Reveal } from '../../Shared/Directive/reveal';
 import { DatePipe } from '@angular/common';
 import { environment } from '../../../environments/environment';
 import { BeneficiaryStatus } from '../../Models/beneficiary-enums';
+import { MatDialog } from '@angular/material/dialog';
+import { BeneficiaryForm } from '../Admin/beneficiaries/beneficiary-form/beneficiary-form';
 @Component({
   selector: 'app-child-details',
   standalone: true,
@@ -26,6 +28,7 @@ protected get isManagementPage(): boolean {
   readonly id = input.required<string>();
 
   private readonly beneficiaryService = inject(BeneficiaryService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly child = signal<
     PublicBeneficiaryDetails | BeneficiaryStaffDetails | null
@@ -47,24 +50,52 @@ protected get isManagementPage(): boolean {
     protected readonly apiBaseUrl = environment.apiUrl.replace('/api', '');
 
   ngOnInit(): void {
-    const beneficiaryId = Number(this.id());
+  this.loadBeneficiary();
+}
 
-    this.beneficiaryService.getDetails(beneficiaryId).subscribe({
-      next: (data) => {
-        this.child.set(data);
-        this.isLoading.set(false);
+private loadBeneficiary(): void {
+  const beneficiaryId = Number(this.id());
 
-        if (this.isStaffProfile(data)) {
-    this.loadHistory(beneficiaryId);
-  }
-      },
-      error: (err) => {
-        console.error('Error loading beneficiary details:', err);
-        this.hasError.set(true);
-        this.isLoading.set(false);
-      },
-    });
-  }
+  this.isLoading.set(true);
+  this.hasError.set(false);
+
+  this.beneficiaryService.getDetails(beneficiaryId).subscribe({
+    next: (data) => {
+      this.child.set(data);
+      this.isLoading.set(false);
+
+      if (this.isStaffProfile(data)) {
+        this.loadHistory(beneficiaryId);
+      }
+    },
+    error: (err) => {
+      console.error('Error loading beneficiary details:', err);
+      this.hasError.set(true);
+      this.isLoading.set(false);
+    },
+  });
+}
+
+// open edit dialog
+protected openEditDialog(): void {
+  const dialogRef = this.dialog.open(BeneficiaryForm, {
+    width: '700px',
+    maxWidth: '90vw',
+    maxHeight: '80vh',
+    autoFocus: false,
+    panelClass: 'beneficiary-dialog-panel',
+    data: {
+      mode: 'edit',
+      id: Number(this.id()),
+    },
+  });
+
+  dialogRef.afterClosed().subscribe(result => {
+    if (result === true) {
+      this.loadBeneficiary();
+    }
+  });
+}
 
   // firstname fullname
   protected getDisplayName(

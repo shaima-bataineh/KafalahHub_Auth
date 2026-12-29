@@ -6,13 +6,14 @@
     </p>
   </div>
 
-  <a
-    routerLink="/staff/beneficiaries/create"
-    class="btn btn-success"
-  >
-    <i class="bi bi-plus-lg me-2"></i>
-    Create Beneficiary
-  </a>
+  <button
+  type="button"
+  class="btn btn-success"
+  (click)="openCreateDialog()"
+>
+  <i class="bi bi-plus-lg me-2"></i>
+  Create Beneficiary
+</button>
 </div>
 <div class="card">
   <div

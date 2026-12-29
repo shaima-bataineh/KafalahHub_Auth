@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute,Router } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { map } from 'rxjs';
 import { BeneficiaryService } from '../../../../Core/Services/beneficiary';
 import { NeedCategoryService } from '../../../../Core/Services/need-category';
@@ -18,8 +18,12 @@ export class BeneficiaryForm implements OnInit {
   private readonly beneficiaryService = inject(BeneficiaryService);
   private readonly needCategoryService = inject(NeedCategoryService);
 
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
+  private readonly dialogRef = inject(MatDialogRef<BeneficiaryForm>);
+
+  protected readonly data = inject<{
+    mode: 'create' | 'edit';
+    id?: number;
+  }>(MAT_DIALOG_DATA);
 
   // change true--> editmode or false--> create
   protected readonly isEditMode = signal(false);
@@ -49,12 +53,10 @@ export class BeneficiaryForm implements OnInit {
   ngOnInit(): void {
   this.loadCategories();
 
-  const id = this.route.snapshot.paramMap.get('id');
-
-  if (id) {
-    this.beneficiaryId.set(Number(id));
+  if (this.data.mode === 'edit' && this.data.id) {
+    this.beneficiaryId.set(this.data.id);
     this.isEditMode.set(true);
-    this.loadBeneficiary(Number(id));
+    this.loadBeneficiary(this.data.id);
   }
 }
 
@@ -88,9 +90,9 @@ export class BeneficiaryForm implements OnInit {
     },
   });
 }
-  // back to page beneficiary table 
-  goBack(): void {
-  this.router.navigate(['/admin/beneficiaries']);
+  // close dialog
+  closeDialog(): void {
+  this.dialogRef.close(false);
 }
 
 toggleCategory(id: number, event: Event): void {
@@ -170,25 +172,8 @@ const request$ = this.isEditMode()
     );
 request$.subscribe({
  next: () => {
-  if (this.isEditMode()) {
-    const rolePath = this.router.url.startsWith('/admin')
-      ? '/admin'
-      : '/staff';
-
-    this.router.navigate([
-      `${rolePath}/beneficiaries`,
-      this.beneficiaryId(),
-    ], {
-      queryParams: { updated: true },
-    });
-
-  } else {
-    const rolePath = this.router.url.startsWith('/admin')
-      ? '/admin'
-      : '/staff';
-
-    this.router.navigate([`${rolePath}/beneficiaries`]);
-  }
+  this.isSubmitting.set(false);
+  this.dialogRef.close(true);
 },
   error: (err) => {
     console.error('Error saving beneficiary:', err);

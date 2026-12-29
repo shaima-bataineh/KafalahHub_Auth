@@ -10,13 +10,14 @@
       </p>
     </div>
 
-    <a
-    routerLink="/admin/beneficiaries/create"
-    class="btn btn-success"
-  >
-    <i class="bi bi-plus-lg me-2"></i>
-    Add Beneficiary
-  </a>
+    <button
+  type="button"
+  class="btn-add-beneficiary"
+  (click)="openBeneficiaryDialog('create')"
+>
+  <i class="bi bi-plus-lg"></i>
+  Add Beneficiary
+</button>
   </div>
 
   <!-- Filters -->

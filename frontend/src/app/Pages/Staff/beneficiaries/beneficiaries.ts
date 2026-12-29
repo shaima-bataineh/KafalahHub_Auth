@@ -6,6 +6,8 @@ import { BeneficiaryService } from '../../../Core/Services/beneficiary';
 import { Beneficiary } from '../../../Models/beneficiary';
 import { BeneficiaryStatus } from '../../../Models/beneficiary-enums';
 import { Jod } from '../../../Shared/Pipes/jod';
+import { MatDialog } from '@angular/material/dialog';
+import { BeneficiaryForm } from '../../Admin/beneficiaries/beneficiary-form/beneficiary-form';
 
 @Component({
   selector: 'app-beneficiaries',
@@ -15,6 +17,7 @@ import { Jod } from '../../../Shared/Pipes/jod';
 })
 export class Beneficiaries implements OnInit {
   private readonly beneficiaryService = inject(BeneficiaryService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
@@ -29,6 +32,22 @@ export class Beneficiaries implements OnInit {
   this.loadBeneficiaries();
 }
 
+protected openCreateDialog(): void {
+  const dialogRef = this.dialog.open(BeneficiaryForm, {
+  width: '700px',
+  maxWidth: '90vw',
+  maxHeight: '80vh',
+  autoFocus: false,
+  panelClass: 'beneficiary-dialog-panel',
+  data: { mode: 'create' },
+});
+
+  dialogRef.afterClosed().subscribe(result => {
+    if (result === true) {
+      this.loadBeneficiaries();
+    }
+  });
+}
 private loadBeneficiaries(): void {
   this.isLoading.set(true);
   this.hasError.set(false);

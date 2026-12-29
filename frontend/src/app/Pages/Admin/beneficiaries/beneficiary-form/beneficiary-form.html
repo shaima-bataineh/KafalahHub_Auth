@@ -2,15 +2,7 @@
 
   <!-- Page Header -->
   <div class="mb-4">
-    <button
-      type="button"
-      class="back-link btn btn-link p-0 mb-3"
-      (click)="goBack()"
-    >
-      <i class="bi bi-arrow-left me-2"></i>
-      Back to Beneficiaries
-    </button>
-
+    
     <h2 class="mb-1">
   {{ isEditMode() ? 'Edit Beneficiary' : 'Add New Beneficiary' }}
 </h2>
@@ -336,7 +328,7 @@
       <button
         type="button"
         class="btn btn-light"
-        (click)="goBack()"
+        (click)="closeDialog()"
       >
         Cancel
       </button>
