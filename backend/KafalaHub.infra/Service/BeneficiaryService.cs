@@ -9,6 +9,7 @@ using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service;
 using KafalaHub.Core.Storage;
 using KafalaHub.Core.Validators;
+using KafalaHub.Core.Constants;
 
 namespace KafalaHub.infra.Service
 {
@@ -17,13 +18,13 @@ namespace KafalaHub.infra.Service
         IValidator<CreateBeneficiaryRequest> validator,
         IValidator<GetWaitingBeneficiariesRequest> waitingBeneficiariesValidator,
         IValidator<UpdateBeneficiaryRequest> updateValidator,
-        IFileStorageService fileStorageService
+        IFileStorageService fileStorageService, IAuditService auditService
         ) : IBeneficiaryService
     {
         public async Task<CreateBeneficiaryResponse> GetBeneficiaryByIdAsync(int id)
         {
             var beneficiary = await beneficiaryRepository.GetByIdAsync(id);
-            
+
             if (beneficiary == null)
             {
                 throw new NotFoundException($"Beneficiary with ID {id} not found.");
@@ -38,7 +39,7 @@ namespace KafalaHub.infra.Service
             await validator.ValidateAndThrowAsync(request);
 
             // Retrieve the selected need categories when creating a beneficiary
-            var categoryIds = request.NeedCategoryIds; 
+            var categoryIds = request.NeedCategoryIds;
             var categories = await needCategoryRepository.GetByIdsAsync(categoryIds);
 
             if (categories.Count != categoryIds.Count)
@@ -57,10 +58,10 @@ namespace KafalaHub.infra.Service
             await beneficiaryRepository.AddAsync(beneficiary);// Save the new beneficiary and relationships to the database
             return beneficiary.ToDto();
 
-             }
+        }
 
         //update beneficiary info
-        public async Task UpdateBeneficiaryAsync(int id,UpdateBeneficiaryRequest request,FileUploadDto? photo,CancellationToken ct = default)
+        public async Task UpdateBeneficiaryAsync(int id, UpdateBeneficiaryRequest request, FileUploadDto? photo, CancellationToken ct = default)
         {
             await updateValidator.ValidateAndThrowAsync(request, ct);
             // 1. Get existng beneficiary
@@ -115,23 +116,25 @@ namespace KafalaHub.infra.Service
 
             // 5. Save changes
             await beneficiaryRepository.SaveChangesAsync(ct);
+            await auditService.LogAsync(AuditActions.BeneficiaryEdited, AuditEntities.Beneficiary, beneficiary.Id,
+                $"Updated the details of {beneficiary.FullName}.");
         }
         // 11 fr
         public async Task<PublicBeneficiaryDetailsResponse> GetPublicDetailsByIdAsync(int id)
         {
             var beneficiary = await beneficiaryRepository.GetDetailsByIdAsync(id);
 
-            if(beneficiary == null)
+            if (beneficiary == null)
             {
                 throw new NotFoundException($"Beneficiary with ID {id} not found.");
             }
 
             if (beneficiary.Status != BeneficiaryStatus.Waiting)
-              
+
             {
                 throw new ForbiddenException("You are not allowed to view this beneficiary.");
             }
-                return beneficiary.ToPublicDetailsDto();
+            return beneficiary.ToPublicDetailsDto();
         }
         public async Task<BeneficiaryStaffDetailsResponse> GetStaffDetailsByIdAsync(int id)
         {
@@ -148,7 +151,7 @@ namespace KafalaHub.infra.Service
             // Get beneficiary with its sponsorship and donation history
             var beneficiary = await beneficiaryRepository.GetHistoryByIdAsync(id);
 
-            if(beneficiary == null)
+            if (beneficiary == null)
             {
                 throw new NotFoundException($"Beneficiary with ID {id} not found.");
             }
@@ -164,7 +167,7 @@ namespace KafalaHub.infra.Service
             // validate search request
             await waitingBeneficiariesValidator.ValidateAndThrowAsync(request, ct);
             // Get beneficiaries from repository
-            var(beneficiaries,totalCount) =
+            var (beneficiaries, totalCount) =
                 await beneficiaryRepository.GetWaitingBeneficiariesAsync(
                     request, ct);
             // Map to public DTOs
@@ -187,9 +190,9 @@ namespace KafalaHub.infra.Service
             );
         }
         //10 add all status as list
-        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus? status,CancellationToken ct = default)
+        public async Task<List<BeneficiaryListResponse>> GetAllBeneficiariesAsync(BeneficiaryStatus? status, CancellationToken ct = default)
         {
-            var beneficiaries = await beneficiaryRepository.GetAllAsync(status,ct);
+            var beneficiaries = await beneficiaryRepository.GetAllAsync(status, ct);
 
             return beneficiaries.Select(b => b.ToListDto()).ToList();
 
@@ -207,7 +210,7 @@ namespace KafalaHub.infra.Service
                 .ToList();
         }
 
-        public async Task UpdateBeneficiaryStatusAsync(int id,UpdateBeneficiaryStatusRequest request,
+        public async Task UpdateBeneficiaryStatusAsync(int id, UpdateBeneficiaryStatusRequest request,
              CancellationToken ct = default)
         {
             // 1. validate the requested status
@@ -245,6 +248,8 @@ namespace KafalaHub.infra.Service
 
             // 6. Save changes
             await beneficiaryRepository.SaveChangesAsync(ct);
+            await auditService.LogAsync(AuditActions.BeneficiaryEdited, AuditEntities.Beneficiary, beneficiary.Id,
+                $"Changed the status of {beneficiary.FullName} to {request.Status}.");
         }
 
     }
