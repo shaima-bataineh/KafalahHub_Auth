@@ -25,4 +25,9 @@ export const adminRoutes: Routes = [
     loadComponent: () =>
       import('./need-categories/need-categories').then((m) => m.NeedCategories),
   },
+  {
+    path: 'jobs',
+    title: 'Background jobs | KafalaHub',
+    loadComponent: () => import('./jobs/jobs').then((m) => m.Jobs),
+  },
 ];
