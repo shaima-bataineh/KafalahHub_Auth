@@ -12,6 +12,18 @@
     </div>
   </div>
 
+  @if (actionError()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
+      <span>{{ actionError() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="actionError.set('')"
+      ></button>
+    </div>
+  }
+
   @if (requests.isLoading()) {
     <div class="state-message">
       <p>Loading sponsorship requests...</p>
@@ -37,7 +49,6 @@
           </div>
 
           <div class="beneficiary-info">
- 
             <div class="beneficiary-photo">
               @if (request.beneficiaryPhoto) {
                 <img
@@ -55,7 +66,6 @@
               <h3>{{ request.beneficiaryName }}</h3>
               <p>Beneficiary ID: {{ request.beneficiaryId }}</p>
             </div>
-
           </div>
 
           <div class="card-divider"></div>
@@ -77,7 +87,6 @@
           <div class="card-divider"></div>
 
           <div class="amount-section">
-
             <div class="amount-box">
               <span>Monthly Offer</span>
               <strong>{{ request.monthlyAmount }} JOD</strong>
@@ -87,7 +96,6 @@
               <span>Monthly Need</span>
               <strong>{{ request.monthlyNeed }} JOD</strong>
             </div>
-
           </div>
 
           <div class="request-date">
@@ -96,11 +104,10 @@
           </div>
 
           <div class="card-actions">
-
             <button
               type="button"
               class="approve-btn"
-              (click)="approveRequest(request.id)"
+              (click)="confirmApprove(request.id, approveDialog)"
             >
               Approve
             </button>
@@ -108,11 +115,10 @@
             <button
               type="button"
               class="reject-btn"
-              (click)="rejectRequest(request.id)"
+              (click)="confirmReject(request.id, rejectDialog)"
             >
               Reject
             </button>
-
           </div>
 
         </div>
@@ -122,3 +128,61 @@
   }
 
 </div>
+
+<!-- Approve Dialog -->
+<ng-template #approveDialog>
+  <h2 mat-dialog-title>Approve Sponsorship Request</h2>
+
+  <mat-dialog-content>
+    <p class="mb-0">
+      Are you sure you want to approve this sponsorship request?
+    </p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">
+      Cancel
+    </button>
+
+    <button matButton [mat-dialog-close]="true">
+      Approve
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Reject Dialog -->
+<ng-template #rejectDialog>
+  <h2 mat-dialog-title>Reject Sponsorship Request</h2>
+
+  <mat-dialog-content>
+    <p>Please provide a reason for rejecting this request.</p>
+
+    <textarea
+      class="form-control"
+      rows="4"
+      placeholder="Enter rejection reason..."
+      [ngModel]="rejectionReason()"
+      (ngModelChange)="rejectionReason.set($event)"
+    ></textarea>
+
+    @if (!rejectionReason().trim()) {
+      <small class="text-secondary">
+        Rejection reason is required.
+      </small>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton [mat-dialog-close]="false">
+      Cancel
+    </button>
+
+    <button
+      matButton
+      [mat-dialog-close]="true"
+      [disabled]="!rejectionReason().trim()"
+    >
+      Reject Request
+    </button>
+  </mat-dialog-actions>
+</ng-template>

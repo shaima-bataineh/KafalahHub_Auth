@@ -1,0 +1,125 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Audit log</h1>
+    <p class="page-hint">See who did what, and when.</p>
+  </div>
+</header>
+
+<section class="card" [attr.aria-busy]="logs.isLoading()">
+  <form class="filters" [formGroup]="filters" (submit)="$event.preventDefault()" role="search">
+    <div class="filter">
+      <label class="form-label" for="user">User</label>
+      <select id="user" class="form-select" formControlName="userId">
+        <option value="">All users</option>
+        @for (user of staffOptions(); track user.id) {
+          <option [value]="user.id">{{ user.fullName }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter">
+      <label class="form-label" for="action">Action</label>
+      <select id="action" class="form-select" formControlName="action">
+        <option value="">All actions</option>
+        @for (action of actionOptions(); track action) {
+          <option [value]="action">{{ actionLabel(action) }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter">
+      <label class="form-label" for="from">From</label>
+      <input id="from" type="date" class="form-control" formControlName="from" />
+    </div>
+    <div class="filter">
+      <label class="form-label" for="to">To</label>
+      <input id="to" type="date" class="form-control" formControlName="to" />
+    </div>
+    <div class="filter clear">
+      <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Entity</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (logs.error(); as error) {
+          <tr>
+            <td colspan="5" class="state" role="alert">
+              {{ errorMessage(error) }}
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm ms-2"
+                (click)="logs.reload()"
+              >
+                Retry
+              </button>
+            </td>
+          </tr>
+        } @else if (logs.hasValue()) {
+          @for (log of logs.value().items; track log.id) {
+            <tr>
+              <td class="when">{{ log.timestamp | date: 'MMM d, y, h:mm a' }}</td>
+              <td>
+                <div class="who">
+                  <span class="avatar" aria-hidden="true">{{ initialsOf(log.userName) }}</span>
+                  <span class="name">{{ log.userName }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="pill tone-{{ toneOf(log.action) }}">{{
+                  actionLabel(log.action)
+                }}</span>
+              </td>
+              <td class="when">{{ log.entityName }} #{{ log.entityId }}</td>
+              <td class="details">{{ log.details }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="state">No entries match these filters.</td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="5" class="state" role="status">Loading the audit log…</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (logs.hasValue()) {
+    @let result = logs.value();
+    <footer class="pager">
+      <span>{{ range() }}</span>
+      <div class="pager-buttons">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="!result.hasPreviousPage"
+          (click)="goTo(result.pageNumber - 1)"
+        >
+          Previous
+        </button>
+        <span>Page {{ result.pageNumber }} of {{ result.totalPages || 1 }}</span>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="!result.hasNextPage"
+          (click)="goTo(result.pageNumber + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </footer>
+  }
+</section>

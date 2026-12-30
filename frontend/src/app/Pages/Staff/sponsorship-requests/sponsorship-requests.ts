@@ -1,58 +1,86 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, TemplateRef } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import {
+  MatDialog,
+  MatDialogActions,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 import { SponsorshipService } from '../../../Core/Services/sponsorship';
+import { apiErrorMessage } from '../../../Core/Utils/api-error';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe,FormsModule,MatButtonModule,MatDialogActions,MatDialogClose,MatDialogContent,MatDialogTitle,],
   selector: 'app-sponsorship-requests',
   styleUrl: './sponsorship-requests.css',
   templateUrl: './sponsorship-requests.html',
 })
 export class SponsorshipRequests {
   private readonly api = inject(SponsorshipService);
+  readonly dialog = inject(MatDialog);
+
+  protected readonly actionError = signal('');
+
+  protected readonly rejectionReason = signal('');
 
   protected readonly requests = rxResource({
     stream: () => this.api.getSponsorshipRequests(),
   });
 
-  protected approveRequest(id: number) {
-    const confirmed = confirm(
-      'Are you sure you want to approve this sponsorship request?',
-    );
+  protected confirmApprove(id: number, template: TemplateRef<unknown>) {
+    const dialogRef = this.dialog.open(template, { width: '420px' });
 
-    if (!confirmed) return;
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result === true) {
+        this.approveRequest(id);
+      }
+    });
+  }
+
+  protected confirmReject(id: number, template: TemplateRef<unknown>) {
+    this.rejectionReason.set('');
+
+    const dialogRef = this.dialog.open(template, { width: '420px' });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result === true) {
+        const reason = this.rejectionReason().trim();
+
+        if (reason) {
+          this.rejectRequest(id, reason);
+        }
+      }
+    });
+  }
+
+  private approveRequest(id: number) {
+    this.actionError.set('');
 
     this.api.approveSponsorship(id).subscribe({
       next: () => {
-        alert('Sponsorship request approved successfully.');
         this.requests.reload();
       },
-      error: (error) => {
-        alert('Failed to approve sponsorship request.');
-        console.error(error);
+      error: (err) => {
+        console.error('Failed to approve sponsorship request:', err);
+        this.actionError.set(apiErrorMessage(err));
       },
     });
   }
 
-  protected rejectRequest(id: number) {
-    const reason = prompt('Please enter the reason for rejection:');
+  private rejectRequest(id: number, reason: string) {
+    this.actionError.set('');
 
-    if (reason === null) return;
-
-    if (!reason.trim()) {
-      alert('Rejection reason is required.');
-      return;
-    }
-
-    this.api.rejectSponsorship(id, reason.trim()).subscribe({
+    this.api.rejectSponsorship(id, reason).subscribe({
       next: () => {
-        alert('Sponsorship request rejected successfully.');
         this.requests.reload();
       },
-      error: (error) => {
-        alert('Failed to reject sponsorship request.');
-        console.error(error);
+      error: (err) => {
+        console.error('Failed to reject sponsorship request:', err);
+        this.actionError.set(apiErrorMessage(err));
       },
     });
   }
