@@ -14,20 +14,7 @@ export const staffRoutes: Routes = [
     title: 'Beneficiaries | KafalaHub',
     loadComponent: () => import('./beneficiaries/beneficiaries').then((m) => m.Beneficiaries),
   },
-  {
-  path: 'beneficiaries/create',
-  title: 'Add Beneficiary | KafalaHub',
-  loadComponent: () =>
-    import('../Admin/beneficiaries/beneficiary-form/beneficiary-form')
-      .then((m) => m.BeneficiaryForm),
-},
-{
-  path: 'beneficiaries/:id/edit',
-  title: 'Edit Beneficiary | KafalaHub',
-  loadComponent: () =>
-    import('../Admin/beneficiaries/beneficiary-form/beneficiary-form')
-      .then((m) => m.BeneficiaryForm),
-},
+
   {
   path: 'beneficiaries/:id',
   title: 'Beneficiary Details | KafalaHub',
