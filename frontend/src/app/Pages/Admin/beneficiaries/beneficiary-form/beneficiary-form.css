@@ -1,3 +1,15 @@
+
+:host {
+  display: block;
+  max-height: 80vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.container-fluid {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
 .btn-submit-beneficiary {
   background-color: #198754;
   color: white;
