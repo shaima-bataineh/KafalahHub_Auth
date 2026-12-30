@@ -1,23 +1,177 @@
-.add-disbursement-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.9rem;
-  background-color: #eaf8f1;
-  color: #09694f;
-  border: 1px solid #89c9b5;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.add-disbursement-btn:hover {
-  background-color: #d6f2e4;
-  border-color: #087858;
-  color: #07543f;
+.page-hint {
+  margin: 0.25rem 0 0;
+  color: #6b7280;
+}
+
+.card {
+  border: 0;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 3px rgb(15 23 42 / 0.08),
+    0 4px 12px rgb(15 23 42 / 0.04);
+  overflow: hidden;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.filter {
+  flex: 0 1 220px;
+  min-width: 160px;
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  padding-block: 0.55rem;
+}
+
+th {
+  padding: 0.85rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+  background: #f9fafb;
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.85rem 1rem;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 1.5rem;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 1.5rem;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: #f9fafb;
+}
+
+.name {
+  font-weight: 600;
+  color: #111827;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-Requested {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-Approved {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-Paid {
+  background: #dcfce7;
+  color: #0f7a37;
+}
+
+.status-Rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.state {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: #6b7280;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #eef0f2;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.pager-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-approve {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #16a34a;
+  --bs-btn-border-color: #16a34a;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0f7a37;
+  --bs-btn-hover-border-color: #0f7a37;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #0f7a37;
+  --bs-btn-active-border-color: #0f7a37;
+  --bs-btn-focus-shadow-rgb: 22, 163, 74;
+  font-weight: 600;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #374151;
+  --bs-btn-border-color: #d1d5db;
+  --bs-btn-hover-color: #0f7a37;
+  --bs-btn-hover-bg: #dcfce7;
+  --bs-btn-hover-border-color: #16a34a;
+  --bs-btn-active-color: #0f7a37;
+  --bs-btn-active-bg: #bbf7d0;
+  --bs-btn-active-border-color: #16a34a;
+  --bs-btn-focus-shadow-rgb: 22, 163, 74;
+  --bs-btn-disabled-color: #9ca3af;
+  --bs-btn-disabled-border-color: #e5e7eb;
 }

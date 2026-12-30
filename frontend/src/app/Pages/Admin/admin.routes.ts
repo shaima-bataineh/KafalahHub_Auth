@@ -30,4 +30,9 @@ export const adminRoutes: Routes = [
     title: 'Background jobs | KafalaHub',
     loadComponent: () => import('./jobs/jobs').then((m) => m.Jobs),
   },
+  {
+    path: 'audit-log',
+    title: 'Audit log | KafalaHub',
+    loadComponent: () => import('./audit-log/audit-log').then((m) => m.AuditLog),
+  },
 ];

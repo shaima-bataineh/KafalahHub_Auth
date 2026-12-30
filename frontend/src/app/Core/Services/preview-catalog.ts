@@ -32,55 +32,55 @@ export class PreviewCatalog {
       description: 'Contribute to rent, heating, and essential utilities.',
     },
   ];
-    readonly testimonialSlides: Testimonial[][] = [
+      readonly testimonialSlides: Testimonial[][] = [
     [
       {
         columnClass: 'col-md-6 col-lg-4',
         quote:
-          'I could actually see photos of the well being built with my donation. That kind of proof changed how I think about giving.',
+          'I always wanted to help children in Jordan but did not know who to trust. On KafalaHub I can read the child’s story, see what they need, and get a receipt for every payment.',
         photoUrl:
           'https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&auto=format',
-        name: 'Rachel Kim',
-        role: 'Monthly Donor',
+        name: 'Rana Haddad',
+        role: 'Monthly Sponsor',
       },
       {
         columnClass: 'col-md-6 col-lg-4',
         quote:
-          'Checkout took less than a minute and I had a tax receipt in my inbox before I’d even closed the tab.',
+          'Sponsoring took less than a minute, and my receipt was ready to download right after I paid. Simple, clear and professional.',
         photoUrl:
           'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&auto=format',
-        name: 'James Okafor',
-        role: 'First-Time Donor',
+        name: 'Omar Khalil',
+        role: 'First-Time Sponsor',
       },
       {
         columnClass: 'col-lg-4 d-none d-lg-block',
         halfStar: true,
         quote:
-          'As an NGO partner, the audit process was thorough but fair — it’s clearly what keeps donor trust so high.',
+          'Registering each child and following every sponsorship request in one place saves me hours every week, and sponsors always know where their payment went.',
         photoUrl:
           'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&auto=format',
-        name: 'Sofia Bianchi',
-        role: 'Partner NGO Director',
+        name: 'Dina Nasser',
+        role: 'Case Officer',
       },
     ],
     [
       {
         columnClass: 'col-md-6 col-lg-5',
         quote:
-          'My workplace giving program matched my donation automatically. KafalaHub made the whole thing effortless.',
+          'Our team sponsors a child together every month. The dashboard shows each payment and when the next one is due, so nothing is missed.',
         photoUrl:
           'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&auto=format',
-        name: 'Tanvi Deshpande',
-        role: 'Corporate Donor',
+        name: 'Layla Mansour',
+        role: 'Corporate Sponsor',
       },
       {
         columnClass: 'col-md-6 col-lg-5',
         quote:
-          'The impact updates felt personal, not like a form letter. I’ve since set up a recurring monthly gift.',
+          'The payment reminders help me stay on track, and I can check my sponsorship at any time. It feels personal, not like a form letter.',
         photoUrl:
           'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&auto=format',
-        name: 'Elliot Novak',
-        role: 'Recurring Donor',
+        name: 'Yazan Qasem',
+        role: 'Recurring Sponsor',
       },
     ],
   ];
