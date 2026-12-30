@@ -1,13 +1,10 @@
-
 @if (isLoading()) {
-  <div class="container inner-page text-center py-5">
-    <p>Loading beneficiary details...</p>
-  </div>
+<div class="container inner-page text-center py-5">
+  <p>Loading beneficiary details...</p>
+</div>
 } @else if (hasError()) {
   <app-not-found />
-} @else if (child(); as profile)
- {
-  
+} @else if (child(); as profile) {
   <section class="container inner-page">
     <a class="fw-bold" routerLink="/children">
       <i class="bi bi-arrow-left" aria-hidden="true"></i> All children
@@ -25,262 +22,317 @@
         }
       </div>
 
-      <!-- Beneficiary Information -->
+    <div class="col-lg-6" appReveal revealDelay="120">
 
-      <div class="col-lg-6" appReveal revealDelay="120">
-        <div class="profile-header">
-          <span class="eyebrow">Beneficiary Profile</span>
+      <div class="profile-header">
+        <span class="eyebrow">Beneficiary Profile</span>
 
           @if (isStaffProfile(profile) && isManagementPage) {
-            <button
-              type="button"
+            <a
               class="edit-icon"
-              (click)="openEditDialog()"
+              [routerLink]="['edit']"
               aria-label="Edit beneficiary"
               title="Edit Beneficiary"
             >
               <i class="bi bi-pencil-square"></i>
-            </button>
+            </a>
           }
         </div>
 
-        <h1 class="section-title mt-3">
-          {{ getDisplayName(profile) }}, {{ profile.age }}
-        </h1>
+      <h1 class="section-title mt-3">
+        {{ getDisplayName(profile) }}, {{ profile.age }}
+      </h1>
 
         @if (isStaffProfile(profile) && isManagementPage) {
-          <div class="beneficiary-meta mt-3">
-            <span class="meta-item">
-              <i class="bi bi-geo-alt" aria-hidden="true"></i>
-              {{ profile.city }}
-            </span>
+  <div class="beneficiary-meta mt-3">
+    <span class="meta-item">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+      {{ profile.city }}
+    </span>
 
-            <span class="meta-divider">·</span>
+    <span class="meta-divider">·</span>
 
-            <div class="meta-item">
-              <span>Status</span>
+    <div class="meta-item">
+      <span>Status</span>
 
-              <span class="badge status-badge">
-                {{ profile.status }}
-              </span>
+      <span class="badge status-badge">
+        {{ profile.status }}
+      </span>
 
-              @if (getNextStatus(profile.status) !== null) {
-                <button
-                  type="button"
-                  class="status-action"
-                  (click)="updateStatus()"
-                  [disabled]="isStatusUpdating()"
-                  title="Change beneficiary status"
-                  aria-label="Change beneficiary status"
-                >
-                  @if (isStatusUpdating()) {
-                    <span class="spinner-border spinner-border-sm"></span>
-                  } @else {
-                    <i class="bi bi-arrow-repeat"></i>
-                  }
-                </button>
-              }
-            </div>
-          </div>
-
-          @if (statusUpdateSuccess()) {
-            <p class="text-success small mt-2 mb-0">
-              <i class="bi bi-check-circle me-1"></i>
-              Beneficiary status updated successfully.
-            </p>
-          }
-
-          @if (statusUpdateError()) {
-            <p class="text-danger small mt-2 mb-0">
-              <i class="bi bi-exclamation-circle me-1"></i>
-              Failed to update status. Please try again.
-            </p>
-          }
-        } @else {
-          <span class="text-secondary">
-            <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            {{ profile.city }}
-          </span>
-        }
-
-        <p class="section-sub mt-3">{{ profile.story }}</p>
-
-        <div class="mb-3">
-          <h2 class="h5 mb-2">Monthly Needs</h2>
-
-          <ul class="d-flex flex-wrap gap-2 list-unstyled mb-0">
-            @for (need of profile.needs; track need.id) {
-              <li>{{ need.name }}</li>
-            }
-          </ul>
-        </div>
-
-        <div>
-          <h2 class="h5 mb-2">Monthly Amount</h2>
-
-          <p class="fs-5 mb-0">
-            <strong>{{ profile.monthlyNeed | jod }}</strong> per month
-          </p>
-        </div>
-
-        @if (!isStaffProfile(profile)) {
-          <a class="btn-hw-primary" routerLink="/login">
-            Log in to sponsor
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </a>
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- Sponsorship History Section -->
-
-  @if (isStaffProfile(profile) && isManagementPage) {
-    <section class="container inner-page pt-5 pb-5 mt-5">
-      <div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
-
-        <!-- History Header -->
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
-          <div class="d-flex align-items-center gap-3">
-            <div class="bg-success-subtle text-success rounded-3 p-3">
-              <i class="bi bi-clock-history fs-4"></i>
-            </div>
-
-            <div>
-              <h2 class="h4 fw-bold mb-1">Sponsorship History</h2>
-              <p class="text-secondary mb-0 small">
-                Track sponsorship records for this beneficiary.
-              </p>
-            </div>
-          </div>
-
-          @if (history(); as records) {
-            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
-              {{ records.sponsorships.length }} Records
-            </span>
-          }
-        </div>
-
-        <hr class="text-secondary opacity-25">
-
-        @if (isHistoryLoading()) {
-          <div class="text-center py-5">
-            <div class="spinner-border text-success" role="status">
-              <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="text-secondary mt-3 mb-0">
-              Loading sponsorship history...
-            </p>
-          </div>
-        } @else if (historyError()) {
-          <div class="alert alert-danger mb-0">
-            <i class="bi bi-exclamation-circle me-2"></i>
-            Unable to load sponsorship history. Please try again later.
-          </div>
-        } @else if (history(); as records) {
-          @if (records.sponsorships.length === 0) {
-            <div class="text-center py-5">
-              <i class="bi bi-clipboard2-x text-secondary display-4"></i>
-
-              <h3 class="h6 fw-bold mt-3">
-                No sponsorship records yet
-              </h3>
-
-              <p class="text-secondary small mb-0">
-                Sponsorship records will appear here once this beneficiary has a sponsorship.
-              </p>
-            </div>
+      @if (getNextStatus(profile.status) !== null) {
+        <button
+          type="button"
+          class="status-action"
+          (click)="updateStatus()"
+          [disabled]="isStatusUpdating()"
+          title="Change beneficiary status"
+          aria-label="Change beneficiary status"
+        >
+          @if (isStatusUpdating()) {
+            <span class="spinner-border spinner-border-sm"></span>
           } @else {
-            <div class="row g-3">
-              @for (sponsorship of records.sponsorships; track sponsorship.id) {
-                <div class="col-12">
-                  <div class="card border-0 shadow-sm p-4 mt-4">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                      <h3 class="h5 mb-0">
-                        Sponsorship #{{ sponsorship.id }}
-                      </h3>
+            <i class="bi bi-arrow-repeat"></i>
+          }
+        </button>
+      }
+    </div>
+  </div>
 
-                      <span class="badge bg-secondary">
-                        {{ sponsorship.status }}
-                      </span>
+  @if (statusUpdateSuccess()) {
+    <p class="text-success small mt-2 mb-0">
+      <i class="bi bi-check-circle me-1"></i>
+      Beneficiary status updated successfully.
+    </p>
+  }
+
+  @if (statusUpdateError()) {
+    <p class="text-danger small mt-2 mb-0">
+      <i class="bi bi-exclamation-circle me-1"></i>
+      Failed to update status. Please try again.
+    </p>
+  }
+} @else {
+  <span class="text-secondary">
+    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+    {{ profile.city }}
+  </span>
+}
+
+      <p class="section-sub mt-3">
+        {{ profile.story }}
+      </p>
+
+      <div class="mb-3">
+        <h2 class="h5 mb-2">Monthly Needs</h2>
+
+        <ul class="d-flex flex-wrap gap-2 list-unstyled mb-0">
+          @for (need of profile.needs; track need.id) {
+          <li>{{ need.name }}</li>
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="h5 mb-2">Monthly Amount</h2>
+
+        <p class="fs-5 mb-0">
+          <strong>{{ profile.monthlyNeed | jod }}</strong> per month
+        </p>
+      </div>
+
+      @if (!isStaffProfile(profile)) {
+
+      @if (isGuest) {
+      <a class="btn-hw-primary" routerLink="/login">
+        Log in to sponsor
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+      } @else if (isSponsor) {
+
+      <button type="button" class="btn-hw-primary" (click)="openSponsorshipModal()">
+        Request to Sponsor
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+
+      @if (requestSuccess()) {
+      <p class="text-success small mt-2">
+        <i class="bi bi-check-circle me-1"></i>
+        Sponsorship request submitted successfully!
+      </p>
+      }
+
+      @if (requestError() && !showSponsorshipModal()) {
+      <p class="text-danger small mt-2">
+        <i class="bi bi-exclamation-circle me-1"></i>
+        Failed to submit sponsorship request. Please try again.
+      </p>
+      }
+      }
+      }
+
+    </div>
+  </div>
+</section>
+
+<!-- Sponsorship Request Modal -->
+@if (showSponsorshipModal() && isSponsor && !isStaffProfile(profile)) {
+
+<div class="modal-backdrop-custom">
+  <div class="sponsorship-modal" role="dialog" aria-modal="true" aria-labelledby="sponsorshipModalTitle">
+
+    <button type="button" class="modal-close" aria-label="Close" (click)="showSponsorshipModal.set(false)"
+      [disabled]="isSubmittingRequest()">
+      &times;
+    </button>
+
+
+    <h2 id="sponsorshipModalTitle" class="h4 mb-3">
+      Request to Sponsor
+    </h2>
+
+    <p class="text-secondary">
+      Enter the monthly amount you would like to contribute.
+    </p>
+
+    <div class="mb-3">
+
+      <label for="monthlyAmount" class="form-label">
+        Monthly Amount (JOD)
+      </label>
+
+      <input id="monthlyAmount" type="number" class="form-control" [ngModel]="monthlyAmount()"
+        (ngModelChange)="monthlyAmount.set($event)" min="1" step="0.01" [attr.min]="profile.monthlyNeed"
+        [disabled]="isSubmittingRequest()" />
+
+      <small class="text-secondary">
+        Minimum required amount:
+        {{ profile.monthlyNeed | jod }}
+      </small>
+
+    </div>
+
+    @if (requestError()) {
+    <div class="alert alert-danger" role="alert">
+      {{ requestError() }}
+    </div>
+    }
+
+    <div class="d-flex gap-2 justify-content-end">
+
+      <button type="button" class="btn-hw-primary btn-cancel" (click)="showSponsorshipModal.set(false)"
+        [disabled]="isSubmittingRequest()">
+        Cancel
+      </button>
+
+      <button type="button" class="btn-hw-primary" (click)="requestSponsorship()" [disabled]="
+              isSubmittingRequest() ||
+              monthlyAmount() === null ||
+              monthlyAmount()! < profile.monthlyNeed ||
+              monthlyAmount()! <= 0
+            ">
+        @if (isSubmittingRequest()) {
+        Sending...
+        } @else {
+        Submit Request
+        }
+      </button>
+
+    </div>
+
+  </div>
+</div>
+}
+
+  @if (isStaffProfile(profile)) {
+    <section class="container inner-page pt-0">
+      <div class="mb-4">
+        <span class="eyebrow">Records</span>
+        <h2 class="section-title mt-2">Sponsorship History</h2>
+        <p class="section-sub">
+          View the sponsorship records associated with this beneficiary.
+        </p>
+      </div>
+
+      @if (isHistoryLoading()) {
+        <p class="text-center py-4">Loading sponsorship history...</p>
+      } @else if (historyError()) {
+        <p class="text-danger">
+          Unable to load sponsorship history. Please try again later.
+        </p>
+      } @else if (history(); as records) {
+        @if (records.sponsorships.length === 0) {
+          <p class="text-secondary">
+            No sponsorship records available for this beneficiary.
+          </p>
+        } @else {
+          <div class="row g-3">
+            @for (sponsorship of records.sponsorships; track sponsorship.id) {
+              <div class="col-12">
+                <div class="card border-0 shadow-sm p-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h3 class="h5 mb-0">
+                      Sponsorship #{{ sponsorship.id }}
+                    </h3>
+                    <span class="badge bg-secondary">
+                      {{ sponsorship.status }}
+                    </span>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <small class="text-secondary">Sponsor ID</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.sponsorId }}
+                      </p>
                     </div>
 
-                    <div class="row g-3">
-                      <div class="col-md-4">
-                        <small class="text-secondary">Sponsor ID</small>
-                        <p class="fw-semibold mb-0">
-                          {{ sponsorship.sponsorId }}
-                        </p>
-                      </div>
-
-                      <div class="col-md-4">
-                        <small class="text-secondary">Monthly Amount</small>
-                        <p class="fw-semibold mb-0">
-                          {{ sponsorship.monthlyAmount | jod }}
-                        </p>
-                      </div>
-
-                      <div class="col-md-4">
-                        <small class="text-secondary">Requested At</small>
-                        <p class="fw-semibold mb-0">
-                          {{ sponsorship.requestedAt | date: 'mediumDate' }}
-                        </p>
-                      </div>
-
-                      @if (sponsorship.decisionAt) {
-                        <div class="col-md-4">
-                          <small class="text-secondary">Decision At</small>
-                          <p class="fw-semibold mb-0">
-                            {{ sponsorship.decisionAt | date: 'mediumDate' }}
-                          </p>
-                        </div>
-                      }
-
-                      @if (sponsorship.decisionReason) {
-                        <div class="col-md-8">
-                          <small class="text-secondary">Decision Reason</small>
-                          <p class="fw-semibold mb-0">
-                            {{ sponsorship.decisionReason }}
-                          </p>
-                        </div>
-                      }
-
-                      @if (sponsorship.startDate) {
-                        <div class="col-md-4">
-                          <small class="text-secondary">Start Date</small>
-                          <p class="fw-semibold mb-0">
-                            {{ sponsorship.startDate | date: 'mediumDate' }}
-                          </p>
-                        </div>
-                      }
-
-                      @if (sponsorship.nextDueDate) {
-                        <div class="col-md-4">
-                          <small class="text-secondary">Next Due Date</small>
-                          <p class="fw-semibold mb-0">
-                            {{ sponsorship.nextDueDate | date: 'mediumDate' }}
-                          </p>
-                        </div>
-                      }
-
-                      @if (sponsorship.endDate) {
-                        <div class="col-md-4">
-                          <small class="text-secondary">End Date</small>
-                          <p class="fw-semibold mb-0">
-                            {{ sponsorship.endDate | date: 'mediumDate' }}
-                          </p>
-                        </div>
-                      }
+                    <div class="col-md-4">
+                      <small class="text-secondary">Monthly Amount</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.monthlyAmount | jod }}
+                      </p>
                     </div>
+
+                    <div class="col-md-4">
+                      <small class="text-secondary">Requested At</small>
+                      <p class="fw-semibold mb-0">
+                        {{ sponsorship.requestedAt | date: 'mediumDate' }}
+                      </p>
+                    </div>
+
+                    @if (sponsorship.decisionAt) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Decision At</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.decisionAt | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.decisionReason) {
+                      <div class="col-md-8">
+                        <small class="text-secondary">Decision Reason</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.decisionReason }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.startDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Start Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.startDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.nextDueDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">Next Due Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.nextDueDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
+
+                    @if (sponsorship.endDate) {
+                      <div class="col-md-4">
+                        <small class="text-secondary">End Date</small>
+                        <p class="fw-semibold mb-0">
+                          {{ sponsorship.endDate | date: 'mediumDate' }}
+                        </p>
+                      </div>
+                    }
                   </div>
                 </div>
-              }
-            </div>
-          }
+              </div>
+            }
+          </div>
         }
-      </div>
+      }
     </section>
   }
 } @else {
-  <app-not-found />
+<app-not-found />
 }

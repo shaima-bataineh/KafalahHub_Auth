@@ -1,118 +1,147 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-  <h1 class="h3 mb-0">Sponsorships</h1>
-
-  <div class="d-flex align-items-center gap-2">
-    <label for="statusFilter" class="form-label mb-0 text-muted small fw-semibold">Status:</label>
-
-    <select
-      id="statusFilter"
-      class="form-select form-select-sm"
-      style="width: auto; min-width: 160px;"
-      [(ngModel)]="status"
-      (ngModelChange)="filterByStatus($event)"
-    >
-      <option value="">All</option>
-      <option value="Active">Active</option>
-      <option value="Requested">Requested</option>
-      <option value="Paused">Paused</option>
-      <option value="Ended">Ended</option>
-      <option value="Rejected">Rejected</option>
-    </select>
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Sponsorships</h1>
+    <p class="page-hint">Every sponsorship, its status and the next payment due.</p>
   </div>
-</div>
+</header>
 
 @if (actionError()) {
   <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
     <span>{{ actionError() }}</span>
-    <button type="button" class="btn-close" aria-label="Close" (click)="actionError.set('')"></button>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="actionError.set('')"
+    ></button>
   </div>
 }
 
-@if (loading()) {
-  <div class="d-flex justify-content-center align-items-center gap-2 py-5" role="status">
-    <div class="spinner-border text-success" aria-hidden="true"></div>
-    <span>Loading sponsorships...</span>
+<section class="card" [attr.aria-busy]="loading()">
+  <div class="filters" role="search">
+    <div class="filter">
+      <label class="form-label" for="statusFilter">Status</label>
+      <select
+        id="statusFilter"
+        class="form-select"
+        [(ngModel)]="status"
+        (ngModelChange)="filterByStatus($event)"
+      >
+        <option value="">All</option>
+        <option value="Active">Active</option>
+        <option value="Requested">Requested</option>
+        <option value="Paused">Paused</option>
+        <option value="Ended">Ended</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+    </div>
   </div>
-} @else if (error()) {
-  <div class="alert alert-danger">{{ error() }}</div>
-} @else {
+
   <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead class="table-light">
+    <table class="table align-middle mb-0">
+      <thead>
         <tr>
-          <th scope="col">Beneficiary</th>
-          <th scope="col">Sponsor</th>
-          <th scope="col">Monthly Amount</th>
-          <th scope="col">Status</th>
-          <th scope="col">Next Due Date</th>
-          <th scope="col" class="text-end">Actions</th>
+          <th>Beneficiary</th>
+          <th>Sponsor</th>
+          <th>Monthly amount</th>
+          <th>Status</th>
+          <th>Next due date</th>
+          <th class="text-end">Actions</th>
         </tr>
       </thead>
       <tbody>
-        @for (item of items(); track item.id) {
+        @if (loading()) {
           <tr>
-            <td class="fw-semibold">{{ item.beneficiaryFullName }}</td>
-            <td>
-              <div class="fw-semibold">{{ item.sponsorName }}</div>
-              <div class="text-muted small">{{ item.sponsorEmail }}</div>
+            <td colspan="6" class="state" role="status">Loading sponsorships…</td>
+          </tr>
+        } @else if (error()) {
+          <tr>
+            <td colspan="6" class="state" role="alert">
+              {{ error() }}
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm ms-2"
+                (click)="loadItem()"
+              >
+                Retry
+              </button>
             </td>
-            <td>{{ item.monthlyAmount | currency: 'JOD' }}</td>
-            <td>
-              <span [class]="'badge rounded-pill ' + getStatusBadgeClass(item.status)">
-                {{ item.status }}
-              </span>
-            </td>
-            <td>
-              @if (item.nextDueDate) {
-                {{ item.nextDueDate | date: 'mediumDate' }}
-              } @else {
-                <span class="text-muted">—</span>
-              }
-            </td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-2">
-                <button
-                  type="button"
-                  class="btn btn-outline-success btn-sm"
-                  (click)="goToPayments(item.id)"
-                >
-                  <i class="bi bi-receipt me-1" aria-hidden="true"></i>
-                  Payments
-                </button>
-
-                @if (isCaseOfficer() && (item.status === 'Active' || item.status === 'Paused')) {
+          </tr>
+        } @else {
+          @for (item of items(); track item.id) {
+            <tr>
+              <td class="name">{{ item.beneficiaryFullName }}</td>
+              <td>
+                <div class="name">{{ item.sponsorName }}</div>
+                <div class="email">{{ item.sponsorEmail }}</div>
+              </td>
+              <td class="nowrap">{{ item.monthlyAmount | currency: 'JOD' }}</td>
+              <td>
+                <span class="pill status-{{ item.status }}">{{ item.status }}</span>
+              </td>
+              <td class="nowrap">
+                @if (item.nextDueDate) {
+                  {{ item.nextDueDate | date: 'mediumDate' }}
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+              <td class="text-end">
+                <div class="row-actions">
                   <button
                     type="button"
-                    class="btn btn-outline-danger btn-sm"
-                    (click)="confirmEndSponsorship(item.id, endDialog)"
+                    class="btn btn-outline-secondary btn-sm"
+                    (click)="goToPayments(item.id)"
                   >
-                    End
+                    <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+                    Payments
                   </button>
-                }
-              </div>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="text-center text-muted py-4">
-              No sponsorships found.
-            </td>
-          </tr>
+
+                  @if (isCaseOfficer() && (item.status === 'Active' || item.status === 'Paused')) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      (click)="confirmEndSponsorship(item.id, endDialog)"
+                    >
+                      End
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="state">No sponsorships found.</td>
+            </tr>
+          }
         }
       </tbody>
     </table>
   </div>
-}
 
-<app-pagination-controls
-  label="Sponsorships"
-  [totalCount]="totalCount()"
-  [currentPage]="currentPage()"
-  [totalPages]="totalPage()"
-  [loading]="loading()"
-  (previous)="previousPage()"
-  (next)="nextPage()"
-/>
+  <footer class="pager">
+    <span>Total sponsorships: {{ totalCount() }}</span>
+    <div class="pager-buttons">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="currentPage() <= 1 || loading()"
+        (click)="previousPage()"
+      >
+        Previous
+      </button>
+      <span>Page {{ currentPage() }} of {{ totalPage() || 1 }}</span>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="currentPage() >= totalPage() || loading()"
+        (click)="nextPage()"
+      >
+        Next
+      </button>
+    </div>
+  </footer>
+</section>
 
 <ng-template #endDialog>
   <h2 mat-dialog-title>End Sponsorship</h2>

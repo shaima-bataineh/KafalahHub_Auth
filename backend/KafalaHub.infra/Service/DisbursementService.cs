@@ -6,7 +6,8 @@ using KafalaHub.Core.Mappings;
 using KafalaHub.Core.Repository;
 using KafalaHub.Core.Service.Disbursements;
 using KafalaHub.Core.Storage;
-
+using KafalaHub.Core.Constants;
+using KafalaHub.Core.Service;
 namespace KafalaHub.infra.Service
 {
     public class DisbursementService(
@@ -19,7 +20,7 @@ namespace KafalaHub.infra.Service
         IValidator<CreateDisbursementDto> createValidator,
         IValidator<UpdateDisbursementDto> updateValidator,
         IValidator<ApproveDisbursementDto> approveValidator,
-        IValidator<RejectDisbursementDto> rejectValidator) : IDisbursementService
+        IValidator<RejectDisbursementDto> rejectValidator, IAuditService auditService) : IDisbursementService
     {
         public async Task<DisbursementResponseDto> RequestDisbursementAsync(CreateDisbursementDto dto, int requestedById)
         {
@@ -128,6 +129,9 @@ namespace KafalaHub.infra.Service
 
             await disbursementRepository.UpdateAsync(disbursement);
 
+            await auditService.LogAsync(AuditActions.DisbursementApproved, AuditEntities.Disbursement, disbursement.Id,
+                $"Amount {disbursement.Amount:F2}, funded from {dto.FundingSource}.");
+
             // TODO (FR-23 / FR-24): Notify disbursement.RequestedById that the request was approved
 
             var updated = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId) ?? disbursement;
@@ -157,6 +161,9 @@ namespace KafalaHub.infra.Service
 
             await disbursementRepository.UpdateAsync(disbursement);
 
+            await auditService.LogAsync(AuditActions.DisbursementRejected, AuditEntities.Disbursement, disbursement.Id,
+                $"Reason: {disbursement.DecisionReason}");
+
             var updated = await disbursementRepository.GetByIdWithDetailsAsync(disbursementId) ?? disbursement;
             return updated.ToDto();
         }
@@ -173,6 +180,8 @@ namespace KafalaHub.infra.Service
             disbursement.PaidAt = DateTime.UtcNow;
 
             await disbursementRepository.UpdateAsync(disbursement);
+            await auditService.LogAsync(AuditActions.DisbursementPaid, AuditEntities.Disbursement, disbursement.Id,
+                $"Amount {disbursement.Amount:F2}.");
             return disbursement.ToDto();
         }
         public async Task<BeneficiaryFinancialSummaryDto> GetFinancialSummaryAsync(int beneficiaryId, int needCategoryId)

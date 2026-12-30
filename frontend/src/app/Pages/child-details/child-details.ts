@@ -10,16 +10,33 @@ import { environment } from '../../../environments/environment';
 import { BeneficiaryStatus } from '../../Models/beneficiary-enums';
 import { MatDialog } from '@angular/material/dialog';
 import { BeneficiaryForm } from '../Admin/beneficiaries/beneficiary-form/beneficiary-form';
+import { Auth } from '../../Core/Services/auth';
+import { SponsorshipService } from '../../Core/Services/sponsorship';
+import { FormsModule } from '@angular/forms';
+import { apiErrorMessage } from '../../Core/Utils/api-error';
+
 @Component({
   selector: 'app-child-details',
   standalone: true,
-  imports: [RouterLink, Jod, NotFound, Reveal,DatePipe],
+  imports: [RouterLink, Jod, NotFound, Reveal,DatePipe,FormsModule],
   templateUrl: './child-details.html',
   styleUrl: './child-details.css',
 })
 export class ChildDetails implements OnInit {
 //
   private readonly router = inject(Router);
+  // Authentication
+  private readonly auth = inject(Auth);
+
+  protected readonly session = this.auth.session;
+
+  protected get isSponsor(): boolean {
+    return this.session()?.role === 'Sponsor';
+  }
+
+  protected get isGuest(): boolean {
+    return !this.session();
+  }
 
 protected get isManagementPage(): boolean {
   return this.router.url.startsWith('/admin/') ||
@@ -28,12 +45,14 @@ protected get isManagementPage(): boolean {
   readonly id = input.required<string>();
 
   private readonly beneficiaryService = inject(BeneficiaryService);
+
   private readonly dialog = inject(MatDialog);
 
+  private readonly sponsorshipService = inject(SponsorshipService);
   protected readonly child = signal<
     PublicBeneficiaryDetails | BeneficiaryStaffDetails | null
   >(null);
-// history
+// historyؤ
   protected readonly history =signal<BeneficiaryHistory| null>(null);
   protected readonly isHistoryLoading = signal(false);
   protected readonly historyError = signal(false);
@@ -46,6 +65,12 @@ protected get isManagementPage(): boolean {
   protected readonly statusUpdateError = signal(false);
   protected readonly statusUpdateSuccess = signal(false);
 
+  // Sponsorship request
+  protected readonly isSubmittingRequest = signal(false);
+  protected readonly requestSuccess = signal(false);
+  protected readonly requestError = signal('');
+  protected readonly showSponsorshipModal = signal(false);
+  protected readonly monthlyAmount = signal<number | null>(null);
   //img
     protected readonly apiBaseUrl = environment.apiUrl.replace('/api', '');
 
@@ -161,6 +186,53 @@ protected updateStatus(): void {
         this.statusUpdateError.set(true);
      },
     });
+    
+}
+
+// Sponsorship request
+protected requestSponsorship(): void {
+  const current = this.child();
+  const amount = this.monthlyAmount();
+
+  if (
+    !current ||
+    this.isStaffProfile(current) ||
+    !this.isSponsor ||
+    this.isSubmittingRequest() ||
+    amount === null ||
+    amount < current.monthlyNeed
+  ) {
+    return;
+  }
+
+  this.isSubmittingRequest.set(true);
+  this.requestSuccess.set(false);
+  this.requestError.set('');
+
+  this.sponsorshipService.createSponsorshipRequest({
+    beneficiaryId: Number(this.id()),
+    monthlyAmount: amount
+  }).subscribe({
+    next: () => {
+      this.isSubmittingRequest.set(false);
+      this.showSponsorshipModal.set(false);
+      this.requestSuccess.set(true);
+    },
+   error: (err) => {
+  console.error('Error creating sponsorship request:', err);
+  this.isSubmittingRequest.set(false);
+  this.requestError.set(apiErrorMessage(err));
+}
+  });
+}
+
+protected openSponsorshipModal(): void {
+  const current = this.child();
+
+  if (!current || this.isStaffProfile(current)) return;
+
+  this.monthlyAmount.set(current.monthlyNeed);
+  this.showSponsorshipModal.set(true);
 }
 
 // history load
