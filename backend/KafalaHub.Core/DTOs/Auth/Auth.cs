@@ -12,6 +12,6 @@ namespace KafalaHub.Core.DTOs.Auth
         public record RefreshRequestDto(string RefreshToken);
         public record UserDto(int Id, string FullName, string Email, string Role);
         public record ForgotPasswordRequestDto(string Email);
-        public record ResetPasswordRequestDto(string Token, string NewPassword);
+        public record ResetPasswordRequestDto(string Token, string NewPassword, string ConfirmPassword);
 
 }
