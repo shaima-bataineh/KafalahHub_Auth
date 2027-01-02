@@ -41,8 +41,14 @@ export class ResetPassword {
     this.loading.set(true);
     this.error.set('');
 
+    const values = this.form.getRawValue();
+
     this.passwordReset
-      .resetPassword({ token: this.token, newPassword: this.form.getRawValue().password })
+      .resetPassword({
+        token: this.token,
+        newPassword: values.password,
+        confirmPassword: values.confirm,
+      })
       .subscribe({
         next: () => {
           this.loading.set(false);

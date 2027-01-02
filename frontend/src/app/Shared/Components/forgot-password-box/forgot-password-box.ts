@@ -3,7 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { PasswordReset } from '../../../Core/Services/password-reset';
 import { apiErrorMessage } from '../../../Core/Utils/api-error';
 
-/** Small box on the login page: the user enters his email and gets a reset link. */
+  /** Small box on the login page: the user enters his email and gets a reset link. */
 @Component({
   selector: 'app-forgot-password-box',
   imports: [ReactiveFormsModule],
@@ -14,7 +14,7 @@ export class ForgotPasswordBox {
   private readonly passwordReset = inject(PasswordReset);
 
   /** The user wants to go back to the login form. */
-  readonly back = output<void>();
+  readonly back = output<void>(); //send 
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],

@@ -1,38 +1,42 @@
 <header class="top">
   <app-brand />
-  <a routerLink="/login" class="top-link">Already have an account? Log in</a>
+  <a routerLink="/login" class="top-link">
+    Already have an account? Log in
+  </a>
 </header>
 
-<main class="card">
-  <aside class="side">
-    <span class="side-logo" aria-hidden="true"><i class="bi bi-heart"></i></span>
-    <div>
-      <span class="step-pill">Step {{ step() + 1 }} of {{ titles.length }}</span>
-      <h2>Give hope.<br />Change a child's life.</h2>
+<main class="register-layout">
+  <section class="visual-panel">
+    <div class="visual-content">
+      <span class="visual-tag">Together for a better future</span>
+      <h1>Every child deserves a chance to shine.</h1>
       <p>
-        Create your sponsor account to follow a child, make this month's payment and keep every
-        receipt in one place.
+        Your support can help children build a brighter
+        future through care, education and opportunity.
       </p>
     </div>
-  </aside>
+  </section>
 
-  <section class="main">
-    <p class="badge-title">Registration</p>
-    <ol class="dots" aria-label="Progress">
-      @for (title of titles; track title; let i = $index) {
-        <li
-          class="dot"
-          [class.on]="i <= step()"
-          [attr.aria-label]="title"
-          [attr.aria-current]="i === step() ? 'step' : null"
-        ></li>
-        @if (!$last) {
-          <li class="link" [class.on]="i < step()" aria-hidden="true"></li>
+  <section class="form-panel">
+    <div class="form-header">
+      <p class="badge-title">Registration</p>
+
+      <ol class="dots" aria-label="Registration progress">
+        @for (title of titles; track title; let i = $index) {
+          <li
+            class="dot"
+            [class.on]="i <= step()"
+              [attr.aria-label]="title"
+            [attr.aria-current]="i === step() ? 'step' : null"
+          ></li>
+          @if (!$last) {
+            <li class="link" [class.on]="i < step()" aria-hidden="true"></li>
+          }
         }
-      }
-    </ol>
+      </ol>
 
-    <h1 class="step-title">{{ titles[step()] }}</h1>
+      <h2>{{ titles[step()] }}</h2>
+    </div>
 
     @if (error()) {
       <div class="alert alert-danger" role="alert">{{ error() }}</div>
@@ -45,44 +49,33 @@
           <div formGroupName="account" class="inputs">
             <div>
               <label for="fullName" class="field-label">Full name</label>
-              <input
-                id="fullName"
-                type="text"
-                autocomplete="name"
-                formControlName="fullName"
-                class="line-input"
-                placeholder="Your full name"
-              />
+              <input id="fullName" type="text" autocomplete="name"
+                formControlName="fullName" class="line-input"
+                placeholder="Your full name" />
               @if (c.fullName.touched && c.fullName.invalid) {
                 <div class="text-danger small" role="alert">
                   Enter your full name (up to 100 characters).
                 </div>
               }
             </div>
+
             <div>
               <label for="email" class="field-label">Email</label>
-              <input
-                id="email"
-                type="email"
-                autocomplete="email"
-                formControlName="email"
-                class="line-input"
-                placeholder="you@example.com"
-              />
+              <input id="email" type="email" autocomplete="email"
+                formControlName="email" class="line-input"
+                placeholder="you@example.com" />
               @if (c.email.touched && c.email.invalid) {
-                <div class="text-danger small" role="alert">Enter a valid email address.</div>
+                <div class="text-danger small" role="alert">
+                  Enter a valid email address.
+                </div>
               }
             </div>
+
             <div>
               <label for="phoneNumber" class="field-label">Phone number</label>
-              <input
-                id="phoneNumber"
-                type="tel"
-                autocomplete="tel"
-                formControlName="phoneNumber"
-                class="line-input"
-                placeholder="+962 7X XXX XXXX"
-              />
+              <input id="phoneNumber" type="tel" autocomplete="tel"
+                formControlName="phoneNumber" class="line-input"
+                placeholder="+962 7X XXX XXXX" />
               @if (c.phoneNumber.touched && c.phoneNumber.invalid) {
                 <div class="text-danger small" role="alert">
                   Digits only, for example 0791234567 or +962791234567.
@@ -91,64 +84,54 @@
             </div>
           </div>
         }
+
         @case (1) {
           @let s = form.controls.security;
           <div formGroupName="security" class="inputs">
             <div>
               <label for="password" class="field-label">Password</label>
-              <app-password-input
-                inputId="password"
-                variant="line"
-                autocomplete="new-password"
-                [control]="s.controls.password"
-              />
+              <app-password-input inputId="password" variant="line"
+                autocomplete="new-password" [control]="s.controls.password" />
               @if (s.controls.password.touched && s.controls.password.invalid) {
-                <div class="text-danger small" role="alert">Use at least 8 characters.</div>
+                <div class="text-danger small" role="alert">
+                  Use at least 8 characters.
+                </div>
               }
             </div>
+
             <div>
               <label for="confirm" class="field-label">Confirm password</label>
-              <app-password-input
-                inputId="confirm"
-                variant="line"
-                autocomplete="new-password"
-                [control]="s.controls.confirm"
-              />
+              <app-password-input inputId="confirm" variant="line"
+                autocomplete="new-password" [control]="s.controls.confirm" />
               @if (s.controls.confirm.touched && s.hasError('mismatch')) {
-                <div class="text-danger small" role="alert">The two passwords do not match.</div>
+                <div class="text-danger small" role="alert">
+                  The two passwords do not match.
+                </div>
               }
             </div>
+
             <p class="hint">
-              Use at least 8 characters. The two passwords must match before you can continue.
+              Use at least 8 characters. The two passwords must match.
             </p>
           </div>
         }
+
         @case (2) {
           @let a = form.controls.account.getRawValue();
           <dl class="review">
-            <div>
-              <dt>Full name</dt>
-              <dd>{{ a.fullName }}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{{ a.email }}</dd>
-            </div>
-            <div>
-              <dt>Phone</dt>
-              <dd>{{ a.phoneNumber }}</dd>
-            </div>
-            <div>
-              <dt>Password</dt>
-              <dd>{{ maskedPassword() }}</dd>
-            </div>
+            <div><dt>Full name</dt><dd>{{ a.fullName }}</dd></div>
+            <div><dt>Email</dt><dd>{{ a.email }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ a.phoneNumber }}</dd></div>
+            <div><dt>Password</dt><dd>{{ maskedPassword() }}</dd></div>
           </dl>
+
           <div formGroupName="review">
             <label class="terms">
               <input type="checkbox" formControlName="terms" />
               I agree to the terms and conditions
             </label>
-            @if (form.controls.review.controls.terms.touched && form.controls.review.invalid) {
+            @if (form.controls.review.controls.terms.touched &&
+                 form.controls.review.invalid) {
               <div class="text-danger small" role="alert">
                 Please accept the terms to create your account.
               </div>
@@ -158,18 +141,19 @@
       }
 
       <div class="nav">
-        @if (step() === 0) {
-          <p class="note">Staff accounts are created by an admin. This form is for sponsors.</p>
-        } @else {
+        @if (step() > 0) {
           <button type="button" class="btn-prev" (click)="back()">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> Backward
+            Back
           </button>
+        } @else {
+          <p class="note">This form is for sponsors.</p>
         }
+
         <button class="btn-next" type="submit" [disabled]="loading()">
           @if (isLastStep()) {
             {{ loading() ? 'Creating account...' : 'Create account' }}
           } @else {
-            Forward <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            Continue →
           }
         </button>
       </div>

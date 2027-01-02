@@ -25,7 +25,7 @@ namespace KafalaHub.infra.Service
     IPasswordResetTokenRepository resetTokens, IOptions<FrontendSettings> frontendOptions,
     IValidator<ForgotPasswordRequestDto> forgotValidator, IValidator<ResetPasswordRequestDto> resetValidator) : IAuthService
     {
-        private const int ResetTokenHours = 1;
+        private const int ResetTokenMinutes = 15;
 
         public async Task<UserDto> RegisterAsync(RegisterRequestDto request)
         {
@@ -141,7 +141,7 @@ namespace KafalaHub.infra.Service
             {
                 UserId = user.Id,
                 TokenHash = token.HashToken(raw),
-                ExpiresAt = DateTime.UtcNow.AddHours(ResetTokenHours)
+                ExpiresAt = DateTime.UtcNow.AddMinutes(ResetTokenMinutes)
             });
 
             var link = $"{frontendOptions.Value.BaseUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(raw)}";
@@ -151,7 +151,7 @@ namespace KafalaHub.infra.Service
             <p>Hello {user.FullName},</p>
             <p>We received a request to reset your KafalaHub password.</p>
             <p><a href=""{link}"">Choose a new password</a></p>
-            <p>This link expires in {ResetTokenHours} hour and can be used once.</p>
+            <p>This link expires in {ResetTokenMinutes} minutes and can be used once.</p>
             <p>If you did not ask for this, you can ignore this email.</p>";
 
             BackgroundJob.Enqueue<IEmailService>(

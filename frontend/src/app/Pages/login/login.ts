@@ -51,7 +51,7 @@ export class Login {
         this.loading.set(false);
         this.error.set(
           error instanceof HttpErrorResponse && error.status === 401
-            ? 'Wrong email or password.'
+            ? 'Invalid email or password'
             : apiErrorMessage(error),
         );
       },
